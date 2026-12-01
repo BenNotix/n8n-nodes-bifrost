@@ -70,13 +70,9 @@ interface BifrostErrorDetails {
 export function bifrostErrorDetails(error: unknown): BifrostErrorDetails {
 	const err = error as IDataObject;
 	const response = (err.response ?? (err.cause as IDataObject | undefined)?.response) as
-		| IDataObject
-		| undefined;
+		IDataObject | undefined;
 	let body = (response?.body ?? response?.data ?? err.body ?? err.error) as
-		| IDataObject
-		| string
-		| Buffer
-		| undefined;
+		IDataObject | string | Buffer | undefined;
 	if (Buffer.isBuffer(body)) {
 		body = body.toString('utf8');
 	}
@@ -93,7 +89,8 @@ export function bifrostErrorDetails(error: unknown): BifrostErrorDetails {
 		err.statusCode ??
 		(body as IDataObject | undefined)?.status_code) as number | string | undefined;
 	const inner = (body as IDataObject | undefined)?.error;
-	const innerObject = typeof inner === 'object' && inner !== null ? (inner as IDataObject) : undefined;
+	const innerObject =
+		typeof inner === 'object' && inner !== null ? (inner as IDataObject) : undefined;
 	const message = (innerObject?.message ??
 		(typeof inner === 'string' ? inner : undefined) ??
 		(body as IDataObject | undefined)?.message) as string | undefined;
@@ -403,8 +400,8 @@ export function buildBifrostHeaders(options: BifrostRequestHeaderOptions): Recor
 // ---------------------------------------------------------------------------
 
 export type MultipartField =
-	| { name: string; value: string }
-	| { name: string; filename: string; contentType: string; data: Buffer };
+	| { field: string; value: string }
+	| { field: string; filename: string; contentType: string; data: Buffer };
 
 /** Builds a multipart/form-data body without any runtime dependency. */
 export function buildMultipart(fields: MultipartField[]): { body: Buffer; contentType: string } {
@@ -416,14 +413,14 @@ export function buildMultipart(fields: MultipartField[]): { body: Buffer; conten
 		if ('data' in field) {
 			chunks.push(
 				Buffer.from(
-					`Content-Disposition: form-data; name="${quote(field.name)}"; filename="${quote(field.filename)}"\r\n` +
+					`Content-Disposition: form-data; name="${quote(field.field)}"; filename="${quote(field.filename)}"\r\n` +
 						`Content-Type: ${field.contentType}\r\n\r\n`,
 				),
 			);
 			chunks.push(field.data);
 		} else {
 			chunks.push(
-				Buffer.from(`Content-Disposition: form-data; name="${quote(field.name)}"\r\n\r\n`),
+				Buffer.from(`Content-Disposition: form-data; name="${quote(field.field)}"\r\n\r\n`),
 			);
 			chunks.push(Buffer.from(field.value));
 		}
@@ -431,4 +428,9 @@ export function buildMultipart(fields: MultipartField[]): { body: Buffer; conten
 	}
 	chunks.push(Buffer.from(`--${boundary}--\r\n`));
 	return { body: Buffer.concat(chunks), contentType: `multipart/form-data; boundary=${boundary}` };
+}
+
+/** Encodes a path segment but keeps ':' (Bifrost IDs use the id:provider form). */
+export function encodePathSegment(value: string): string {
+	return encodeURIComponent(value.trim()).replace(/%3A/gi, ':');
 }

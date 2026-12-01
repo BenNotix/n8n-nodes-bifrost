@@ -37,7 +37,8 @@ export const bifrostRequestOptions: INodeProperties[] = [
 		type: 'string',
 		default: '',
 		placeholder: '30m',
-		description: 'Cache entry time to live, as a duration (30s, 5m, 1h) or seconds (x-bf-cache-ttl)',
+		description:
+			'Cache entry time to live, as a duration (30s, 5m, 1h) or seconds (x-bf-cache-ttl)',
 	},
 	{
 		displayName: 'Cache Type',
@@ -65,7 +66,13 @@ export const bifrostRequestOptions: INodeProperties[] = [
 				displayName: 'Dimension',
 				name: 'dimension',
 				values: [
-					{ displayName: 'Name', name: 'key', type: 'string', default: '', placeholder: 'environment' },
+					{
+						displayName: 'Name',
+						name: 'key',
+						type: 'string',
+						default: '',
+						placeholder: 'environment',
+					},
 					{ displayName: 'Value', name: 'value', type: 'string', default: '' },
 				],
 			},
@@ -92,7 +99,13 @@ export const bifrostRequestOptions: INodeProperties[] = [
 				displayName: 'Tag',
 				name: 'tag',
 				values: [
-					{ displayName: 'Name', name: 'key', type: 'string', default: '', placeholder: 'customer' },
+					{
+						displayName: 'Name',
+						name: 'key',
+						type: 'string',
+						default: '',
+						placeholder: 'customer',
+					},
 					{ displayName: 'Value', name: 'value', type: 'string', default: '' },
 				],
 			},
@@ -164,8 +177,7 @@ export const bifrostRequestOptions: INodeProperties[] = [
 		name: 'sessionId',
 		type: 'string',
 		default: '',
-		description:
-			'Session identifier for provider and key stickiness and trace grouping',
+		description: 'Session identifier for provider and key stickiness and trace grouping',
 	},
 	{
 		displayName: 'Session TTL',

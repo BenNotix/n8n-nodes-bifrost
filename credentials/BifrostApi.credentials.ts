@@ -91,8 +91,9 @@ export class BifrostApi implements ICredentialType {
 		requestOptions: IHttpRequestOptions,
 	): Promise<IHttpRequestOptions> {
 		const headers: Record<string, string> = {};
-		const custom = (credentials.customHeaders as { header?: Array<{ name?: string; value?: string }> })
-			?.header;
+		const custom = (
+			credentials.customHeaders as { header?: Array<{ name?: string; value?: string }> }
+		)?.header;
 		for (const header of custom ?? []) {
 			if (header.name) {
 				headers[header.name] = header.value ?? '';

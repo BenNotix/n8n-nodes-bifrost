@@ -52,7 +52,8 @@ export class BifrostManagementApi implements ICredentialType {
 				{
 					name: 'None',
 					value: 'none',
-					description: 'For a gateway with dashboard authentication disabled, such as a local instance',
+					description:
+						'For a gateway with dashboard authentication disabled, such as a local instance',
 				},
 			],
 			default: 'basic',
@@ -128,8 +129,9 @@ export class BifrostManagementApi implements ICredentialType {
 		requestOptions: IHttpRequestOptions,
 	): Promise<IHttpRequestOptions> {
 		const headers: Record<string, string> = {};
-		const custom = (credentials.customHeaders as { header?: Array<{ name?: string; value?: string }> })
-			?.header;
+		const custom = (
+			credentials.customHeaders as { header?: Array<{ name?: string; value?: string }> }
+		)?.header;
 		for (const header of custom ?? []) {
 			if (header.name) {
 				headers[header.name] = header.value ?? '';

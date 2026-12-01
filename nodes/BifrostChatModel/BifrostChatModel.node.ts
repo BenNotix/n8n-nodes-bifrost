@@ -8,7 +8,12 @@ import type {
 import { NodeConnectionTypes } from 'n8n-workflow';
 
 import type { BifrostRequestHeaderOptions } from '../shared/GenericFunctions';
-import { buildBifrostHeaders, headerValue, normalizeBaseUrl, splitList } from '../shared/GenericFunctions';
+import {
+	buildBifrostHeaders,
+	headerValue,
+	normalizeBaseUrl,
+	splitList,
+} from '../shared/GenericFunctions';
 import { modelLocator, searchModels } from '../shared/models';
 import { bifrostRequestOptions } from '../shared/RequestOptionsDescription';
 
@@ -129,7 +134,8 @@ export class BifrostChatModel implements INodeType {
 							{ name: 'None', value: 'none' },
 						],
 						default: 'medium',
-						description: 'Reasoning effort for reasoning models; Bifrost translates it per provider',
+						description:
+							'Reasoning effort for reasoning models; Bifrost translates it per provider',
 					},
 					{
 						displayName: 'Response Format',
@@ -208,8 +214,9 @@ export class BifrostChatModel implements INodeType {
 		) as ChatModelBifrostOptions;
 
 		const headers: Record<string, string> = {};
-		const custom = (credentials.customHeaders as { header?: Array<{ name?: string; value?: string }> })
-			?.header;
+		const custom = (
+			credentials.customHeaders as { header?: Array<{ name?: string; value?: string }> }
+		)?.header;
 		for (const header of custom ?? []) {
 			if (header.name) headers[header.name] = header.value ?? '';
 		}
