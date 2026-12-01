@@ -1,0 +1,99 @@
+{
+	"name": "Bifrost - AI Agent with fallbacks and semantic cache",
+	"nodes": [
+		{
+			"parameters": {
+				"options": {}
+			},
+			"id": "b1f05000-0000-4000-8000-000000000001",
+			"name": "When chat message received",
+			"type": "@n8n/n8n-nodes-langchain.chatTrigger",
+			"typeVersion": 1.1,
+			"position": [
+				0,
+				0
+			],
+			"webhookId": "b1f05000-0000-4000-8000-000000000091"
+		},
+		{
+			"parameters": {
+				"options": {
+					"systemMessage": "You are a concise support assistant."
+				}
+			},
+			"id": "b1f05000-0000-4000-8000-000000000002",
+			"name": "AI Agent",
+			"type": "@n8n/n8n-nodes-langchain.agent",
+			"typeVersion": 2,
+			"position": [
+				240,
+				0
+			]
+		},
+		{
+			"parameters": {
+				"model": {
+					"__rl": true,
+					"mode": "id",
+					"value": "openai/gpt-4o-mini"
+				},
+				"options": {
+					"fallbacks": "anthropic/claude-sonnet-4-6, gemini/gemini-2.5-flash",
+					"temperature": 0.3,
+					"maxTokens": 1024
+				},
+				"bifrostOptions": {
+					"cacheType": "semantic",
+					"cacheTtl": "1h",
+					"logTags": {
+						"tag": [
+							{
+								"key": "app",
+								"value": "support-agent"
+							}
+						]
+					},
+					"tagExecution": true
+				}
+			},
+			"id": "b1f05000-0000-4000-8000-000000000003",
+			"name": "Bifrost Chat Model",
+			"type": "n8n-nodes-bifrost.bifrostChatModel",
+			"typeVersion": 1,
+			"position": [
+				200,
+				220
+			],
+			"notesInFlow": true,
+			"notes": "Falls back to Claude then Gemini when the primary model fails. Every call is tagged with the workflow and execution in the Bifrost logs."
+		}
+	],
+	"connections": {
+		"When chat message received": {
+			"main": [
+				[
+					{
+						"node": "AI Agent",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Bifrost Chat Model": {
+			"ai_languageModel": [
+				[
+					{
+						"node": "AI Agent",
+						"type": "ai_languageModel",
+						"index": 0
+					}
+				]
+			]
+		}
+	},
+	"settings": {
+		"executionOrder": "v1"
+	},
+	"pinData": {}
+}

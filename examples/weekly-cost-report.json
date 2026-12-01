@@ -1,0 +1,120 @@
+{
+	"name": "Bifrost - Weekly cost report",
+	"nodes": [
+		{
+			"parameters": {
+				"rule": {
+					"interval": [
+						{
+							"field": "weeks",
+							"triggerAtDay": [
+								1
+							],
+							"triggerAtHour": 8
+						}
+					]
+				}
+			},
+			"id": "b1f05000-0000-4000-8000-000000000001",
+			"name": "Every Monday",
+			"type": "n8n-nodes-base.scheduleTrigger",
+			"typeVersion": 1.2,
+			"position": [
+				0,
+				0
+			]
+		},
+		{
+			"parameters": {
+				"edition": "oss",
+				"resource": "log",
+				"operation": "stats",
+				"filters": {
+					"period": "7d"
+				}
+			},
+			"id": "b1f05000-0000-4000-8000-000000000002",
+			"name": "Usage of the last 7 days",
+			"type": "n8n-nodes-bifrost.bifrostAdmin",
+			"typeVersion": 1,
+			"position": [
+				240,
+				0
+			]
+		},
+		{
+			"parameters": {
+				"edition": "oss",
+				"resource": "log",
+				"operation": "rankings",
+				"returnAll": true,
+				"filters": {
+					"period": "7d"
+				}
+			},
+			"id": "b1f05000-0000-4000-8000-000000000003",
+			"name": "Cost per model",
+			"type": "n8n-nodes-bifrost.bifrostAdmin",
+			"typeVersion": 1,
+			"position": [
+				480,
+				0
+			],
+			"alwaysOutputData": true
+		},
+		{
+			"parameters": {
+				"jsCode": "const stats = $('Usage of the last 7 days').first().json;\nconst rows = $input.all().map((item) => item.json);\nconst lines = rows.map((row) => `- ${row.model ?? row.provider ?? 'unknown'}: ${JSON.stringify(row)}`);\nreturn [{ json: { report: `Bifrost, last 7 days\\nRequests: ${stats.total_requests}\\nTokens: ${stats.total_tokens}\\nCost: $${Number(stats.total_cost ?? 0).toFixed(2)}\\n\\nPer model:\\n${lines.join('\\n')}` } }];"
+			},
+			"id": "b1f05000-0000-4000-8000-000000000004",
+			"name": "Build report",
+			"type": "n8n-nodes-base.code",
+			"typeVersion": 2,
+			"position": [
+				720,
+				0
+			],
+			"notesInFlow": true,
+			"notes": "Send the report field by email or chat from here."
+		}
+	],
+	"connections": {
+		"Every Monday": {
+			"main": [
+				[
+					{
+						"node": "Usage of the last 7 days",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Usage of the last 7 days": {
+			"main": [
+				[
+					{
+						"node": "Cost per model",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Cost per model": {
+			"main": [
+				[
+					{
+						"node": "Build report",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		}
+	},
+	"settings": {
+		"executionOrder": "v1"
+	},
+	"pinData": {}
+}

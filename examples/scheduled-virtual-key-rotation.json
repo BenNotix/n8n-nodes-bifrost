@@ -1,0 +1,91 @@
+{
+	"name": "Bifrost - Monthly virtual key rotation for a team",
+	"nodes": [
+		{
+			"parameters": {
+				"rule": {
+					"interval": [
+						{
+							"field": "months",
+							"triggerAtDayOfMonth": 1,
+							"triggerAtHour": 6
+						}
+					]
+				}
+			},
+			"id": "b1f05000-0000-4000-8000-000000000001",
+			"name": "Every month",
+			"type": "n8n-nodes-base.scheduleTrigger",
+			"typeVersion": 1.2,
+			"position": [
+				0,
+				0
+			]
+		},
+		{
+			"parameters": {
+				"edition": "oss",
+				"resource": "virtualKey",
+				"operation": "list",
+				"returnAll": true,
+				"filters": {
+					"teamId": "REPLACE_WITH_TEAM_ID"
+				}
+			},
+			"id": "b1f05000-0000-4000-8000-000000000002",
+			"name": "List team virtual keys",
+			"type": "n8n-nodes-bifrost.bifrostAdmin",
+			"typeVersion": 1,
+			"position": [
+				240,
+				0
+			]
+		},
+		{
+			"parameters": {
+				"edition": "oss",
+				"resource": "virtualKey",
+				"operation": "rotate",
+				"vkId": "={{ $json.id }}"
+			},
+			"id": "b1f05000-0000-4000-8000-000000000003",
+			"name": "Rotate key",
+			"type": "n8n-nodes-bifrost.bifrostAdmin",
+			"typeVersion": 1,
+			"position": [
+				480,
+				0
+			],
+			"notesInFlow": true,
+			"notes": "The previous value keeps working during the gateway rotation grace period. Send the new value to its owner from here."
+		}
+	],
+	"connections": {
+		"Every month": {
+			"main": [
+				[
+					{
+						"node": "List team virtual keys",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"List team virtual keys": {
+			"main": [
+				[
+					{
+						"node": "Rotate key",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		}
+	},
+	"settings": {
+		"executionOrder": "v1"
+	},
+	"pinData": {}
+}

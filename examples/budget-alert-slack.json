@@ -1,0 +1,68 @@
+{
+	"name": "Bifrost - Slack alert at 80% of a virtual key budget",
+	"nodes": [
+		{
+			"parameters": {
+				"pollTimes": {
+					"item": [
+						{
+							"mode": "everyX",
+							"value": 15,
+							"unit": "minutes"
+						}
+					]
+				},
+				"event": "budgetThreshold",
+				"threshold": 80,
+				"budgetFilters": {}
+			},
+			"id": "b1f05000-0000-4000-8000-000000000001",
+			"name": "Budget at 80%",
+			"type": "n8n-nodes-bifrost.bifrostPollingTrigger",
+			"typeVersion": 1,
+			"position": [
+				0,
+				0
+			],
+			"notesInFlow": true,
+			"notes": "Fires once per budget period for each virtual key budget above the threshold."
+		},
+		{
+			"parameters": {
+				"select": "channel",
+				"channelId": {
+					"__rl": true,
+					"mode": "name",
+					"value": "#ai-costs"
+				},
+				"text": "=:warning: Virtual key *{{ $json.virtual_key_name }}* used {{ $json.percent_used }}% of its budget (${{ $json.current_usage }} of ${{ $json.effective_limit }}, resets every {{ $json.reset_duration }}).",
+				"otherOptions": {}
+			},
+			"id": "b1f05000-0000-4000-8000-000000000002",
+			"name": "Alert on Slack",
+			"type": "n8n-nodes-base.slack",
+			"typeVersion": 2.2,
+			"position": [
+				240,
+				0
+			]
+		}
+	],
+	"connections": {
+		"Budget at 80%": {
+			"main": [
+				[
+					{
+						"node": "Alert on Slack",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		}
+	},
+	"settings": {
+		"executionOrder": "v1"
+	},
+	"pinData": {}
+}

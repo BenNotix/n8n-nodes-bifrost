@@ -1,6 +1,6 @@
 {
 	"name": "n8n-nodes-bifrost",
-	"version": "0.1.0",
+	"version": "1.0.0",
 	"description": "n8n community nodes for Bifrost, the open-source LLM gateway: a Chat Model for AI Agents, every inference endpoint, full gateway administration (OSS and Enterprise), async job webhooks and polling triggers",
 	"keywords": [
 		"n8n-community-node-package",
