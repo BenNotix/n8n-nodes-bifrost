@@ -32,7 +32,7 @@
 				0
 			],
 			"notesInFlow": true,
-			"notes": "Returns the job ID at once. Add -test to the endpoint name while the trigger below listens in the editor."
+			"notes": "Returns the job ID at once. While the trigger below listens in the editor (Execute workflow on it), its endpoint is n8n-async-results-test: use that name here for the test, and n8n-async-results once the workflow is active."
 		},
 		{
 			"parameters": {

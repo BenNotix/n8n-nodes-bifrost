@@ -1,12 +1,18 @@
 # Publishes the package to npm from GitHub Actions with a provenance
 # attestation, as required for n8n verified community nodes (May 1 2026).
+# Provenance needs a public repository: make the repository public before
+# pushing the first tag.
+#
+# Release: set "version" in package.json, add the CHANGELOG entry, commit,
+# then push a tag with the same version (for example `git tag 1.0.0 && git
+# push origin 1.0.0`). The job refuses a tag that differs from package.json.
 #
 # Authentication, in order of preference:
-#  1. npm Trusted Publishing (OIDC) — no secret needed. Configure it on
+#  1. npm Trusted Publishing (OIDC), no secret needed. Configure it on
 #     npmjs.com under the package's Settings > Publish access > Trusted
 #     Publishers (repository BenNotix/n8n-nodes-bifrost, workflow
 #     publish.yml). Only possible once the package exists.
-#  2. NPM_TOKEN repository secret (granular access token) — required for
+#  2. NPM_TOKEN repository secret (granular access token), required for
 #     the very first publish, because npm cannot attach a trusted
 #     publisher to a package that does not exist yet. Delete the secret
 #     and the token after switching to Trusted Publishing.
@@ -35,26 +41,41 @@ jobs:
           node-version: 22
           cache: npm
           registry-url: https://registry.npmjs.org
+      - name: Check that the tag matches package.json
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if [ "$TAG" != "$VERSION" ]; then
+            echo "Tag $TAG does not match package.json version $VERSION"
+            exit 1
+          fi
       # Trusted Publishing requires npm >= 11.5.1 (Node 22 ships npm 10)
-      - run: npm install -g npm@latest
+      - run: npm install -g npm@11.21.3
       - run: npm ci
+      - run: npm run build
+      - run: npm run generate -- --check
+      - run: npm run test:smoke
+      - run: npm test
       - name: Publish to npm
         run: |
-          [ -n "$NPM_TOKEN" ] && npm config set //registry.npmjs.org/:_authToken "$NPM_TOKEN"
+          if [ -n "$NPM_TOKEN" ]; then
+            npm config set //registry.npmjs.org/:_authToken "$NPM_TOKEN"
+          fi
           npm run release
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
           # Required for the first publish of a public package; harmless later.
           NPM_CONFIG_ACCESS: public
       # Create a GitHub Release from the pushed tag, with auto-generated notes.
-      # Idempotent: skips if a release already exists (e.g. on a re-run).
+      # Idempotent: skips if a release already exists (for example on a re-run).
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.ref_name }}
         run: |
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "Release $TAG already exists — skipping"
+            echo "Release $TAG already exists, skipping"
           else
             gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "v$TAG" --generate-notes
           fi
