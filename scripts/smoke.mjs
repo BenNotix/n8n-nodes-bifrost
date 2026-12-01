@@ -3,11 +3,13 @@
  * the Bifrost gateway. Run with: npm run test:smoke (after npm run build).
  */
 import { finish, startMockServer } from './lib/harness.mjs';
+import { adminSmoke } from './smoke/admin.mjs';
 import { inferenceSmoke } from './smoke/inference.mjs';
 
 const mock = await startMockServer();
 try {
 	await inferenceSmoke(mock);
+	await adminSmoke(mock);
 } finally {
 	await mock.close();
 }
