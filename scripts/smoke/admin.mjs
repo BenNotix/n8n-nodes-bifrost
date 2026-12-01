@@ -93,6 +93,10 @@ export async function adminSmoke(mock) {
 			if (operation.response === 'binary') return { body: Buffer.from('zip'), contentType: 'application/zip' };
 			if (operation.response === 'text') return { body: 'metric 1', contentType: 'text/plain' };
 			if (operation.list) return { body: { [operation.list.itemsKey]: [{ id: 1 }, { id: 2 }, { id: 3 }], total_count: 3 } };
+			if (request.method === 'GET' && operation.merge?.find) {
+				const { itemsKey, key, param } = operation.merge.find;
+				return { body: { [itemsKey]: [{ [key]: 'other' }, { [key]: `p-${param}`, kept: true }] } };
+			}
 			if (request.method === 'GET') return { body: { current: true, network_config: { base_url: 'x' } } };
 			return { body: { ok: true } };
 		});
@@ -161,6 +165,42 @@ export async function adminSmoke(mock) {
 		check('provider: network fields not provided are kept', write?.body?.network_config?.default_request_timeout_in_seconds === 30 && write?.body?.network_config?.base_url === 'https://api.openai.com');
 		check('provider: concurrency block kept', write?.body?.concurrency_and_buffer_size?.buffer_size === 100);
 		check('provider: read-only fields dropped', write?.body?.provider_status === undefined && write?.body?.config_hash === undefined);
+	}
+
+	console.log('Bifrost Admin: review regressions');
+	{
+		mock.reset();
+		mock.reply(
+			{ body: { id: 'ep1', name: 'hook', url: 'https://h', events: ['async_job.completed'], headers: { Authorization: { value: '<redacted>', type: 'plain_text' } }, include_response: true, disabled: false, config_hash: 'x', created_at: 'y' } },
+			{ body: { id: 'ep1' } },
+		);
+		await exec({ edition: 'oss', resource: 'webhookEndpoint', operation: 'update', id: 'ep1', additionalFields: {}, bodyJson: '{"name":"renamed"}' });
+		const put = mock.last();
+		check('webhook update keeps headers and flags', put.method === 'PUT' && put.body.name === 'renamed' && put.body.headers?.Authorization?.value === '<redacted>' && put.body.include_response === true && put.body.events?.[0] === 'async_job.completed', put.body);
+		check('webhook update drops read-only fields', put.body.config_hash === undefined && put.body.created_at === undefined && put.body.id === undefined);
+	}
+	{
+		mock.reset();
+		mock.reply({ body: { policies: [{ name: 'a', enabled: true, default_cooldown: 5 }, { name: 'cb-1', enabled: true, primary_key_ids: ['k1'], default_cooldown: 30, created_at: 'z' }] } }, { body: { name: 'cb-1' } });
+		await exec({ edition: 'enterprise', resource: 'circuitBreaker', operation: 'updatePolicy', name: 'cb-1', additionalFields: {}, bodyJson: '{"default_cooldown":60}' });
+		const [list, put] = mock.requests;
+		check('policy update reads the list and finds the item', list.path === '/api/circuit-breaker/policies' && put.path === '/api/circuit-breaker/policies/cb-1');
+		check('policy update keeps enabled and key IDs', put.body.enabled === true && put.body.primary_key_ids?.[0] === 'k1' && put.body.default_cooldown === 60 && put.body.created_at === undefined, put.body);
+	}
+	{
+		mock.reset();
+		mock.reply({ body: { audit_logs: Array.from({ length: 100 }, (_, i) => ({ id: i })), total_pages: 2 } }, { body: { audit_logs: [{ id: 100 }, { id: 101 }], total_pages: 2 } });
+		const result = await exec({ edition: 'enterprise', resource: 'auditLog', operation: 'list', returnAll: true, filters: {} });
+		check('page pagination walks every page', result.items.length === 102 && mock.requests[1]?.query.page === '2' && mock.requests[0]?.query.limit === '100', `${result.items.length} items`);
+	}
+	{
+		mock.reset();
+		mock.reply({ body: { models: [{ id: 'a' }] } });
+		await exec({ edition: 'oss', resource: 'model', operation: 'newest', returnAll: true, filters: {} });
+		check('server limit sent at its maximum for Return All', mock.last().query.limit === '50');
+		mock.reply({ body: { models: [] } });
+		await exec({ edition: 'oss', resource: 'model', operation: 'list', returnAll: true, filters: { keys: 'a, b' } });
+		check('explode=false array query sent comma-separated', mock.last().query.keys === 'a,b', mock.last().query.keys);
 	}
 
 	console.log('Bifrost Admin: pagination, Enterprise hint, custom call');

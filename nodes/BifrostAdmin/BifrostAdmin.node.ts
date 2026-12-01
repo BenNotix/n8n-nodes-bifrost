@@ -164,16 +164,12 @@ export class BifrostAdmin implements INodeType {
 				);
 			},
 			async getWebhookEndpoints(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
-				const response = await bifrostApiRequest.call(
+				const endpoints = await bifrostApiRequestAllItems.call(
 					this,
 					'bifrostManagementApi',
-					'GET',
 					'/api/webhooks',
+					'endpoints',
 				);
-				const endpoints = (response.endpoints ??
-					response.webhooks ??
-					response.data ??
-					[]) as IDataObject[];
 				return sortOptions(
 					endpoints.map((endpoint) => ({
 						name: String(endpoint.name ?? endpoint.id),

@@ -50,7 +50,11 @@ function resolve(node: Json, depth = 0): Json {
 function schemaOf(node: Json): Json {
 	const schema = resolve(node) ?? {};
 	if (Array.isArray(schema.allOf)) {
-		const merged: Json = { type: 'object', properties: {}, required: [] };
+		const merged: Json = {
+			type: 'object',
+			properties: { ...(schema.properties ?? {}) },
+			required: [...(schema.required ?? [])],
+		};
 		for (const part of schema.allOf) {
 			const sub = schemaOf(part);
 			Object.assign(merged.properties, sub.properties ?? {});
@@ -99,6 +103,14 @@ for (const pathItem of Object.values<Json>(ossSpec.paths)) {
 
 function isEnterprise(entry: SpecOperation): boolean {
 	return entry.op['x-mint']?.metadata?.tag === 'Enterprise' || !ossIds.has(entry.id);
+}
+
+/** Locale-independent ordering, so --check gives the same answer on every machine. */
+function compareText(a: string, b: string): number {
+	const x = a.toLowerCase();
+	const y = b.toLowerCase();
+	if (x !== y) return x < y ? -1 : 1;
+	return a < b ? -1 : a > b ? 1 : 0;
 }
 
 // ---------------------------------------------------------------------------
@@ -206,6 +218,8 @@ interface FieldSpec {
 	kind: Kind;
 	required: boolean;
 	property: Json; // INodeProperties without displayOptions
+	/** Array query parameter sent comma-separated (style form, explode false) */
+	csv?: boolean;
 }
 
 function fieldKind(schema: Json): { kind: Kind; options?: Json[] } {
@@ -258,7 +272,7 @@ function buildProperty(
 		case 'options': {
 			const sorted = [...new Set<string>(options as string[])]
 				.map((value) => ({ name: optionName(value), value }))
-				.sort((a, b) => a.name.localeCompare(b.name));
+				.sort((a, b) => compareText(a.name, b.name));
 			property.type = 'options';
 			property.options = sorted;
 			property.default = sorted.some((option) => option.value === schema.default) ? schema.default : sorted[0].value;
@@ -333,9 +347,15 @@ interface OperationModel {
 	unwrap?: string;
 	response: 'json' | 'binary' | 'text';
 	merge?: MappedOperation['merge'];
+	bodyKeys: string[];
 }
 
 const PAGINATION_PARAMS = new Set(['limit', 'offset', 'page']);
+/** Keys allowed beside the items array of a list response: paging, counts and totals. */
+const LIST_META_KEYS = new Set([
+	'count', 'total', 'total_count', 'limit', 'offset', 'pagination', 'has_more', 'next_cursor', 'cursor',
+	'page', 'total_pages', 'stats', 'has_logs', 'message', 'returned', 'next_page_token',
+]);
 
 function successResponse(entry: SpecOperation): { contentType?: string; schema?: Json } {
 	const responses = entry.op.responses ?? {};
@@ -385,9 +405,16 @@ function analyse(resource: string, mapped: MappedOperation): OperationModel {
 			entry.method === 'get' &&
 			objectArrays.length === 1 &&
 			!entry.path.endsWith('}') &&
-			others.every((key) => ['pagination', 'stats', 'filters', 'meta'].includes(key) || schemaType(properties[key]) !== 'object')
+			others.every((key) => LIST_META_KEYS.has(key))
 		) {
-			list = { itemsKey: arrays[0], pagination };
+			const limitParam = query.find((p) => p.name === 'limit');
+			const limitMax = limitParam ? resolve(limitParam.schema ?? {}).maximum : undefined;
+			list = {
+				itemsKey: arrays[0],
+				pagination,
+				...(limitParam ? { limitParam: true } : {}),
+				...(typeof limitMax === 'number' ? { limitMax } : {}),
+			};
 		} else {
 			// {"virtual_key": {...}} or {"message": "...", "team": {...}}: return the object itself
 			const keys = Object.keys(properties).filter((key) => key !== 'message');
@@ -425,18 +452,20 @@ function analyse(resource: string, mapped: MappedOperation): OperationModel {
 			}
 			topFields.push({ apiName: param.name, location: 'path', kind: 'string', required: true, property });
 		} else if (param.in === 'query' || param.in === 'header') {
-			if (String(param.name).includes('<')) continue;
+			if (String(param.name).includes('<') || param.deprecated || resolve(param.schema ?? {}).deprecated) continue;
 			if (list && PAGINATION_PARAMS.has(param.name) && (list.pagination || param.name === 'limit')) continue;
 			if (param.in === 'header' && /^(authorization|content-type)$/i.test(param.name)) continue;
 			const required = param.required === true;
 			const built = buildProperty(param.name, param.schema ?? { type: 'string' }, param.description, required, !required);
-			const field: FieldSpec = { apiName: param.name, location: param.in, kind: built.kind, required, property: built.property };
+			const csv = param.in === 'query' && param.explode === false && built.kind === 'list';
+			const field: FieldSpec = { apiName: param.name, location: param.in, kind: built.kind, required, property: built.property, ...(csv ? { csv } : {}) };
 			(required ? topFields : collectionFields).push(field);
 		}
 	}
 
 	let hasBody = false;
 	let bodyArray = false;
+	let bodyKeys: string[] = [];
 	const body = entry.op.requestBody ? resolve(entry.op.requestBody) : undefined;
 	if (body) {
 		const content = body.content ?? {};
@@ -447,10 +476,11 @@ function analyse(resource: string, mapped: MappedOperation): OperationModel {
 		if (schemaType(bodySchema) === 'array') {
 			bodyArray = true;
 		} else {
+			bodyKeys = Object.keys(bodySchema.properties ?? {}).filter((key) => !schemaOf(bodySchema.properties[key]).readOnly);
 			const required = new Set<string>(bodySchema.required ?? []);
 			for (const [name, propSchema] of Object.entries<Json>(bodySchema.properties ?? {})) {
 				const prop = schemaOf(propSchema);
-				if (prop.readOnly) continue;
+				if (prop.readOnly || prop.deprecated) continue;
 				const isRequired = required.has(name) && !mapped.merge;
 				const built = buildProperty(name, propSchema, prop.description, isRequired, !isRequired);
 				const field: FieldSpec = { apiName: name, location: 'body', kind: built.kind, required: isRequired, property: built.property };
@@ -469,7 +499,7 @@ function analyse(resource: string, mapped: MappedOperation): OperationModel {
 		}
 		seen.add(name);
 	}
-	collectionFields.sort((a, b) => String(a.property.displayName).localeCompare(String(b.property.displayName)));
+	collectionFields.sort((a, b) => compareText(String(a.property.displayName), String(b.property.displayName)));
 
 	const summary = String(entry.op.summary ?? mapped.value).replace(/\.$/, '');
 	return {
@@ -490,6 +520,7 @@ function analyse(resource: string, mapped: MappedOperation): OperationModel {
 		unwrap,
 		response,
 		merge: mapped.merge,
+		bodyKeys,
 	};
 }
 
@@ -532,12 +563,30 @@ for (const resource of RESOURCES) {
 	}
 }
 
+/** Registry entry of a GET-merge-PUT: where to read the current object and which keys to send back. */
+function mergeEntry(model: OperationModel): Json {
+	const merge = model.merge!;
+	const source = analyse(model.resource, { id: merge.get, value: '__merge_source' });
+	const entry: Json = {
+		get: { method: source.method, path: source.path },
+		pick: merge.only ?? merge.pick ?? model.bodyKeys,
+	};
+	const unwrap = merge.unwrap ?? source.unwrap;
+	if (unwrap) entry.unwrap = unwrap;
+	if (merge.find) {
+		if (!source.list) throw new Error(`merge source ${merge.get} of ${model.resource}:${model.value} is not a list`);
+		entry.find = { ...merge.find, itemsKey: source.list.itemsKey, ...(source.list.pagination ? { pagination: source.list.pagination } : {}) };
+	}
+	return entry;
+}
+
 interface RegistryField {
 	api: string;
 	field: string;
 	in: Location;
 	kind: Kind;
 	top: boolean;
+	csv?: boolean;
 }
 
 const registry: Record<string, Json> = {};
@@ -556,7 +605,7 @@ for (const model of models) {
 	}
 	for (const field of model.topFields) {
 		const name = addProperty(model.resource, model.value, field.property);
-		fields.push({ api: field.apiName, field: name, in: field.location, kind: field.kind, top: true });
+		fields.push({ api: field.apiName, field: name, in: field.location, kind: field.kind, top: true, ...(field.csv ? { csv: true } : {}) });
 	}
 	if (model.list) {
 		addProperty(model.resource, model.value, {
@@ -587,7 +636,7 @@ for (const model of models) {
 			options: model.collectionFields.map((field) => field.property),
 		});
 		for (const field of model.collectionFields) {
-			fields.push({ api: field.apiName, field: field.property.name, in: field.location, kind: field.kind, top: false });
+			fields.push({ api: field.apiName, field: field.property.name, in: field.location, kind: field.kind, top: false, ...(field.csv ? { csv: true } : {}) });
 		}
 	}
 	if (model.hasBody) {
@@ -612,18 +661,7 @@ for (const model of models) {
 		...(model.list ? { list: model.list } : {}),
 		...(model.unwrap ? { unwrap: model.unwrap } : {}),
 		...(model.response !== 'json' ? { response: model.response } : {}),
-		...(model.merge
-			? {
-					merge: {
-						...model.merge,
-						get: (() => {
-							const getEntry = operationsById.get(model.merge!.get);
-							if (!getEntry) throw new Error(`merge source ${model.merge!.get} missing`);
-							return { method: getEntry.method.toUpperCase(), path: getEntry.path };
-						})(),
-					},
-				}
-			: {}),
+		...(model.merge ? { merge: mergeEntry(model) } : {}),
 	};
 	fieldNameMap.set(opKey, new Map(fields.map((f) => [f.api, f.field])));
 }
@@ -653,7 +691,7 @@ for (const edition of editions) {
 	)
 		.map((resource) => ({ name: resource.name, value: resource.value }))
 		.concat([{ name: 'Custom API Call', value: 'customApiCall' }])
-		.sort((a, b) => a.name.localeCompare(b.name));
+		.sort((a, b) => compareText(a.name, b.name));
 	header.push({
 		displayName: 'Resource',
 		name: 'resource',
@@ -681,7 +719,7 @@ for (const resource of RESOURCES) {
 				if (description) option.description = description;
 				return option;
 			})
-			.sort((a, b) => a.name.localeCompare(b.name));
+			.sort((a, b) => compareText(a.name, b.name));
 		header.push({
 			displayName: 'Operation',
 			name: 'operation',

@@ -46,7 +46,10 @@ function convert(
 
 interface BuiltRequest {
 	path: string;
+	/** Path parameters, encoded for the URL */
 	pathValues: Record<string, string>;
+	/** Path parameters as typed */
+	rawPathValues: Record<string, string>;
 	qs: IDataObject;
 	headers: Record<string, string>;
 	body?: IDataObject | IDataObject[];
@@ -58,6 +61,7 @@ function buildRequest(ctx: IExecuteFunctions, operation: AdminOperation, i: numb
 		: {};
 	let path = operation.path;
 	const pathValues: Record<string, string> = {};
+	const rawPathValues: Record<string, string> = {};
 	const qs: IDataObject = {};
 	const headers: Record<string, string> = {};
 	let body: IDataObject | IDataObject[] | undefined = operation.body === 'object' ? {} : undefined;
@@ -73,13 +77,15 @@ function buildRequest(ctx: IExecuteFunctions, operation: AdminOperation, i: numb
 					itemIndex: i,
 				});
 			}
+			rawPathValues[field.api] = text;
 			pathValues[field.api] = encodePathSegment(text);
 			path = path.replace(`{${field.api}}`, pathValues[field.api]);
 			continue;
 		}
 		const value = convert(ctx, field, raw, i);
 		if (value === undefined) continue;
-		if (field.in === 'query') qs[field.api] = value;
+		if (field.in === 'query')
+			qs[field.api] = field.csv && Array.isArray(value) ? value.join(',') : value;
 		else if (field.in === 'header') headers[field.api] = String(value);
 		else if (body !== undefined && !Array.isArray(body)) body[field.api] = value;
 	}
@@ -107,7 +113,7 @@ function buildRequest(ctx: IExecuteFunctions, operation: AdminOperation, i: numb
 			body = deepMerge(body as IDataObject, extra as IDataObject);
 		}
 	}
-	return { path, pathValues, qs, headers, body };
+	return { path, pathValues, rawPathValues, qs, headers, body };
 }
 
 /**
@@ -124,24 +130,51 @@ async function mergedBody(
 		/\{([^}]+)\}/g,
 		(_match, name: string) => request.pathValues[name] ?? '',
 	);
-	let current = await bifrostApiRequest.call(
-		ctx,
-		'bifrostManagementApi',
-		merge.get.method as IHttpRequestMethods,
-		getPath,
-		{
-			enterprise: operation.enterprise,
-		},
-	);
+	let current: IDataObject;
+	if (merge.find) {
+		// No single-object route: read the list and take the matching item
+		const wanted = request.rawPathValues[merge.find.param];
+		const items =
+			merge.find.pagination === 'offset'
+				? await bifrostApiRequestAllItems.call(
+						ctx,
+						'bifrostManagementApi',
+						getPath,
+						merge.find.itemsKey,
+						{},
+						undefined,
+						{
+							enterprise: operation.enterprise,
+						},
+					)
+				: (((
+						await bifrostApiRequest.call(ctx, 'bifrostManagementApi', 'GET', getPath, {
+							enterprise: operation.enterprise,
+						})
+					)[merge.find.itemsKey] as IDataObject[] | undefined) ?? []);
+		const found = items.find((item) => String(item[merge.find!.key]) === wanted);
+		if (!found) {
+			throw new NodeOperationError(
+				ctx.getNode(),
+				`No ${merge.find.key} "${wanted}" found to update`,
+			);
+		}
+		current = found;
+	} else {
+		current = await bifrostApiRequest.call(
+			ctx,
+			'bifrostManagementApi',
+			merge.get.method as IHttpRequestMethods,
+			getPath,
+			{ enterprise: operation.enterprise },
+		);
+	}
 	if (merge.unwrap && current[merge.unwrap] && typeof current[merge.unwrap] === 'object') {
 		current = current[merge.unwrap] as IDataObject;
 	}
-	const keys = merge.only ?? merge.pick;
-	let base: IDataObject = current;
-	if (keys) {
-		base = {};
-		for (const key of keys) if (current[key] !== undefined) base[key] = current[key];
-	}
+	const base: IDataObject = {};
+	for (const key of merge.pick)
+		if (current[key] !== undefined && current[key] !== null) base[key] = current[key];
 	return deepMerge(base, (request.body as IDataObject | undefined) ?? {});
 }
 
@@ -179,9 +212,42 @@ export async function executeAdminOperation(
 				limit,
 				common,
 			);
+		} else if (operation.list.pagination === 'page') {
+			items = [];
+			const pageSize = Math.min(operation.list.limitMax ?? 100, 100);
+			for (let page = 1; page <= 1000; page++) {
+				// Same page size on every page, or page numbers would skip items
+				const size = pageSize;
+				const response = await bifrostApiRequest.call(
+					ctx,
+					'bifrostManagementApi',
+					method,
+					request.path,
+					{
+						...common,
+						qs: { ...request.qs, page, limit: size },
+					},
+				);
+				const pageItems =
+					(response[operation.list.itemsKey] as IDataObject[] | null | undefined) ?? [];
+				items.push(...pageItems);
+				const totalPages = response.total_pages as number | undefined;
+				if (
+					pageItems.length < size ||
+					response.has_more === false ||
+					(totalPages !== undefined && page >= totalPages) ||
+					(limit !== undefined && items.length >= limit)
+				) {
+					break;
+				}
+			}
 		} else {
 			const qs = { ...request.qs };
-			if (limit !== undefined && operation.list.pagination === 'page') qs.limit = limit;
+			if (operation.list.limitParam) {
+				const max = operation.list.limitMax;
+				if (limit !== undefined) qs.limit = max !== undefined ? Math.min(limit, max) : limit;
+				else if (max !== undefined) qs.limit = max;
+			}
 			const response = await bifrostApiRequest.call(
 				ctx,
 				'bifrostManagementApi',
@@ -193,8 +259,8 @@ export async function executeAdminOperation(
 				},
 			);
 			items = (response[operation.list.itemsKey] as IDataObject[] | null | undefined) ?? [];
-			if (limit !== undefined) items = items.slice(0, limit);
 		}
+		if (limit !== undefined) items = items.slice(0, limit);
 		return items.map((json) => ({ json }));
 	}
 

@@ -18,10 +18,18 @@ export interface MappedOperation {
 	/**
 	 * GET-merge-PUT for routes that replace a whole object: the current value is
 	 * read with `get`, the user's fields are deep-merged into it, then sent.
-	 * `pick` limits the merged base to the keys the update accepts;
-	 * `unwrap` reads the object under that key of the GET response.
+	 * `pick` limits the merged base to some keys (default: the keys the update
+	 * body accepts); `only` overrides it; `unwrap` reads the object under that
+	 * key of the GET response (detected from the spec when omitted).
 	 */
-	merge?: { get: string; pick?: string[]; unwrap?: string; only?: string[] };
+	merge?: {
+		get: string;
+		pick?: string[];
+		unwrap?: string;
+		only?: string[];
+		/** The source is a list: take the item whose `key` equals the path parameter `param` */
+		find?: { param: string; key: string };
+	};
 }
 
 export interface MappedResource {
@@ -101,7 +109,7 @@ export const RESOURCES: MappedResource[] = [
 			op('listProviderKeys', 'list', 'List'),
 			op('getProviderKey', 'get', 'Get'),
 			op('createProviderKey', 'create', 'Create'),
-			op('updateProviderKey', 'update', 'Update'),
+			op('updateProviderKey', 'update', 'Update', { merge: { get: 'getProviderKey' } }),
 			op('deleteProviderKey', 'delete', 'Delete'),
 			op('refreshProviderKeyModels', 'refreshModels', 'Refresh Models'),
 		],
@@ -367,7 +375,9 @@ export const RESOURCES: MappedResource[] = [
 		operations: [
 			op('listUserAgentMappings', 'list', 'List'),
 			op('createUserAgentMapping', 'create', 'Create'),
-			op('updateUserAgentMapping', 'update', 'Update'),
+			op('updateUserAgentMapping', 'update', 'Update', {
+				merge: { get: 'listUserAgentMappings', find: { param: 'id', key: 'id' } },
+			}),
 			op('deleteUserAgentMapping', 'delete', 'Delete'),
 		],
 	},
@@ -419,7 +429,7 @@ export const RESOURCES: MappedResource[] = [
 			op('listWebhookEndpoints', 'list', 'List'),
 			op('getWebhookEndpoint', 'get', 'Get'),
 			op('createWebhookEndpoint', 'create', 'Create'),
-			op('updateWebhookEndpoint', 'update', 'Update'),
+			op('updateWebhookEndpoint', 'update', 'Update', { merge: { get: 'getWebhookEndpoint' } }),
 			op('deleteWebhookEndpoint', 'delete', 'Delete'),
 			op('testWebhookEndpoint', 'test', 'Test'),
 			op('rotateWebhookEndpointSecret', 'rotateSecret', 'Rotate Secret'),
@@ -507,7 +517,7 @@ export const RESOURCES: MappedResource[] = [
 			op('listRelays', 'list', 'List'),
 			op('getRelay', 'get', 'Get'),
 			op('createRelay', 'create', 'Create'),
-			op('updateRelay', 'update', 'Update'),
+			op('updateRelay', 'update', 'Update', { merge: { get: 'getRelay' } }),
 			op('deleteRelay', 'delete', 'Delete'),
 			op('fetchRelayOpenAPISpec', 'fetchOpenApiSpec', 'Fetch OpenAPI Spec'),
 			op('previewRelayUsage', 'previewUsage', 'Preview Usage'),
@@ -619,7 +629,7 @@ export const RESOURCES: MappedResource[] = [
 			op('listAPIKeys', 'list', 'List'),
 			op('getAPIKey', 'get', 'Get'),
 			op('createAPIKey', 'create', 'Create'),
-			op('updateAPIKey', 'update', 'Update'),
+			op('updateAPIKey', 'update', 'Update', { merge: { get: 'getAPIKey' } }),
 			op('deleteAPIKey', 'delete', 'Delete'),
 		],
 	},
@@ -696,7 +706,9 @@ export const RESOURCES: MappedResource[] = [
 		operations: [
 			op('listCircuitBreakerPolicies', 'listPolicies', 'List Policies'),
 			op('createCircuitBreakerPolicy', 'createPolicy', 'Create Policy'),
-			op('updateCircuitBreakerPolicy', 'updatePolicy', 'Update Policy'),
+			op('updateCircuitBreakerPolicy', 'updatePolicy', 'Update Policy', {
+				merge: { get: 'listCircuitBreakerPolicies', find: { param: 'name', key: 'name' } },
+			}),
 			op('deleteCircuitBreakerPolicy', 'deletePolicy', 'Delete Policy'),
 			op('getCircuitBreakerState', 'getState', 'Get State'),
 		],

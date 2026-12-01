@@ -815,6 +815,42 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		],
 		collection: 'additionalFields',
 		body: 'object',
+		merge: {
+			get: {
+				method: 'GET',
+				path: '/api/providers/{provider}/keys/{key_id}',
+			},
+			pick: [
+				'id',
+				'name',
+				'value',
+				'models',
+				'blacklisted_models',
+				'weight',
+				'aliases',
+				'azure_key_config',
+				'vertex_key_config',
+				'bedrock_key_config',
+				'sagemaker_key_config',
+				'bedrock_mantle_key_config',
+				'vllm_key_config',
+				'ollama_key_config',
+				'sgl_key_config',
+				'databricks_key_config',
+				'github_copilot_key_config',
+				'cloudflare_key_config',
+				'replicate_key_config',
+				'oauth_key_config',
+				'enabled',
+				'use_for_batch_api',
+				'use_anthropic_endpoints',
+				'use_openai_endpoints',
+				'service_tier',
+				'config_hash',
+				'status',
+				'description',
+			],
+		},
 	},
 	'providerKey:delete': {
 		method: 'DELETE',
@@ -952,6 +988,8 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		list: {
 			itemsKey: 'virtual_keys',
 			pagination: 'offset',
+			limitParam: true,
+			limitMax: 100,
 		},
 	},
 	'virtualKey:get': {
@@ -1473,6 +1511,8 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		list: {
 			itemsKey: 'teams',
 			pagination: 'offset',
+			limitParam: true,
+			limitMax: 100,
 		},
 	},
 	'team:get': {
@@ -1751,6 +1791,8 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		list: {
 			itemsKey: 'customers',
 			pagination: 'offset',
+			limitParam: true,
+			limitMax: 100,
 		},
 	},
 	'customer:get': {
@@ -2023,6 +2065,8 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		list: {
 			itemsKey: 'rules',
 			pagination: 'offset',
+			limitParam: true,
+			limitMax: 100,
 		},
 	},
 	'routingRule:get': {
@@ -2262,7 +2306,86 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		method: 'POST',
 		path: '/api/routing/model-routers',
 		summary: 'Create a model router',
-		fields: [],
+		fields: [
+			{
+				api: 'name',
+				field: 'name',
+				in: 'body',
+				kind: 'string',
+				top: true,
+			},
+			{
+				api: 'keywords',
+				field: 'keywords',
+				in: 'body',
+				kind: 'json',
+				top: true,
+			},
+			{
+				api: 'classifier',
+				field: 'classifier',
+				in: 'body',
+				kind: 'options',
+				top: false,
+			},
+			{
+				api: 'decision',
+				field: 'decision',
+				in: 'body',
+				kind: 'json',
+				top: false,
+			},
+			{
+				api: 'description',
+				field: 'description',
+				in: 'body',
+				kind: 'string',
+				top: false,
+			},
+			{
+				api: 'id',
+				field: 'id',
+				in: 'body',
+				kind: 'string',
+				top: false,
+			},
+			{
+				api: 'llm',
+				field: 'llm',
+				in: 'body',
+				kind: 'json',
+				top: false,
+			},
+			{
+				api: 'routing',
+				field: 'routing',
+				in: 'body',
+				kind: 'json',
+				top: false,
+			},
+			{
+				api: 'semantic',
+				field: 'semantic',
+				in: 'body',
+				kind: 'json',
+				top: false,
+			},
+			{
+				api: 'session',
+				field: 'session',
+				in: 'body',
+				kind: 'json',
+				top: false,
+			},
+			{
+				api: 'suggestions',
+				field: 'suggestions',
+				in: 'body',
+				kind: 'json',
+				top: false,
+			},
+		],
+		collection: 'additionalFields',
 		body: 'object',
 	},
 	'modelRouter:update': {
@@ -2277,7 +2400,85 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				kind: 'string',
 				top: true,
 			},
+			{
+				api: 'classifier',
+				field: 'classifier',
+				in: 'body',
+				kind: 'options',
+				top: false,
+			},
+			{
+				api: 'decision',
+				field: 'decision',
+				in: 'body',
+				kind: 'json',
+				top: false,
+			},
+			{
+				api: 'description',
+				field: 'description',
+				in: 'body',
+				kind: 'string',
+				top: false,
+			},
+			{
+				api: 'id',
+				field: 'id',
+				in: 'body',
+				kind: 'string',
+				top: false,
+			},
+			{
+				api: 'keywords',
+				field: 'keywords',
+				in: 'body',
+				kind: 'json',
+				top: false,
+			},
+			{
+				api: 'llm',
+				field: 'llm',
+				in: 'body',
+				kind: 'json',
+				top: false,
+			},
+			{
+				api: 'name',
+				field: 'name',
+				in: 'body',
+				kind: 'string',
+				top: false,
+			},
+			{
+				api: 'routing',
+				field: 'routing',
+				in: 'body',
+				kind: 'json',
+				top: false,
+			},
+			{
+				api: 'semantic',
+				field: 'semantic',
+				in: 'body',
+				kind: 'json',
+				top: false,
+			},
+			{
+				api: 'session',
+				field: 'session',
+				in: 'body',
+				kind: 'json',
+				top: false,
+			},
+			{
+				api: 'suggestions',
+				field: 'suggestions',
+				in: 'body',
+				kind: 'json',
+				top: false,
+			},
 		],
+		collection: 'additionalFields',
 		body: 'object',
 	},
 	'modelRouter:delete': {
@@ -2572,10 +2773,15 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				kind: 'string',
 				top: true,
 			},
+			{
+				api: 'limit',
+				field: 'limit',
+				in: 'query',
+				kind: 'number',
+				top: false,
+			},
 		],
-		list: {
-			itemsKey: 'runs',
-		},
+		collection: 'filters',
 	},
 	'modelRouter:startSuggestionRun': {
 		method: 'POST',
@@ -2726,13 +2932,66 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		method: 'PUT',
 		path: '/api/routing/complexity-analyzer-config',
 		summary: 'Update complexity analyzer config',
-		fields: [],
+		fields: [
+			{
+				api: 'classifier',
+				field: 'classifier',
+				in: 'body',
+				kind: 'options',
+				top: false,
+			},
+			{
+				api: 'decision',
+				field: 'decision',
+				in: 'body',
+				kind: 'json',
+				top: false,
+			},
+			{
+				api: 'keywords',
+				field: 'keywords',
+				in: 'body',
+				kind: 'json',
+				top: false,
+			},
+			{
+				api: 'llm',
+				field: 'llm',
+				in: 'body',
+				kind: 'json',
+				top: false,
+			},
+			{
+				api: 'semantic',
+				field: 'semantic',
+				in: 'body',
+				kind: 'json',
+				top: false,
+			},
+			{
+				api: 'session',
+				field: 'session',
+				in: 'body',
+				kind: 'json',
+				top: false,
+			},
+		],
+		collection: 'additionalFields',
 		body: 'object',
 		merge: {
 			get: {
 				method: 'GET',
 				path: '/api/routing/complexity-analyzer-config',
 			},
+			pick: [
+				'tier_boundaries',
+				'keywords',
+				'classifier',
+				'semantic',
+				'decision',
+				'llm',
+				'session',
+			],
 		},
 	},
 	'complexityAnalyzer:resetConfig': {
@@ -2821,6 +3080,8 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		list: {
 			itemsKey: 'model_configs',
 			pagination: 'offset',
+			limitParam: true,
+			limitMax: 100,
 		},
 	},
 	'modelConfig:get': {
@@ -3008,6 +3269,8 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		list: {
 			itemsKey: 'pricing_overrides',
 			pagination: 'offset',
+			limitParam: true,
+			limitMax: 100,
 		},
 	},
 	'pricingOverride:create': {
@@ -3216,6 +3479,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				in: 'query',
 				kind: 'list',
 				top: false,
+				csv: true,
 			},
 			{
 				api: 'provider',
@@ -3243,6 +3507,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		list: {
 			itemsKey: 'models',
 			pagination: 'offset',
+			limitParam: true,
 		},
 	},
 	'model:details': {
@@ -3263,6 +3528,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				in: 'query',
 				kind: 'list',
 				top: false,
+				csv: true,
 			},
 			{
 				api: 'provider',
@@ -3290,6 +3556,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		list: {
 			itemsKey: 'models',
 			pagination: 'offset',
+			limitParam: true,
 		},
 	},
 	'model:newest': {
@@ -3315,6 +3582,8 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		collection: 'filters',
 		list: {
 			itemsKey: 'models',
+			limitParam: true,
+			limitMax: 50,
 		},
 	},
 	'model:parameters': {
@@ -3397,6 +3666,8 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		list: {
 			itemsKey: 'entries',
 			pagination: 'offset',
+			limitParam: true,
+			limitMax: 500,
 		},
 	},
 	'model:getDatasheetEntry': {
@@ -3500,13 +3771,6 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		summary: 'List MCP clients',
 		fields: [
 			{
-				api: 'all_virtual_keys',
-				field: 'allVirtualKeys',
-				in: 'query',
-				kind: 'boolean',
-				top: false,
-			},
-			{
 				api: 'allowed_by_default',
 				field: 'allowedByDefault',
 				in: 'query',
@@ -3574,6 +3838,8 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		list: {
 			itemsKey: 'clients',
 			pagination: 'offset',
+			limitParam: true,
+			limitMax: 100,
 		},
 	},
 	'mcpClient:create': {
@@ -3598,13 +3864,6 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 			{
 				api: 'allow_by_default',
 				field: 'allowByDefault',
-				in: 'body',
-				kind: 'boolean',
-				top: false,
-			},
-			{
-				api: 'allow_on_all_virtual_keys',
-				field: 'allowOnAllVirtualKeys',
 				in: 'body',
 				kind: 'boolean',
 				top: false,
@@ -3961,6 +4220,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		list: {
 			itemsKey: 'sessions',
 			pagination: 'offset',
+			limitParam: true,
 		},
 	},
 	'mcpClient:revokeSession': {
@@ -4050,6 +4310,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		list: {
 			itemsKey: 'servers',
 			pagination: 'offset',
+			limitParam: true,
 		},
 	},
 	'mcpLibrary:create': {
@@ -4195,6 +4456,8 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		list: {
 			itemsKey: 'virtual_mcps',
 			pagination: 'offset',
+			limitParam: true,
+			limitMax: 100,
 		},
 	},
 	'virtualMcp:get': {
@@ -4871,6 +5134,8 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		list: {
 			itemsKey: 'logs',
 			pagination: 'offset',
+			limitParam: true,
+			limitMax: 1000,
 		},
 	},
 	'log:get': {
@@ -4908,9 +5173,6 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: true,
 			},
 		],
-		list: {
-			itemsKey: 'nodes',
-		},
 	},
 	'log:search': {
 		method: 'GET',
@@ -4957,6 +5219,13 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				field: 'endTime',
 				in: 'query',
 				kind: 'dateTime',
+				top: false,
+			},
+			{
+				api: 'limit',
+				field: 'limit',
+				in: 'query',
+				kind: 'number',
 				top: false,
 			},
 			{
@@ -5059,9 +5328,6 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 			},
 		],
 		collection: 'filters',
-		list: {
-			itemsKey: 'rows',
-		},
 	},
 	'log:stats': {
 		method: 'GET',
@@ -5996,9 +6262,6 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 			},
 		],
 		collection: 'filters',
-		list: {
-			itemsKey: 'buckets',
-		},
 	},
 	'log:costHistogram': {
 		method: 'GET',
@@ -6301,9 +6564,6 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 			},
 		],
 		collection: 'filters',
-		list: {
-			itemsKey: 'buckets',
-		},
 	},
 	'log:costByDimensionHistogram': {
 		method: 'GET',
@@ -6606,9 +6866,6 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 			},
 		],
 		collection: 'filters',
-		list: {
-			itemsKey: 'buckets',
-		},
 	},
 	'log:costByProviderHistogram': {
 		method: 'GET',
@@ -6904,9 +7161,6 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 			},
 		],
 		collection: 'filters',
-		list: {
-			itemsKey: 'buckets',
-		},
 	},
 	'log:latencyHistogram': {
 		method: 'GET',
@@ -7202,9 +7456,6 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 			},
 		],
 		collection: 'filters',
-		list: {
-			itemsKey: 'buckets',
-		},
 	},
 	'log:latencyByDimensionHistogram': {
 		method: 'GET',
@@ -7507,9 +7758,6 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 			},
 		],
 		collection: 'filters',
-		list: {
-			itemsKey: 'buckets',
-		},
 	},
 	'log:latencyByProviderHistogram': {
 		method: 'GET',
@@ -7805,9 +8053,6 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 			},
 		],
 		collection: 'filters',
-		list: {
-			itemsKey: 'buckets',
-		},
 	},
 	'log:tokenHistogram': {
 		method: 'GET',
@@ -8103,9 +8348,6 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 			},
 		],
 		collection: 'filters',
-		list: {
-			itemsKey: 'buckets',
-		},
 	},
 	'log:tokenByDimensionHistogram': {
 		method: 'GET',
@@ -8408,9 +8650,6 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 			},
 		],
 		collection: 'filters',
-		list: {
-			itemsKey: 'buckets',
-		},
 	},
 	'log:tokenByProviderHistogram': {
 		method: 'GET',
@@ -8706,9 +8945,6 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 			},
 		],
 		collection: 'filters',
-		list: {
-			itemsKey: 'buckets',
-		},
 	},
 	'log:throughputHistogram': {
 		method: 'GET',
@@ -9004,9 +9240,6 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 			},
 		],
 		collection: 'filters',
-		list: {
-			itemsKey: 'buckets',
-		},
 	},
 	'log:throughputByProviderHistogram': {
 		method: 'GET',
@@ -9302,9 +9535,6 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 			},
 		],
 		collection: 'filters',
-		list: {
-			itemsKey: 'buckets',
-		},
 	},
 	'log:modelHistogram': {
 		method: 'GET',
@@ -9600,9 +9830,6 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 			},
 		],
 		collection: 'filters',
-		list: {
-			itemsKey: 'buckets',
-		},
 	},
 	'log:rankings': {
 		method: 'GET',
@@ -9907,6 +10134,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		collection: 'filters',
 		list: {
 			itemsKey: 'rankings',
+			limitParam: true,
 		},
 	},
 	'log:rankingsByDimension': {
@@ -10010,6 +10238,13 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				field: 'guardrailOutcomes',
 				in: 'query',
 				kind: 'string',
+				top: false,
+			},
+			{
+				api: 'limit',
+				field: 'limit',
+				in: 'query',
+				kind: 'number',
 				top: false,
 			},
 			{
@@ -10217,9 +10452,6 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 			},
 		],
 		collection: 'filters',
-		list: {
-			itemsKey: 'rankings',
-		},
 	},
 	'log:userRankings': {
 		method: 'GET',
@@ -10371,6 +10603,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		collection: 'filters',
 		list: {
 			itemsKey: 'rankings',
+			limitParam: true,
 		},
 	},
 	'log:getFilterData': {
@@ -10697,6 +10930,8 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		list: {
 			itemsKey: 'logs',
 			pagination: 'offset',
+			limitParam: true,
+			limitMax: 1000,
 		},
 	},
 	'mcpLog:get': {
@@ -11229,9 +11464,6 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 			},
 		],
 		collection: 'filters',
-		list: {
-			itemsKey: 'buckets',
-		},
 	},
 	'mcpLog:costHistogram': {
 		method: 'GET',
@@ -11401,9 +11633,6 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 			},
 		],
 		collection: 'filters',
-		list: {
-			itemsKey: 'buckets',
-		},
 	},
 	'mcpLog:latencyHistogram': {
 		method: 'GET',
@@ -11573,9 +11802,6 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 			},
 		],
 		collection: 'filters',
-		list: {
-			itemsKey: 'buckets',
-		},
 	},
 	'mcpLog:getFilterData': {
 		method: 'GET',
@@ -11687,25 +11913,11 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: true,
 			},
 			{
-				api: 'pattern',
-				field: 'pattern',
-				in: 'body',
-				kind: 'string',
-				top: true,
-			},
-			{
-				api: 'match_type',
-				field: 'matchType',
-				in: 'body',
-				kind: 'options',
-				top: true,
-			},
-			{
 				api: 'app',
 				field: 'app',
 				in: 'body',
 				kind: 'string',
-				top: true,
+				top: false,
 			},
 			{
 				api: 'is_active',
@@ -11728,9 +11940,42 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				kind: 'string',
 				top: false,
 			},
+			{
+				api: 'match_type',
+				field: 'matchType',
+				in: 'body',
+				kind: 'options',
+				top: false,
+			},
+			{
+				api: 'pattern',
+				field: 'pattern',
+				in: 'body',
+				kind: 'string',
+				top: false,
+			},
 		],
 		collection: 'additionalFields',
 		body: 'object',
+		merge: {
+			get: {
+				method: 'GET',
+				path: '/api/logs/user-agent-mappings',
+			},
+			pick: [
+				'pattern',
+				'match_type',
+				'app',
+				'logo',
+				'logo_mime',
+				'is_active',
+			],
+			find: {
+				param: 'id',
+				key: 'id',
+				itemsKey: 'mappings',
+			},
+		},
 	},
 	'userAgentMapping:delete': {
 		method: 'DELETE',
@@ -12330,6 +12575,8 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		list: {
 			itemsKey: 'endpoints',
 			pagination: 'offset',
+			limitParam: true,
+			limitMax: 100,
 		},
 	},
 	'webhookEndpoint:get': {
@@ -12459,27 +12706,6 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: true,
 			},
 			{
-				api: 'name',
-				field: 'name',
-				in: 'body',
-				kind: 'string',
-				top: true,
-			},
-			{
-				api: 'url',
-				field: 'url',
-				in: 'body',
-				kind: 'string',
-				top: true,
-			},
-			{
-				api: 'events',
-				field: 'events',
-				in: 'body',
-				kind: 'list',
-				top: true,
-			},
-			{
 				api: 'allow_private_network',
 				field: 'allowPrivateNetwork',
 				in: 'body',
@@ -12498,6 +12724,13 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				field: 'disabled',
 				in: 'body',
 				kind: 'boolean',
+				top: false,
+			},
+			{
+				api: 'events',
+				field: 'events',
+				in: 'body',
+				kind: 'list',
 				top: false,
 			},
 			{
@@ -12536,6 +12769,13 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 			{
+				api: 'name',
+				field: 'name',
+				in: 'body',
+				kind: 'string',
+				top: false,
+			},
+			{
 				api: 'retry_backoff_initial_seconds',
 				field: 'retryBackoffInitialSeconds',
 				in: 'body',
@@ -12549,9 +12789,37 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				kind: 'number',
 				top: false,
 			},
+			{
+				api: 'url',
+				field: 'url',
+				in: 'body',
+				kind: 'string',
+				top: false,
+			},
 		],
 		collection: 'additionalFields',
 		body: 'object',
+		merge: {
+			get: {
+				method: 'GET',
+				path: '/api/webhooks/{id}',
+			},
+			pick: [
+				'name',
+				'url',
+				'events',
+				'headers',
+				'include_response',
+				'allow_private_network',
+				'disabled',
+				'max_retries',
+				'retry_backoff_initial_seconds',
+				'retry_backoff_max_seconds',
+				'attempt_timeout_seconds',
+				'max_response_payload_kbs',
+				'max_concurrent_deliveries',
+			],
+		},
 	},
 	'webhookEndpoint:delete': {
 		method: 'DELETE',
@@ -12620,6 +12888,8 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		list: {
 			itemsKey: 'deliveries',
 			pagination: 'offset',
+			limitParam: true,
+			limitMax: 100,
 		},
 	},
 	'webhookEndpoint:searchDeliveries': {
@@ -12702,6 +12972,8 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		list: {
 			itemsKey: 'deliveries',
 			pagination: 'offset',
+			limitParam: true,
+			limitMax: 100,
 		},
 	},
 	'webhookEndpoint:redeliver': {
@@ -12767,7 +13039,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				method: 'GET',
 				path: '/api/config',
 			},
-			only: [
+			pick: [
 				'client_config',
 			],
 		},
@@ -12868,6 +13140,19 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				method: 'GET',
 				path: '/api/proxy-config',
 			},
+			pick: [
+				'enabled',
+				'type',
+				'url',
+				'username',
+				'password',
+				'no_proxy',
+				'timeout',
+				'skip_tls_verify',
+				'enable_for_scim',
+				'enable_for_inference',
+				'enable_for_api',
+			],
 		},
 	},
 	'config:updateMetadata': {
@@ -12955,6 +13240,8 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		collection: 'filters',
 		list: {
 			itemsKey: 'notifications',
+			limitParam: true,
+			limitMax: 50,
 		},
 	},
 	'system:createNotification': {
@@ -13078,6 +13365,8 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		list: {
 			itemsKey: 'skills',
 			pagination: 'offset',
+			limitParam: true,
+			limitMax: 100,
 		},
 	},
 	'skill:get': {
@@ -13322,6 +13611,8 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		list: {
 			itemsKey: 'versions',
 			pagination: 'offset',
+			limitParam: true,
+			limitMax: 100,
 		},
 	},
 	'skill:shiftVersion': {
@@ -13590,6 +13881,17 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				method: 'GET',
 				path: '/api/agents/{name}',
 			},
+			pick: [
+				'agent_card_url',
+				'enabled',
+				'allow_by_default',
+				'forward_accepted_credential',
+				'forward_accepted_credential_overrides_auth',
+				'discovery_auth',
+				'runtime_auth',
+				'credential_origins',
+				'virtual_key_ids',
+			],
 		},
 	},
 	'agent:delete': {
@@ -14220,9 +14522,6 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 			},
 		],
 		collection: 'filters',
-		list: {
-			itemsKey: 'buckets',
-		},
 	},
 	'agent:topAgents': {
 		method: 'GET',
@@ -14460,6 +14759,20 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 			{
+				api: 'limit',
+				field: 'limit',
+				in: 'query',
+				kind: 'number',
+				top: false,
+			},
+			{
+				api: 'offset',
+				field: 'offset',
+				in: 'query',
+				kind: 'number',
+				top: false,
+			},
+			{
 				api: 'task_id',
 				field: 'taskId',
 				in: 'query',
@@ -14475,10 +14788,6 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 			},
 		],
 		collection: 'filters',
-		list: {
-			itemsKey: 'push_configs',
-			pagination: 'offset',
-		},
 	},
 	'agent:deletePushConfig': {
 		method: 'DELETE',
@@ -14525,6 +14834,8 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		list: {
 			itemsKey: 'relays',
 			pagination: 'offset',
+			limitParam: true,
+			limitMax: 1000,
 		},
 	},
 	'relay:get': {
@@ -14661,24 +14972,17 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: true,
 			},
 			{
-				api: 'name',
-				field: 'nameBody',
+				api: 'auth',
+				field: 'auth',
 				in: 'body',
-				kind: 'string',
-				top: true,
+				kind: 'json',
+				top: false,
 			},
 			{
 				api: 'base_url',
 				field: 'baseUrl',
 				in: 'body',
 				kind: 'string',
-				top: true,
-			},
-			{
-				api: 'auth',
-				field: 'auth',
-				in: 'body',
-				kind: 'json',
 				top: false,
 			},
 			{
@@ -14714,6 +15018,13 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				field: 'ignoreUpstreamCost',
 				in: 'body',
 				kind: 'boolean',
+				top: false,
+			},
+			{
+				api: 'name',
+				field: 'nameBody',
+				in: 'body',
+				kind: 'string',
 				top: false,
 			},
 			{
@@ -14761,6 +15072,28 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		],
 		collection: 'additionalFields',
 		body: 'object',
+		merge: {
+			get: {
+				method: 'GET',
+				path: '/api/relays/{name}',
+			},
+			pick: [
+				'name',
+				'description',
+				'base_url',
+				'auth',
+				'credential',
+				'extra_headers',
+				'network',
+				'proxy_config',
+				'usage',
+				'streaming',
+				'routes',
+				'skip_route_check',
+				'ignore_upstream_cost',
+				'body_overrides',
+			],
+		},
 	},
 	'relay:delete': {
 		method: 'DELETE',
@@ -14838,6 +15171,8 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		list: {
 			itemsKey: 'access_profiles',
 			pagination: 'offset',
+			limitParam: true,
+			limitMax: 100,
 		},
 	},
 	'relayLog:list': {
@@ -15039,6 +15374,8 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		list: {
 			itemsKey: 'logs',
 			pagination: 'offset',
+			limitParam: true,
+			limitMax: 1000,
 		},
 	},
 	'relayLog:get': {
@@ -15427,9 +15764,6 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 			},
 		],
 		collection: 'filters',
-		list: {
-			itemsKey: 'buckets',
-		},
 	},
 	'relayLog:topEndpoints': {
 		method: 'GET',
@@ -15573,6 +15907,8 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		collection: 'filters',
 		list: {
 			itemsKey: 'endpoints',
+			limitParam: true,
+			limitMax: 1000,
 		},
 	},
 	'relayLog:getFilterData': {
@@ -15757,6 +16093,9 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				method: 'GET',
 				path: '/api/rss/settings',
 			},
+			pick: [
+				'enabled',
+			],
 		},
 	},
 	'warp:getConfig': {
@@ -15764,9 +16103,6 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		path: '/api/warp/config',
 		summary: 'Read Warp configuration',
 		fields: [],
-		list: {
-			itemsKey: 'additional_models',
-		},
 	},
 	'warp:updateConfig': {
 		method: 'PUT',
@@ -15914,6 +16250,27 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				method: 'GET',
 				path: '/api/warp/config',
 			},
+			pick: [
+				'enabled',
+				'provider',
+				'model',
+				'api_key_id',
+				'additional_models',
+				'max_iterations',
+				'request_timeout_seconds',
+				'history_retention_days',
+				'system_prompt_suffix',
+				'temperature',
+				'reasoning_effort',
+				'embedding_provider',
+				'embedding_model',
+				'embedding_api_key_id',
+				'embedding_dimension',
+				'log_vector_store_namespace',
+				'semantic_search_threshold',
+				'semantic_search_limit',
+				'topic_discovery_min_requests',
+			],
 		},
 	},
 	'warp:listConversations': {
@@ -15923,6 +16280,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		fields: [],
 		list: {
 			itemsKey: 'conversations',
+			limitParam: true,
 		},
 	},
 	'warp:getConversation': {
@@ -16056,9 +16414,6 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 			},
 		],
 		collection: 'filters',
-		list: {
-			itemsKey: 'topics',
-		},
 	},
 	'warp:cancelTopicClustering': {
 		method: 'POST',
@@ -16125,6 +16480,20 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 			{
+				api: 'limit',
+				field: 'limit',
+				in: 'query',
+				kind: 'number',
+				top: false,
+			},
+			{
+				api: 'offset',
+				field: 'offset',
+				in: 'query',
+				kind: 'number',
+				top: false,
+			},
+			{
 				api: 'q',
 				field: 'q',
 				in: 'query',
@@ -16147,10 +16516,6 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 			},
 		],
 		collection: 'filters',
-		list: {
-			itemsKey: 'sessions',
-			pagination: 'offset',
-		},
 	},
 	'oauth:revokeSession': {
 		method: 'DELETE',
@@ -16184,6 +16549,8 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		list: {
 			itemsKey: 'users',
 			pagination: 'offset',
+			limitParam: true,
+			limitMax: 100,
 		},
 	},
 	'user:get': {
@@ -16359,9 +16726,6 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: true,
 			},
 		],
-		list: {
-			itemsKey: 'virtual_keys',
-		},
 	},
 	'user:addVirtualKey': {
 		method: 'POST',
@@ -16427,9 +16791,6 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: true,
 			},
 		],
-		list: {
-			itemsKey: 'profiles',
-		},
 	},
 	'user:getMyLimits': {
 		method: 'GET',
@@ -16437,9 +16798,6 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		summary: 'Get your own budgets and rate limits',
 		enterprise: true,
 		fields: [],
-		list: {
-			itemsKey: 'profiles',
-		},
 	},
 	'user:getMyPermissions': {
 		method: 'GET',
@@ -16800,6 +17158,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		list: {
 			itemsKey: 'api_keys',
 			pagination: 'offset',
+			limitParam: true,
 		},
 	},
 	'apiKey:get': {
@@ -16901,6 +17260,19 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		collection: 'additionalFields',
 		body: 'object',
 		unwrap: 'api_key',
+		merge: {
+			get: {
+				method: 'GET',
+				path: '/api/api-keys/{id}',
+			},
+			pick: [
+				'name',
+				'description',
+				'scopes',
+				'expires_at',
+			],
+			unwrap: 'api_key',
+		},
 	},
 	'apiKey:delete': {
 		method: 'DELETE',
@@ -17152,6 +17524,8 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		list: {
 			itemsKey: 'audit_logs',
 			pagination: 'page',
+			limitParam: true,
+			limitMax: 1000,
 		},
 	},
 	'auditLog:get': {
@@ -17305,6 +17679,8 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		list: {
 			itemsKey: 'business_units',
 			pagination: 'offset',
+			limitParam: true,
+			limitMax: 100,
 		},
 	},
 	'businessUnit:get': {
@@ -17393,6 +17769,8 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		list: {
 			itemsKey: 'customers',
 			pagination: 'offset',
+			limitParam: true,
+			limitMax: 100,
 		},
 	},
 	'businessUnit:attachCustomer': {
@@ -17473,6 +17851,8 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		list: {
 			itemsKey: 'users',
 			pagination: 'offset',
+			limitParam: true,
+			limitMax: 100,
 		},
 	},
 	'businessUnit:assignUser': {
@@ -17624,6 +18004,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		list: {
 			itemsKey: 'projects',
 			pagination: 'offset',
+			limitParam: true,
 		},
 	},
 	'project:get': {
@@ -18064,6 +18445,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		list: {
 			itemsKey: 'access_profiles',
 			pagination: 'offset',
+			limitParam: true,
 		},
 	},
 	'accessProfile:get': {
@@ -18132,27 +18514,6 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 			{
 				api: 'mcp_configs',
 				field: 'mcpConfigs',
-				in: 'body',
-				kind: 'json',
-				top: false,
-			},
-			{
-				api: 'mcp_servers',
-				field: 'mcpServers',
-				in: 'body',
-				kind: 'json',
-				top: false,
-			},
-			{
-				api: 'mcp_tool_groups',
-				field: 'mcpToolGroups',
-				in: 'body',
-				kind: 'json',
-				top: false,
-			},
-			{
-				api: 'mcp_tool_overrides',
-				field: 'mcpToolOverrides',
 				in: 'body',
 				kind: 'json',
 				top: false,
@@ -18255,27 +18616,6 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 			{
 				api: 'mcp_configs',
 				field: 'mcpConfigs',
-				in: 'body',
-				kind: 'json',
-				top: false,
-			},
-			{
-				api: 'mcp_servers',
-				field: 'mcpServers',
-				in: 'body',
-				kind: 'json',
-				top: false,
-			},
-			{
-				api: 'mcp_tool_groups',
-				field: 'mcpToolGroups',
-				in: 'body',
-				kind: 'json',
-				top: false,
-			},
-			{
-				api: 'mcp_tool_overrides',
-				field: 'mcpToolOverrides',
 				in: 'body',
 				kind: 'json',
 				top: false,
@@ -18591,6 +18931,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		list: {
 			itemsKey: 'audit_logs',
 			pagination: 'offset',
+			limitParam: true,
 		},
 	},
 	'accessProfile:listProfileAuditLogs': {
@@ -18625,6 +18966,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		list: {
 			itemsKey: 'audit_logs',
 			pagination: 'offset',
+			limitParam: true,
 		},
 	},
 	'circuitBreaker:listPolicies': {
@@ -18731,46 +19073,11 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: true,
 			},
 			{
-				api: 'name',
-				field: 'nameBody',
-				in: 'body',
-				kind: 'string',
-				top: true,
-			},
-			{
-				api: 'primary_provider',
-				field: 'primaryProvider',
-				in: 'body',
-				kind: 'string',
-				top: true,
-			},
-			{
-				api: 'primary_model',
-				field: 'primaryModel',
-				in: 'body',
-				kind: 'string',
-				top: true,
-			},
-			{
-				api: 'fallback_provider',
-				field: 'fallbackProvider',
-				in: 'body',
-				kind: 'string',
-				top: true,
-			},
-			{
-				api: 'fallback_model',
-				field: 'fallbackModel',
-				in: 'body',
-				kind: 'string',
-				top: true,
-			},
-			{
 				api: 'condition',
 				field: 'condition',
 				in: 'body',
 				kind: 'json',
-				top: true,
+				top: false,
 			},
 			{
 				api: 'cooldown_header',
@@ -18794,15 +19101,73 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 			{
+				api: 'fallback_model',
+				field: 'fallbackModel',
+				in: 'body',
+				kind: 'string',
+				top: false,
+			},
+			{
+				api: 'fallback_provider',
+				field: 'fallbackProvider',
+				in: 'body',
+				kind: 'string',
+				top: false,
+			},
+			{
+				api: 'name',
+				field: 'nameBody',
+				in: 'body',
+				kind: 'string',
+				top: false,
+			},
+			{
 				api: 'primary_key_ids',
 				field: 'primaryKeyIds',
 				in: 'body',
 				kind: 'list',
 				top: false,
 			},
+			{
+				api: 'primary_model',
+				field: 'primaryModel',
+				in: 'body',
+				kind: 'string',
+				top: false,
+			},
+			{
+				api: 'primary_provider',
+				field: 'primaryProvider',
+				in: 'body',
+				kind: 'string',
+				top: false,
+			},
 		],
 		collection: 'additionalFields',
 		body: 'object',
+		merge: {
+			get: {
+				method: 'GET',
+				path: '/api/circuit-breaker/policies',
+			},
+			pick: [
+				'name',
+				'enabled',
+				'primary_provider',
+				'primary_model',
+				'primary_key_ids',
+				'fallback_provider',
+				'fallback_model',
+				'condition',
+				'default_cooldown',
+				'cooldown_header',
+			],
+			find: {
+				param: 'name',
+				key: 'name',
+				itemsKey: 'policies',
+			},
+		},
 	},
 	'circuitBreaker:deletePolicy': {
 		method: 'DELETE',
@@ -18911,6 +19276,17 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				method: 'GET',
 				path: '/api/adaptive-routing/config',
 			},
+			pick: [
+				'direction_selection_enabled',
+				'route_selection_enabled',
+				'append_fallbacks_to_pinned',
+				'reroute_failed_directions',
+				'reroute_target',
+				'prune_failed_fallbacks',
+				'history_enabled',
+				'history_retention_days',
+				'snapshot_persist_interval_seconds',
+			],
 		},
 	},
 	'vault:flushCache': {

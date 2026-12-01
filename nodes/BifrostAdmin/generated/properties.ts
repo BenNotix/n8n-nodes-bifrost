@@ -6648,6 +6648,22 @@ export const properties: INodeProperties[] = [
 				],
 				operation: [
 					'create',
+				],
+			},
+		},
+	},
+	{
+		displayName: 'Changes (JSON)',
+		name: 'bodyJson',
+		type: 'json',
+		default: '{}',
+		description: 'Fields to change, merged into the current object before it is saved. Fields you leave out keep their stored value.',
+		displayOptions: {
+			show: {
+				resource: [
+					'providerKey',
+				],
+				operation: [
 					'update',
 				],
 			},
@@ -8563,7 +8579,6 @@ export const properties: INodeProperties[] = [
 				],
 				operation: [
 					'list',
-					'listSuggestionRuns',
 				],
 			},
 		},
@@ -8584,7 +8599,6 @@ export const properties: INodeProperties[] = [
 				],
 				operation: [
 					'list',
-					'listSuggestionRuns',
 				],
 				returnAll: [
 					false,
@@ -8619,6 +8633,137 @@ export const properties: INodeProperties[] = [
 		},
 	},
 	{
+		displayName: 'Name',
+		name: 'name',
+		type: 'string',
+		default: '',
+		description: 'Display name, unique across routers',
+		required: true,
+		displayOptions: {
+			show: {
+				resource: [
+					'modelRouter',
+				],
+				operation: [
+					'create',
+				],
+			},
+		},
+	},
+	{
+		displayName: 'Keywords',
+		name: 'keywords',
+		type: 'json',
+		default: '{}',
+		description: 'Reference phrases for semantic complexity classification, one list per tier',
+		required: true,
+		displayOptions: {
+			show: {
+				resource: [
+					'modelRouter',
+				],
+				operation: [
+					'create',
+				],
+			},
+		},
+	},
+	{
+		displayName: 'Additional Fields',
+		name: 'additionalFields',
+		type: 'collection',
+		placeholder: 'Add Field',
+		default: {},
+		options: [
+			{
+				displayName: 'Classifier',
+				name: 'classifier',
+				type: 'options',
+				options: [
+					{
+						name: 'Decision',
+						value: 'decision',
+					},
+					{
+						name: 'LLM',
+						value: 'llm',
+					},
+					{
+						name: 'Semantic',
+						value: 'semantic',
+					},
+				],
+				default: 'semantic',
+				description: 'Primary complexity classifier',
+			},
+			{
+				displayName: 'Decision',
+				name: 'decision',
+				type: 'json',
+				default: '{}',
+				description: 'Decision-model complexity-classifier request settings',
+			},
+			{
+				displayName: 'Description',
+				name: 'description',
+				type: 'string',
+				default: '',
+			},
+			{
+				displayName: 'ID',
+				name: 'id',
+				type: 'string',
+				default: '',
+				description: 'Stable router ID; generated when omitted on create',
+			},
+			{
+				displayName: 'LLM',
+				name: 'llm',
+				type: 'json',
+				default: '{}',
+				description: 'Chat-completion (LLM) classifier settings',
+			},
+			{
+				displayName: 'Routing',
+				name: 'routing',
+				type: 'json',
+				default: '{}',
+				description: 'Which requests a model router takes',
+			},
+			{
+				displayName: 'Semantic',
+				name: 'semantic',
+				type: 'json',
+				default: '{}',
+				description: 'Embedding configuration for semantic complexity classification',
+			},
+			{
+				displayName: 'Session',
+				name: 'session',
+				type: 'json',
+				default: '{}',
+				description: 'Session-aware complexity routing',
+			},
+			{
+				displayName: 'Suggestions',
+				name: 'suggestions',
+				type: 'json',
+				default: '{}',
+				description: 'Phrase suggestions for the semantic router',
+			},
+		],
+		displayOptions: {
+			show: {
+				resource: [
+					'modelRouter',
+				],
+				operation: [
+					'create',
+				],
+			},
+		},
+	},
+	{
 		displayName: 'Body (JSON)',
 		name: 'bodyJson',
 		type: 'json',
@@ -8639,6 +8784,115 @@ export const properties: INodeProperties[] = [
 					'updateSuggestionStatus',
 					'testSuggestionPhrases',
 					'replaySuggestionImpact',
+				],
+			},
+		},
+	},
+	{
+		displayName: 'Additional Fields',
+		name: 'additionalFields',
+		type: 'collection',
+		placeholder: 'Add Field',
+		default: {},
+		options: [
+			{
+				displayName: 'Classifier',
+				name: 'classifier',
+				type: 'options',
+				options: [
+					{
+						name: 'Decision',
+						value: 'decision',
+					},
+					{
+						name: 'LLM',
+						value: 'llm',
+					},
+					{
+						name: 'Semantic',
+						value: 'semantic',
+					},
+				],
+				default: 'semantic',
+				description: 'Primary complexity classifier',
+			},
+			{
+				displayName: 'Decision',
+				name: 'decision',
+				type: 'json',
+				default: '{}',
+				description: 'Decision-model complexity-classifier request settings',
+			},
+			{
+				displayName: 'Description',
+				name: 'description',
+				type: 'string',
+				default: '',
+			},
+			{
+				displayName: 'ID',
+				name: 'id',
+				type: 'string',
+				default: '',
+				description: 'Ignored; the ID in the path names the router',
+			},
+			{
+				displayName: 'Keywords',
+				name: 'keywords',
+				type: 'json',
+				default: '{}',
+				description: 'Reference phrases for semantic complexity classification, one list per tier',
+			},
+			{
+				displayName: 'LLM',
+				name: 'llm',
+				type: 'json',
+				default: '{}',
+				description: 'Chat-completion (LLM) classifier settings',
+			},
+			{
+				displayName: 'Name',
+				name: 'name',
+				type: 'string',
+				default: '',
+				description: 'Display name, unique across routers',
+			},
+			{
+				displayName: 'Routing',
+				name: 'routing',
+				type: 'json',
+				default: '{}',
+				description: 'Which requests a model router takes',
+			},
+			{
+				displayName: 'Semantic',
+				name: 'semantic',
+				type: 'json',
+				default: '{}',
+				description: 'Embedding configuration for semantic complexity classification',
+			},
+			{
+				displayName: 'Session',
+				name: 'session',
+				type: 'json',
+				default: '{}',
+				description: 'Session-aware complexity routing',
+			},
+			{
+				displayName: 'Suggestions',
+				name: 'suggestions',
+				type: 'json',
+				default: '{}',
+				description: 'Phrase suggestions for the semantic router',
+			},
+		],
+		displayOptions: {
+			show: {
+				resource: [
+					'modelRouter',
+				],
+				operation: [
+					'update',
 				],
 			},
 		},
@@ -8927,6 +9181,35 @@ export const properties: INodeProperties[] = [
 		},
 	},
 	{
+		displayName: 'Filters',
+		name: 'filters',
+		type: 'collection',
+		placeholder: 'Add Filter',
+		default: {},
+		options: [
+			{
+				displayName: 'Limit',
+				name: 'limit',
+				type: 'number',
+				default: 50,
+				typeOptions: {
+					minValue: 1,
+				},
+				description: 'Max number of results to return',
+			},
+		],
+		displayOptions: {
+			show: {
+				resource: [
+					'modelRouter',
+				],
+				operation: [
+					'listSuggestionRuns',
+				],
+			},
+		},
+	},
+	{
 		displayName: 'Additional Fields',
 		name: 'additionalFields',
 		type: 'collection',
@@ -9075,6 +9358,81 @@ export const properties: INodeProperties[] = [
 				],
 				operation: [
 					'replaySuggestionImpact',
+				],
+			},
+		},
+	},
+	{
+		displayName: 'Additional Fields',
+		name: 'additionalFields',
+		type: 'collection',
+		placeholder: 'Add Field',
+		default: {},
+		options: [
+			{
+				displayName: 'Classifier',
+				name: 'classifier',
+				type: 'options',
+				options: [
+					{
+						name: 'Decision',
+						value: 'decision',
+					},
+					{
+						name: 'LLM',
+						value: 'llm',
+					},
+					{
+						name: 'Semantic',
+						value: 'semantic',
+					},
+				],
+				default: 'semantic',
+				description: 'Primary complexity classifier; omitted configuration keeps the semantic default',
+			},
+			{
+				displayName: 'Decision',
+				name: 'decision',
+				type: 'json',
+				default: '{}',
+				description: 'Decision-model complexity-classifier request settings',
+			},
+			{
+				displayName: 'Keywords',
+				name: 'keywords',
+				type: 'json',
+				default: '{}',
+				description: 'Reference phrases for semantic complexity classification, one list per tier',
+			},
+			{
+				displayName: 'LLM',
+				name: 'llm',
+				type: 'json',
+				default: '{}',
+				description: 'Chat-completion (LLM) classifier settings',
+			},
+			{
+				displayName: 'Semantic',
+				name: 'semantic',
+				type: 'json',
+				default: '{}',
+				description: 'Embedding configuration for semantic complexity classification',
+			},
+			{
+				displayName: 'Session',
+				name: 'session',
+				type: 'json',
+				default: '{}',
+				description: 'Session-aware complexity routing',
+			},
+		],
+		displayOptions: {
+			show: {
+				resource: [
+					'complexityAnalyzer',
+				],
+				operation: [
+					'updateConfig',
 				],
 			},
 		},
@@ -10440,13 +10798,6 @@ export const properties: INodeProperties[] = [
 		default: {},
 		options: [
 			{
-				displayName: 'All Virtual Keys',
-				name: 'allVirtualKeys',
-				type: 'boolean',
-				default: false,
-				description: 'Whether deprecated earlier name of allowed_by_default, still accepted',
-			},
-			{
 				displayName: 'Allowed by Default',
 				name: 'allowedByDefault',
 				type: 'boolean',
@@ -10578,13 +10929,6 @@ export const properties: INodeProperties[] = [
 				type: 'boolean',
 				default: false,
 				description: 'Whether this MCP client\'s tools are accessible to all virtual keys without requiring explicit per-key assignment',
-			},
-			{
-				displayName: 'Allow on All Virtual Keys',
-				name: 'allowOnAllVirtualKeys',
-				type: 'boolean',
-				default: false,
-				description: 'Whether deprecated earlier name of allow_by_default, still accepted',
 			},
 			{
 				displayName: 'Allowed Extra Headers',
@@ -11781,23 +12125,7 @@ export const properties: INodeProperties[] = [
 				],
 				operation: [
 					'list',
-					'getTrace',
-					'search',
-					'histogram',
-					'costHistogram',
-					'costByDimensionHistogram',
-					'costByProviderHistogram',
-					'latencyHistogram',
-					'latencyByDimensionHistogram',
-					'latencyByProviderHistogram',
-					'tokenHistogram',
-					'tokenByDimensionHistogram',
-					'tokenByProviderHistogram',
-					'throughputHistogram',
-					'throughputByProviderHistogram',
-					'modelHistogram',
 					'rankings',
-					'rankingsByDimension',
 					'userRankings',
 				],
 			},
@@ -11819,23 +12147,7 @@ export const properties: INodeProperties[] = [
 				],
 				operation: [
 					'list',
-					'getTrace',
-					'search',
-					'histogram',
-					'costHistogram',
-					'costByDimensionHistogram',
-					'costByProviderHistogram',
-					'latencyHistogram',
-					'latencyByDimensionHistogram',
-					'latencyByProviderHistogram',
-					'tokenHistogram',
-					'tokenByDimensionHistogram',
-					'tokenByProviderHistogram',
-					'throughputHistogram',
-					'throughputByProviderHistogram',
-					'modelHistogram',
 					'rankings',
-					'rankingsByDimension',
 					'userRankings',
 				],
 				returnAll: [
@@ -12362,6 +12674,16 @@ export const properties: INodeProperties[] = [
 				type: 'dateTime',
 				default: '',
 				description: 'End time filter (RFC3339 format)',
+			},
+			{
+				displayName: 'Limit',
+				name: 'limit',
+				type: 'number',
+				default: 50,
+				typeOptions: {
+					minValue: 1,
+				},
+				description: 'Max number of results to return',
 			},
 			{
 				displayName: 'Max Cost',
@@ -14334,7 +14656,6 @@ export const properties: INodeProperties[] = [
 				],
 				operation: [
 					'rankings',
-					'rankingsByDimension',
 				],
 			},
 		},
@@ -14388,6 +14709,363 @@ export const properties: INodeProperties[] = [
 		default: 'app',
 		description: 'The governance dimension to rank by',
 		required: true,
+		displayOptions: {
+			show: {
+				resource: [
+					'log',
+				],
+				operation: [
+					'rankingsByDimension',
+				],
+			},
+		},
+	},
+	{
+		displayName: 'Filters',
+		name: 'filters',
+		type: 'collection',
+		placeholder: 'Add Filter',
+		default: {},
+		options: [
+			{
+				displayName: 'Agent Correlation ID',
+				name: 'agentCorrelationId',
+				type: 'string',
+				default: '',
+				description: 'Exact caller-supplied agent correlation ID (the x-bf-agent-correlation-ID request header)',
+			},
+			{
+				displayName: 'Agent Names',
+				name: 'agentNames',
+				type: 'string',
+				default: '',
+				description: 'Comma-separated list of registered agent names whose context IDs correlate the matching logs',
+			},
+			{
+				displayName: 'Aliases',
+				name: 'aliases',
+				type: 'string',
+				default: '',
+				description: 'Comma-separated list of model aliases to filter by',
+			},
+			{
+				displayName: 'All',
+				name: 'all',
+				type: 'boolean',
+				default: false,
+				description: 'Whether returns every ranked entity with no row cap',
+			},
+			{
+				displayName: 'Apps',
+				name: 'apps',
+				type: 'string',
+				default: '',
+				description: 'Detected client apps to filter by',
+			},
+			{
+				displayName: 'Business Unit IDs',
+				name: 'businessUnitIds',
+				type: 'string',
+				default: '',
+				description: 'Comma-separated list of business unit IDs to filter by',
+			},
+			{
+				displayName: 'Cache Hit Types',
+				name: 'cacheHitTypes',
+				type: 'string',
+				default: '',
+				description: 'Comma-separated list of cache hit types to filter by',
+			},
+			{
+				displayName: 'Complexity Mechanisms',
+				name: 'complexityMechanisms',
+				type: 'string',
+				default: '',
+				description: 'Comma-separated list of complexity decision mechanisms to filter by (semantic, decision, llm, session, or skipped)',
+			},
+			{
+				displayName: 'Complexity Tiers',
+				name: 'complexityTiers',
+				type: 'string',
+				default: '',
+				description: 'Comma-separated list of routing complexity tiers to filter by (SIMPLE, MEDIUM, COMPLEX, or the legacy REASONING tier recorded on historical rows before it was merged into COMPLEX)',
+			},
+			{
+				displayName: 'Content Search',
+				name: 'contentSearch',
+				type: 'string',
+				default: '',
+				description: 'Search in request/response content',
+			},
+			{
+				displayName: 'Customer IDs',
+				name: 'customerIds',
+				type: 'string',
+				default: '',
+				description: 'Comma-separated list of customer IDs to filter by',
+			},
+			{
+				displayName: 'End Time',
+				name: 'endTime',
+				type: 'dateTime',
+				default: '',
+				description: 'End time filter (RFC3339 format)',
+			},
+			{
+				displayName: 'Guardrail Outcomes',
+				name: 'guardrailOutcomes',
+				type: 'string',
+				default: '',
+				description: 'Comma-separated list of guardrail outcomes to filter by',
+			},
+			{
+				displayName: 'Limit',
+				name: 'limit',
+				type: 'number',
+				default: 50,
+				typeOptions: {
+					minValue: 1,
+				},
+				description: 'Max number of results to return',
+			},
+			{
+				displayName: 'Max Cost',
+				name: 'maxCost',
+				type: 'number',
+				default: 0,
+				description: 'Maximum cost filter',
+			},
+			{
+				displayName: 'Max Latency',
+				name: 'maxLatency',
+				type: 'number',
+				default: 0,
+				description: 'Maximum latency filter',
+			},
+			{
+				displayName: 'Max Tokens',
+				name: 'maxTokens',
+				type: 'number',
+				default: 0,
+				description: 'Maximum tokens filter',
+			},
+			{
+				displayName: 'Min Cost',
+				name: 'minCost',
+				type: 'number',
+				default: 0,
+				description: 'Minimum cost filter',
+			},
+			{
+				displayName: 'Min Latency',
+				name: 'minLatency',
+				type: 'number',
+				default: 0,
+				description: 'Minimum latency filter',
+			},
+			{
+				displayName: 'Min Tokens',
+				name: 'minTokens',
+				type: 'number',
+				default: 0,
+				description: 'Minimum tokens filter',
+			},
+			{
+				displayName: 'Missing Cost Only',
+				name: 'missingCostOnly',
+				type: 'boolean',
+				default: false,
+				description: 'Whether only show logs with missing cost',
+			},
+			{
+				displayName: 'Model Router IDs',
+				name: 'modelRouterIds',
+				type: 'string',
+				default: '',
+				description: 'Comma-separated list of model router IDs',
+			},
+			{
+				displayName: 'Models',
+				name: 'models',
+				type: 'string',
+				default: '',
+				description: 'Comma-separated list of models to filter by',
+			},
+			{
+				displayName: 'Objects',
+				name: 'objects',
+				type: 'string',
+				default: '',
+				description: 'Comma-separated list of object types to filter by',
+			},
+			{
+				displayName: 'Parent Request ID',
+				name: 'parentRequestId',
+				type: 'string',
+				default: '',
+				description: 'Parent request ID to filter by',
+			},
+			{
+				displayName: 'Period',
+				name: 'period',
+				type: 'options',
+				options: [
+					{
+						name: '1h',
+						value: '1h',
+					},
+					{
+						name: '24h',
+						value: '24h',
+					},
+					{
+						name: '30d',
+						value: '30d',
+					},
+					{
+						name: '6h',
+						value: '6h',
+					},
+					{
+						name: '7d',
+						value: '7d',
+					},
+					{
+						name: 'This Month',
+						value: 'this_month',
+					},
+					{
+						name: 'This Week',
+						value: 'this_week',
+					},
+					{
+						name: 'Today',
+						value: 'today',
+					},
+				],
+				default: '1h',
+				description: 'Time window resolved server-side; takes precedence over start_time and end_time',
+			},
+			{
+				displayName: 'Project IDs',
+				name: 'projectIds',
+				type: 'string',
+				default: '',
+				description: 'Comma-separated list of project IDs to filter by',
+			},
+			{
+				displayName: 'Providers',
+				name: 'providers',
+				type: 'string',
+				default: '',
+				description: 'Comma-separated list of providers to filter by',
+			},
+			{
+				displayName: 'Request ID',
+				name: 'requestId',
+				type: 'string',
+				default: '',
+				description: 'Exact lookup on a log ID (which is the request ID)',
+			},
+			{
+				displayName: 'Routing Engine Used',
+				name: 'routingEngineUsed',
+				type: 'string',
+				default: '',
+				description: 'Comma-separated list of routing engines to filter by (governance, routing-rule, loadbalancing, model-catalog, circuit-breaker, session-affinity, core)',
+			},
+			{
+				displayName: 'Routing Rule IDs',
+				name: 'routingRuleIds',
+				type: 'string',
+				default: '',
+				description: 'Comma-separated list of routing rule IDs to filter by',
+			},
+			{
+				displayName: 'Selected Key IDs',
+				name: 'selectedKeyIds',
+				type: 'string',
+				default: '',
+				description: 'Comma-separated list of selected key IDs to filter by',
+			},
+			{
+				displayName: 'Session ID',
+				name: 'sessionId',
+				type: 'string',
+				default: '',
+				description: 'Exact Bifrost session ID used for key stickiness and request correlation',
+			},
+			{
+				displayName: 'Start Time',
+				name: 'startTime',
+				type: 'dateTime',
+				default: '',
+				description: 'Start time filter (RFC3339 format)',
+			},
+			{
+				displayName: 'Status',
+				name: 'status',
+				type: 'string',
+				default: '',
+				description: 'Comma-separated list of statuses to filter by',
+			},
+			{
+				displayName: 'Stop Reasons',
+				name: 'stopReasons',
+				type: 'string',
+				default: '',
+				description: 'Comma-separated list of stop reasons to filter by',
+			},
+			{
+				displayName: 'Team IDs',
+				name: 'teamIds',
+				type: 'string',
+				default: '',
+				description: 'Comma-separated list of team IDs to filter by',
+			},
+			{
+				displayName: 'Timezone',
+				name: 'timezone',
+				type: 'string',
+				default: '',
+				description: 'IANA timezone that calendar periods are measured in (for example America/New_York)',
+			},
+			{
+				displayName: 'Tool Call Names',
+				name: 'toolCallNames',
+				type: 'string',
+				default: '',
+				description: 'Comma-separated list of function names',
+			},
+			{
+				displayName: 'Topic IDs',
+				name: 'topicIds',
+				type: 'string',
+				default: '',
+				description: 'Comma-separated list of Warp topic IDs to filter by: the requests Warp filed under any of them, as its list_topics tool reports them',
+			},
+			{
+				displayName: 'User Agents',
+				name: 'userAgents',
+				type: 'string',
+				default: '',
+				description: 'Raw User-Agent strings to filter by',
+			},
+			{
+				displayName: 'User IDs',
+				name: 'userIds',
+				type: 'string',
+				default: '',
+				description: 'Comma-separated list of user IDs to filter by',
+			},
+			{
+				displayName: 'Virtual Key IDs',
+				name: 'virtualKeyIds',
+				type: 'string',
+				default: '',
+				description: 'Comma-separated list of virtual key IDs to filter by',
+			},
+		],
 		displayOptions: {
 			show: {
 				resource: [
@@ -14841,9 +15519,6 @@ export const properties: INodeProperties[] = [
 				operation: [
 					'list',
 					'topTools',
-					'histogram',
-					'costHistogram',
-					'latencyHistogram',
 				],
 			},
 		},
@@ -14865,9 +15540,6 @@ export const properties: INodeProperties[] = [
 				operation: [
 					'list',
 					'topTools',
-					'histogram',
-					'costHistogram',
-					'latencyHistogram',
 				],
 				returnAll: [
 					false,
@@ -15706,7 +16378,6 @@ export const properties: INodeProperties[] = [
 				],
 				operation: [
 					'create',
-					'update',
 				],
 			},
 		},
@@ -15742,7 +16413,6 @@ export const properties: INodeProperties[] = [
 				],
 				operation: [
 					'create',
-					'update',
 				],
 			},
 		},
@@ -15761,7 +16431,6 @@ export const properties: INodeProperties[] = [
 				],
 				operation: [
 					'create',
-					'update',
 				],
 			},
 		},
@@ -15802,7 +16471,6 @@ export const properties: INodeProperties[] = [
 				],
 				operation: [
 					'create',
-					'update',
 				],
 			},
 		},
@@ -15820,7 +16488,6 @@ export const properties: INodeProperties[] = [
 				],
 				operation: [
 					'create',
-					'update',
 				],
 			},
 		},
@@ -15839,6 +16506,101 @@ export const properties: INodeProperties[] = [
 				operation: [
 					'update',
 					'delete',
+				],
+			},
+		},
+	},
+	{
+		displayName: 'Additional Fields',
+		name: 'additionalFields',
+		type: 'collection',
+		placeholder: 'Add Field',
+		default: {},
+		options: [
+			{
+				displayName: 'App',
+				name: 'app',
+				type: 'string',
+				default: '',
+				description: 'App label assigned to matching requests',
+			},
+			{
+				displayName: 'Is Active',
+				name: 'isActive',
+				type: 'boolean',
+				default: false,
+				description: 'Whether the rule is applied',
+			},
+			{
+				displayName: 'Logo',
+				name: 'logo',
+				type: 'string',
+				default: '',
+				description: 'Base64-encoded logo image',
+			},
+			{
+				displayName: 'Logo Mime',
+				name: 'logoMime',
+				type: 'string',
+				default: '',
+				description: 'MIME type of logo, for example image/png',
+			},
+			{
+				displayName: 'Match Type',
+				name: 'matchType',
+				type: 'options',
+				options: [
+					{
+						name: 'Contains',
+						value: 'contains',
+					},
+					{
+						name: 'Exact',
+						value: 'exact',
+					},
+					{
+						name: 'Regex',
+						value: 'regex',
+					},
+					{
+						name: 'Starts With',
+						value: 'starts_with',
+					},
+				],
+				default: 'contains',
+			},
+			{
+				displayName: 'Pattern',
+				name: 'pattern',
+				type: 'string',
+				default: '',
+				description: 'Value to match against the User-Agent; a Go regular expression when match_type is regex',
+			},
+		],
+		displayOptions: {
+			show: {
+				resource: [
+					'userAgentMapping',
+				],
+				operation: [
+					'update',
+				],
+			},
+		},
+	},
+	{
+		displayName: 'Changes (JSON)',
+		name: 'bodyJson',
+		type: 'json',
+		default: '{}',
+		description: 'Fields to change, merged into the current object before it is saved. Fields you leave out keep their stored value.',
+		displayOptions: {
+			show: {
+				resource: [
+					'userAgentMapping',
+				],
+				operation: [
+					'update',
 				],
 			},
 		},
@@ -16604,7 +17366,6 @@ export const properties: INodeProperties[] = [
 				],
 				operation: [
 					'create',
-					'update',
 				],
 			},
 		},
@@ -16623,7 +17384,6 @@ export const properties: INodeProperties[] = [
 				],
 				operation: [
 					'create',
-					'update',
 				],
 			},
 		},
@@ -16643,7 +17403,6 @@ export const properties: INodeProperties[] = [
 				],
 				operation: [
 					'create',
-					'update',
 				],
 			},
 		},
@@ -16733,7 +17492,6 @@ export const properties: INodeProperties[] = [
 				],
 				operation: [
 					'create',
-					'update',
 				],
 			},
 		},
@@ -16751,8 +17509,135 @@ export const properties: INodeProperties[] = [
 				],
 				operation: [
 					'create',
-					'update',
 					'test',
+				],
+			},
+		},
+	},
+	{
+		displayName: 'Additional Fields',
+		name: 'additionalFields',
+		type: 'collection',
+		placeholder: 'Add Field',
+		default: {},
+		options: [
+			{
+				displayName: 'Allow Private Network',
+				name: 'allowPrivateNetwork',
+				type: 'boolean',
+				default: false,
+				description: 'Whether permit private-network receivers and plain http',
+			},
+			{
+				displayName: 'Attempt Timeout Seconds',
+				name: 'attemptTimeoutSeconds',
+				type: 'number',
+				default: 0,
+				description: 'End-to-end bound for one delivery attempt (default 10)',
+			},
+			{
+				displayName: 'Disabled',
+				name: 'disabled',
+				type: 'boolean',
+				default: false,
+				description: 'Whether register the endpoint without delivering to it',
+			},
+			{
+				displayName: 'Events',
+				name: 'events',
+				type: 'string',
+				default: '',
+				hint: 'Comma-separated list',
+				description: 'Events this endpoint subscribes to',
+			},
+			{
+				displayName: 'Headers',
+				name: 'headers',
+				type: 'json',
+				default: '{}',
+				description: 'Custom headers sent with every delivery',
+			},
+			{
+				displayName: 'Include Response',
+				name: 'includeResponse',
+				type: 'boolean',
+				default: false,
+				description: 'Whether inline the job response into delivery payloads, capped by max_response_payload_kbs',
+			},
+			{
+				displayName: 'Max Concurrent Deliveries',
+				name: 'maxConcurrentDeliveries',
+				type: 'number',
+				default: 0,
+				description: 'Concurrent in-flight deliveries to this endpoint per node (default 10)',
+			},
+			{
+				displayName: 'Max Response Payload KBs',
+				name: 'maxResponsePayloadKbs',
+				type: 'number',
+				default: 0,
+				description: 'Cap for inlined response payloads in KB when include_response is set (default 256)',
+			},
+			{
+				displayName: 'Max Retries',
+				name: 'maxRetries',
+				type: 'number',
+				default: 0,
+				description: 'Retries after the first failed attempt (default 4)',
+			},
+			{
+				displayName: 'Name',
+				name: 'name',
+				type: 'string',
+				default: '',
+				description: 'Unique endpoint name',
+			},
+			{
+				displayName: 'Retry Backoff Initial Seconds',
+				name: 'retryBackoffInitialSeconds',
+				type: 'number',
+				default: 0,
+				description: 'Delay before the first retry; each further retry doubles it (default 30)',
+			},
+			{
+				displayName: 'Retry Backoff Max Seconds',
+				name: 'retryBackoffMaxSeconds',
+				type: 'number',
+				default: 0,
+				description: 'Cap on the per-retry delay (default 1800)',
+			},
+			{
+				displayName: 'URL',
+				name: 'url',
+				type: 'string',
+				default: '',
+				description: 'Delivery URL',
+			},
+		],
+		displayOptions: {
+			show: {
+				resource: [
+					'webhookEndpoint',
+				],
+				operation: [
+					'update',
+				],
+			},
+		},
+	},
+	{
+		displayName: 'Changes (JSON)',
+		name: 'bodyJson',
+		type: 'json',
+		default: '{}',
+		description: 'Fields to change, merged into the current object before it is saved. Fields you leave out keep their stored value.',
+		displayOptions: {
+			show: {
+				resource: [
+					'webhookEndpoint',
+				],
+				operation: [
+					'update',
 				],
 			},
 		},
@@ -18020,9 +18905,7 @@ export const properties: INodeProperties[] = [
 				],
 				operation: [
 					'list',
-					'historyHistogram',
 					'topAgents',
-					'listPushConfigs',
 				],
 			},
 		},
@@ -18043,9 +18926,7 @@ export const properties: INodeProperties[] = [
 				],
 				operation: [
 					'list',
-					'historyHistogram',
 					'topAgents',
-					'listPushConfigs',
 				],
 				returnAll: [
 					false,
@@ -18863,6 +19744,23 @@ export const properties: INodeProperties[] = [
 				default: '',
 			},
 			{
+				displayName: 'Limit',
+				name: 'limit',
+				type: 'number',
+				default: 50,
+				typeOptions: {
+					minValue: 1,
+				},
+				description: 'Max number of results to return',
+			},
+			{
+				displayName: 'Offset',
+				name: 'offset',
+				type: 'number',
+				default: 0,
+				description: 'Page offset',
+			},
+			{
 				displayName: 'Task ID',
 				name: 'taskId',
 				type: 'string',
@@ -19058,7 +19956,6 @@ export const properties: INodeProperties[] = [
 				],
 				operation: [
 					'create',
-					'update',
 				],
 			},
 		},
@@ -19160,7 +20057,6 @@ export const properties: INodeProperties[] = [
 				],
 				operation: [
 					'create',
-					'update',
 				],
 			},
 		},
@@ -19178,7 +20074,6 @@ export const properties: INodeProperties[] = [
 				],
 				operation: [
 					'create',
-					'update',
 					'fetchOpenApiSpec',
 					'previewUsage',
 				],
@@ -19186,12 +20081,126 @@ export const properties: INodeProperties[] = [
 		},
 	},
 	{
-		displayName: 'Name',
-		name: 'nameBody',
-		type: 'string',
-		default: '',
-		description: 'Served at /relay/{name}',
-		required: true,
+		displayName: 'Additional Fields',
+		name: 'additionalFields',
+		type: 'collection',
+		placeholder: 'Add Field',
+		default: {},
+		options: [
+			{
+				displayName: 'Auth',
+				name: 'auth',
+				type: 'json',
+				default: '{}',
+				description: 'How the relay presents its credential to the upstream',
+			},
+			{
+				displayName: 'Base URL',
+				name: 'baseUrl',
+				type: 'string',
+				default: '',
+				description: 'Upstream origin and base path every relayed request is pinned under',
+			},
+			{
+				displayName: 'Body Overrides',
+				name: 'bodyOverrides',
+				type: 'json',
+				default: '{}',
+				description: 'Request body fields forced on every call - a dotted path of object keys (include_usage, options.depth) to the JSON value the upstream receives, whatever the caller sent',
+			},
+			{
+				displayName: 'Credential',
+				name: 'credential',
+				type: 'json',
+				default: '{}',
+				description: 'The one secret the relay signs in with',
+			},
+			{
+				displayName: 'Description',
+				name: 'description',
+				type: 'string',
+				default: '',
+			},
+			{
+				displayName: 'Extra Headers',
+				name: 'extraHeaders',
+				type: 'json',
+				default: '{}',
+				description: 'Headers sent on every upstream request',
+			},
+			{
+				displayName: 'Ignore Upstream Cost',
+				name: 'ignoreUpstreamCost',
+				type: 'boolean',
+				default: false,
+				description: 'Whether drop values read at cost_path',
+			},
+			{
+				displayName: 'Name',
+				name: 'nameBody',
+				type: 'string',
+				default: '',
+				description: 'Served at /relay/{name}',
+			},
+			{
+				displayName: 'Network',
+				name: 'network',
+				type: 'json',
+				default: '{}',
+				description: 'Timeouts and connection limits towards the upstream',
+			},
+			{
+				displayName: 'Proxy Config',
+				name: 'proxyConfig',
+				type: 'json',
+				default: '{}',
+				description: 'Outbound proxy for this relay',
+			},
+			{
+				displayName: 'Routes',
+				name: 'routes',
+				type: 'json',
+				default: '[]',
+			},
+			{
+				displayName: 'Skip Route Check',
+				name: 'skipRouteCheck',
+				type: 'boolean',
+				default: false,
+				description: 'Whether relay requests that match no routes[] entry instead of refusing them with 404',
+			},
+			{
+				displayName: 'Streaming',
+				name: 'streaming',
+				type: 'json',
+				default: '{}',
+				description: 'Which requests are relayed as streams rather than buffered',
+			},
+			{
+				displayName: 'Usage',
+				name: 'usage',
+				type: 'json',
+				default: '{}',
+				description: 'How a call is measured and priced',
+			},
+		],
+		displayOptions: {
+			show: {
+				resource: [
+					'relay',
+				],
+				operation: [
+					'update',
+				],
+			},
+		},
+	},
+	{
+		displayName: 'Changes (JSON)',
+		name: 'bodyJson',
+		type: 'json',
+		default: '{}',
+		description: 'Fields to change, merged into the current object before it is saved. Fields you leave out keep their stored value.',
 		displayOptions: {
 			show: {
 				resource: [
@@ -19301,7 +20310,6 @@ export const properties: INodeProperties[] = [
 				],
 				operation: [
 					'list',
-					'histogram',
 					'topEndpoints',
 				],
 			},
@@ -19323,7 +20331,6 @@ export const properties: INodeProperties[] = [
 				],
 				operation: [
 					'list',
-					'histogram',
 					'topEndpoints',
 				],
 				returnAll: [
@@ -20460,50 +21467,6 @@ export const properties: INodeProperties[] = [
 		},
 	},
 	{
-		displayName: 'Return All',
-		name: 'returnAll',
-		type: 'boolean',
-		default: false,
-		description: 'Whether to return all results or only up to a given limit',
-		displayOptions: {
-			show: {
-				resource: [
-					'warp',
-				],
-				operation: [
-					'getConfig',
-					'listConversations',
-					'getTopicClusteringStatus',
-				],
-			},
-		},
-	},
-	{
-		displayName: 'Limit',
-		name: 'limit',
-		type: 'number',
-		typeOptions: {
-			minValue: 1,
-		},
-		default: 50,
-		description: 'Max number of results to return',
-		displayOptions: {
-			show: {
-				resource: [
-					'warp',
-				],
-				operation: [
-					'getConfig',
-					'listConversations',
-					'getTopicClusteringStatus',
-				],
-				returnAll: [
-					false,
-				],
-			},
-		},
-	},
-	{
 		displayName: 'Additional Fields',
 		name: 'additionalFields',
 		type: 'collection',
@@ -20700,6 +21663,46 @@ export const properties: INodeProperties[] = [
 				],
 				operation: [
 					'updateConfig',
+				],
+			},
+		},
+	},
+	{
+		displayName: 'Return All',
+		name: 'returnAll',
+		type: 'boolean',
+		default: false,
+		description: 'Whether to return all results or only up to a given limit',
+		displayOptions: {
+			show: {
+				resource: [
+					'warp',
+				],
+				operation: [
+					'listConversations',
+				],
+			},
+		},
+	},
+	{
+		displayName: 'Limit',
+		name: 'limit',
+		type: 'number',
+		typeOptions: {
+			minValue: 1,
+		},
+		default: 50,
+		description: 'Max number of results to return',
+		displayOptions: {
+			show: {
+				resource: [
+					'warp',
+				],
+				operation: [
+					'listConversations',
+				],
+				returnAll: [
+					false,
 				],
 			},
 		},
@@ -20902,46 +21905,6 @@ export const properties: INodeProperties[] = [
 		},
 	},
 	{
-		displayName: 'Return All',
-		name: 'returnAll',
-		type: 'boolean',
-		default: false,
-		description: 'Whether to return all results or only up to a given limit',
-		displayOptions: {
-			show: {
-				resource: [
-					'oauth',
-				],
-				operation: [
-					'listSessions',
-				],
-			},
-		},
-	},
-	{
-		displayName: 'Limit',
-		name: 'limit',
-		type: 'number',
-		typeOptions: {
-			minValue: 1,
-		},
-		default: 50,
-		description: 'Max number of results to return',
-		displayOptions: {
-			show: {
-				resource: [
-					'oauth',
-				],
-				operation: [
-					'listSessions',
-				],
-				returnAll: [
-					false,
-				],
-			},
-		},
-	},
-	{
 		displayName: 'Filters',
 		name: 'filters',
 		type: 'collection',
@@ -20954,6 +21917,23 @@ export const properties: INodeProperties[] = [
 				type: 'string',
 				default: '',
 				description: 'Comma-separated identity dimensions to include (user, vk, session)',
+			},
+			{
+				displayName: 'Limit',
+				name: 'limit',
+				type: 'number',
+				default: 50,
+				typeOptions: {
+					minValue: 1,
+				},
+				description: 'Max number of results to return',
+			},
+			{
+				displayName: 'Offset',
+				name: 'offset',
+				type: 'number',
+				default: 0,
+				description: 'Number of grants to skip',
 			},
 			{
 				displayName: 'Q',
@@ -21057,10 +22037,7 @@ export const properties: INodeProperties[] = [
 					'list',
 					'listTeams',
 					'listVirtualKeys',
-					'listVirtualKeysByEmail',
 					'listProjects',
-					'getLimits',
-					'getMyLimits',
 					'listAccessProfiles',
 				],
 			},
@@ -21084,10 +22061,7 @@ export const properties: INodeProperties[] = [
 					'list',
 					'listTeams',
 					'listVirtualKeys',
-					'listVirtualKeysByEmail',
 					'listProjects',
-					'getLimits',
-					'getMyLimits',
 					'listAccessProfiles',
 				],
 				returnAll: [
@@ -21964,7 +22938,6 @@ export const properties: INodeProperties[] = [
 				],
 				operation: [
 					'create',
-					'update',
 				],
 			},
 		},
@@ -22005,6 +22978,23 @@ export const properties: INodeProperties[] = [
 				description: 'Permission IDs to grant, from GET /api/governance/rbac/permissions',
 			},
 		],
+		displayOptions: {
+			show: {
+				resource: [
+					'apiKey',
+				],
+				operation: [
+					'update',
+				],
+			},
+		},
+	},
+	{
+		displayName: 'Changes (JSON)',
+		name: 'bodyJson',
+		type: 'json',
+		default: '{}',
+		description: 'Fields to change, merged into the current object before it is saved. Fields you leave out keep their stored value.',
 		displayOptions: {
 			show: {
 				resource: [
@@ -23852,27 +24842,6 @@ export const properties: INodeProperties[] = [
 				default: '[]',
 			},
 			{
-				displayName: 'MCP Servers',
-				name: 'mcpServers',
-				type: 'json',
-				default: '[]',
-				description: 'DEPRECATED: use mcp_configs',
-			},
-			{
-				displayName: 'MCP Tool Groups',
-				name: 'mcpToolGroups',
-				type: 'json',
-				default: '[]',
-				description: 'DEPRECATED: use virtual_mcps',
-			},
-			{
-				displayName: 'MCP Tool Overrides',
-				name: 'mcpToolOverrides',
-				type: 'json',
-				default: '[]',
-				description: 'DEPRECATED: use mcp_configs',
-			},
-			{
 				displayName: 'Next Rotation At',
 				name: 'nextRotationAt',
 				type: 'dateTime',
@@ -23988,27 +24957,6 @@ export const properties: INodeProperties[] = [
 				name: 'mcpConfigs',
 				type: 'json',
 				default: '[]',
-			},
-			{
-				displayName: 'MCP Servers',
-				name: 'mcpServers',
-				type: 'json',
-				default: '[]',
-				description: 'DEPRECATED: use mcp_configs',
-			},
-			{
-				displayName: 'MCP Tool Groups',
-				name: 'mcpToolGroups',
-				type: 'json',
-				default: '[]',
-				description: 'DEPRECATED: use virtual_mcps',
-			},
-			{
-				displayName: 'MCP Tool Overrides',
-				name: 'mcpToolOverrides',
-				type: 'json',
-				default: '[]',
-				description: 'DEPRECATED: use mcp_configs',
 			},
 			{
 				displayName: 'Name',
@@ -24396,7 +25344,6 @@ export const properties: INodeProperties[] = [
 				],
 				operation: [
 					'createPolicy',
-					'updatePolicy',
 				],
 			},
 		},
@@ -24415,7 +25362,6 @@ export const properties: INodeProperties[] = [
 				],
 				operation: [
 					'createPolicy',
-					'updatePolicy',
 				],
 			},
 		},
@@ -24434,7 +25380,6 @@ export const properties: INodeProperties[] = [
 				],
 				operation: [
 					'createPolicy',
-					'updatePolicy',
 				],
 			},
 		},
@@ -24453,7 +25398,6 @@ export const properties: INodeProperties[] = [
 				],
 				operation: [
 					'createPolicy',
-					'updatePolicy',
 				],
 			},
 		},
@@ -24471,7 +25415,6 @@ export const properties: INodeProperties[] = [
 				],
 				operation: [
 					'createPolicy',
-					'updatePolicy',
 				],
 			},
 		},
@@ -24520,7 +25463,6 @@ export const properties: INodeProperties[] = [
 				],
 				operation: [
 					'createPolicy',
-					'updatePolicy',
 				],
 			},
 		},
@@ -24538,7 +25480,6 @@ export const properties: INodeProperties[] = [
 				],
 				operation: [
 					'createPolicy',
-					'updatePolicy',
 				],
 			},
 		},
@@ -24562,12 +25503,100 @@ export const properties: INodeProperties[] = [
 		},
 	},
 	{
-		displayName: 'Name',
-		name: 'nameBody',
-		type: 'string',
-		default: '',
-		description: 'Unique name for this policy',
-		required: true,
+		displayName: 'Additional Fields',
+		name: 'additionalFields',
+		type: 'collection',
+		placeholder: 'Add Field',
+		default: {},
+		options: [
+			{
+				displayName: 'Condition',
+				name: 'condition',
+				type: 'json',
+				default: '{}',
+			},
+			{
+				displayName: 'Cooldown Header',
+				name: 'cooldownHeader',
+				type: 'string',
+				default: '',
+				description: 'Response header whose value (in milliseconds) overrides default_cooldown',
+			},
+			{
+				displayName: 'Default Cooldown',
+				name: 'defaultCooldown',
+				type: 'json',
+				default: '{}',
+				description: 'How long to keep the circuit open (in nanoseconds)',
+			},
+			{
+				displayName: 'Enabled',
+				name: 'enabled',
+				type: 'boolean',
+				default: true,
+				description: 'Whether when false, the policy is registered but all hooks skip it',
+			},
+			{
+				displayName: 'Fallback Model',
+				name: 'fallbackModel',
+				type: 'string',
+				default: '',
+				description: 'Model to request from the fallback provider when the circuit is open',
+			},
+			{
+				displayName: 'Fallback Provider',
+				name: 'fallbackProvider',
+				type: 'string',
+				default: '',
+				description: 'Provider to route to when the circuit is open',
+			},
+			{
+				displayName: 'Name',
+				name: 'nameBody',
+				type: 'string',
+				default: '',
+				description: 'Unique name for this policy',
+			},
+			{
+				displayName: 'Primary Key IDs',
+				name: 'primaryKeyIds',
+				type: 'string',
+				default: '',
+				hint: 'Comma-separated list',
+				description: 'API key UUIDs to track individually',
+			},
+			{
+				displayName: 'Primary Model',
+				name: 'primaryModel',
+				type: 'string',
+				default: '',
+				description: 'Model name as it appears in requests (for example gpt-4o-ptu)',
+			},
+			{
+				displayName: 'Primary Provider',
+				name: 'primaryProvider',
+				type: 'string',
+				default: '',
+				description: 'Provider to monitor (for example azure, openai)',
+			},
+		],
+		displayOptions: {
+			show: {
+				resource: [
+					'circuitBreaker',
+				],
+				operation: [
+					'updatePolicy',
+				],
+			},
+		},
+	},
+	{
+		displayName: 'Changes (JSON)',
+		name: 'bodyJson',
+		type: 'json',
+		default: '{}',
+		description: 'Fields to change, merged into the current object before it is saved. Fields you leave out keep their stored value.',
 		displayOptions: {
 			show: {
 				resource: [

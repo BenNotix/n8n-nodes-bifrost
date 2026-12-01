@@ -9,6 +9,8 @@ export interface AdminField {
 	kind: FieldKind;
 	/** Top-level parameter, or an entry of the operation's collection */
 	top: boolean;
+	/** Array query parameter sent comma-separated */
+	csv?: boolean;
 }
 
 export interface AdminOperation {
@@ -19,13 +21,21 @@ export interface AdminOperation {
 	fields: AdminField[];
 	collection?: string;
 	body?: 'object' | 'array';
-	list?: { itemsKey: string; pagination?: 'offset' | 'page' };
+	list?: {
+		itemsKey: string;
+		pagination?: 'offset' | 'page';
+		/** The route takes a limit query parameter, capped at limitMax */
+		limitParam?: boolean;
+		limitMax?: number;
+	};
 	unwrap?: string;
 	response?: 'binary' | 'text';
 	merge?: {
 		get: { method: string; path: string };
-		pick?: string[];
+		/** Keys of the current object sent back with the changes */
+		pick: string[];
 		unwrap?: string;
-		only?: string[];
+		/** The source is a list: the item whose `key` equals the path parameter `param` */
+		find?: { param: string; key: string; itemsKey: string; pagination?: 'offset' | 'page' };
 	};
 }
