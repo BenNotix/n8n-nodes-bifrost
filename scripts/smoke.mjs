@@ -5,11 +5,13 @@
 import { finish, startMockServer } from './lib/harness.mjs';
 import { adminSmoke } from './smoke/admin.mjs';
 import { inferenceSmoke } from './smoke/inference.mjs';
+import { triggerSmoke } from './smoke/triggers.mjs';
 
 const mock = await startMockServer();
 try {
 	await inferenceSmoke(mock);
 	await adminSmoke(mock);
+	await triggerSmoke(mock);
 } finally {
 	await mock.close();
 }
