@@ -9,6 +9,9 @@ export const require = createRequire(new URL('../..', import.meta.url));
 const { BifrostApi } = require('./dist/credentials/BifrostApi.credentials.js');
 const { BifrostManagementApi } = require('./dist/credentials/BifrostManagementApi.credentials.js');
 
+const { NodeApiError } = require('n8n-workflow');
+const testNode = { name: 'Test Node', type: 'test', typeVersion: 1, parameters: {} };
+
 const credentialClasses = { bifrostApi: new BifrostApi(), bifrostManagementApi: new BifrostManagementApi() };
 
 let failures = 0;
@@ -98,6 +101,8 @@ function serializeQuery(qs) {
 }
 
 /** Minimal stand-in for n8n's httpRequest helper, close to its observable behavior. */
+export { NodeApiError };
+
 export async function httpRequest(options) {
 	const url = `${options.baseURL ?? ''}${options.url}${serializeQuery(options.qs)}`;
 	const headers = { ...(options.headers ?? {}) };
@@ -131,9 +136,14 @@ export async function httpRequest(options) {
 function makeHelpers(credentials, items) {
 	return {
 		httpRequest,
+		// Like n8n, the helper throws a NodeApiError wrapping the HTTP error
 		httpRequestWithAuthentication: async function (credentialType, options) {
 			const authenticated = await credentialClasses[credentialType].authenticate(credentials[credentialType], { ...options });
-			return await httpRequest(authenticated);
+			try {
+				return await httpRequest(authenticated);
+			} catch (error) {
+				throw new NodeApiError(testNode, error);
+			}
 		},
 		assertBinaryData: (itemIndex, property) => {
 			const binary = items[itemIndex]?.binary?.[property];

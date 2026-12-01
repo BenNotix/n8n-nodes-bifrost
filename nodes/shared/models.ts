@@ -1,5 +1,6 @@
 import type {
 	IDataObject,
+	IExecuteFunctions,
 	ILoadOptionsFunctions,
 	INodeListSearchResult,
 	INodeProperties,
@@ -35,13 +36,30 @@ export function modelLocator(overrides: Partial<INodeProperties> = {}): INodePro
 	};
 }
 
+/** Every model of GET /v1/models, following next_page_token when the gateway pages. */
+export async function listAllModels(
+	this: ILoadOptionsFunctions | IExecuteFunctions,
+	qs: IDataObject = {},
+): Promise<IDataObject[]> {
+	const models: IDataObject[] = [];
+	let pageToken: string | undefined;
+	for (let page = 0; page < 100; page++) {
+		const response = await bifrostApiRequest.call(this, 'bifrostApi', 'GET', '/v1/models', {
+			qs: pageToken ? { ...qs, page_token: pageToken } : qs,
+		});
+		models.push(...((response.data as IDataObject[] | undefined) ?? []));
+		pageToken = response.next_page_token as string | undefined;
+		if (!pageToken) break;
+	}
+	return models;
+}
+
 export async function searchModels(
 	this: ILoadOptionsFunctions,
 	filter?: string,
 ): Promise<INodeListSearchResult> {
-	const response = await bifrostApiRequest.call(this, 'bifrostApi', 'GET', '/v1/models');
 	const needle = (filter ?? '').toLowerCase();
-	const results = ((response.data as IDataObject[] | undefined) ?? [])
+	const results = (await listAllModels.call(this))
 		.map((model) => String(model.id ?? ''))
 		.filter((id) => id !== '' && (needle === '' || id.toLowerCase().includes(needle)))
 		.sort((a, b) => a.localeCompare(b))

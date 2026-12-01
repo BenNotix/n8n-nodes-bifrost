@@ -8,6 +8,7 @@ import type {
 import { NodeOperationError } from 'n8n-workflow';
 
 import type { BifrostRequestHeaderOptions, MultipartField } from '../shared/GenericFunctions';
+import { listAllModels } from '../shared/models';
 import {
 	bifrostApiRequest,
 	buildBifrostHeaders,
@@ -79,7 +80,7 @@ async function binaryInput(
 function fileField(field: string, input: { data: Buffer; meta: IBinaryData }): MultipartField {
 	return {
 		field,
-		filename: input.meta.fileName ?? 'file',
+		filename: withExtension(input.meta.fileName ?? 'file', input.meta.mimeType),
 		contentType: input.meta.mimeType ?? 'application/octet-stream',
 		data: input.data,
 	};
@@ -117,6 +118,52 @@ async function multipartRequest(
 	});
 }
 
+const EXTENSIONS: Record<string, string> = {
+	'application/json': 'json',
+	'application/jsonl': 'jsonl',
+	'application/x-ndjson': 'jsonl',
+	'application/pdf': 'pdf',
+	'application/zip': 'zip',
+	'audio/aac': 'aac',
+	'audio/flac': 'flac',
+	'audio/mpeg': 'mp3',
+	'audio/mp3': 'mp3',
+	'audio/ogg': 'ogg',
+	'audio/opus': 'opus',
+	'audio/pcm': 'pcm',
+	'audio/wav': 'wav',
+	'audio/x-wav': 'wav',
+	'audio/webm': 'webm',
+	'image/jpeg': 'jpg',
+	'image/png': 'png',
+	'image/webp': 'webp',
+	'image/gif': 'gif',
+	'text/csv': 'csv',
+	'text/plain': 'txt',
+	'video/mp4': 'mp4',
+	'video/quicktime': 'mov',
+	'video/webm': 'webm',
+};
+
+/** File name with an extension matching the MIME type when the given name has none. */
+function withExtension(name: string, mimeType: string | undefined): string {
+	if (/\.[A-Za-z0-9]{1,5}$/.test(name)) return name;
+	const extension = mimeType ? EXTENSIONS[mimeType.split(';')[0].trim().toLowerCase()] : undefined;
+	return extension ? `${name}.${extension}` : name;
+}
+
+function fileNameFromDisposition(disposition: string): string | undefined {
+	const encoded = /filename\*=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition)?.[1];
+	if (encoded) {
+		try {
+			return decodeURIComponent(encoded);
+		} catch {
+			return encoded;
+		}
+	}
+	return /filename="?([^";]+)"?/i.exec(disposition)?.[1];
+}
+
 async function downloadBinary(
 	ctx: Ctx,
 	endpoint: string,
@@ -126,6 +173,7 @@ async function downloadBinary(
 	headers: Record<string, string> = {},
 	method: IHttpRequestMethods = 'GET',
 	body?: IDataObject,
+	speech = false,
 ): Promise<INodeExecutionData> {
 	const response = (await bifrostApiRequest.call(ctx, 'bifrostApi', method, endpoint, {
 		qs,
@@ -138,25 +186,25 @@ async function downloadBinary(
 		? response.body
 		: Buffer.from(response.body as unknown as ArrayBuffer);
 	const contentType = String(response.headers?.['content-type'] ?? 'application/octet-stream');
-	if (contentType.includes('application/json')) {
-		// Some providers answer audio requests with JSON (base64 audio, alignments)
+	const mimeType = contentType.split(';')[0].trim();
+	if (speech && mimeType === 'application/json') {
+		// Some speech providers answer with JSON: base64 audio plus alignments
 		const json = JSON.parse(buffer.toString('utf8')) as IDataObject;
 		const base64 = (json.audio_base64 ?? json.audio) as string | undefined;
+		const rest = { ...json };
+		delete rest.audio_base64;
+		delete rest.audio;
 		if (typeof base64 === 'string' && base64 !== '') {
-			const rest = { ...json };
-			delete rest.audio_base64;
-			delete rest.audio;
 			const binary = await ctx.helpers.prepareBinaryData(Buffer.from(base64, 'base64'), fileName);
 			return { json: rest, binary: { [outputProperty]: binary } };
 		}
 		return { json };
 	}
-	const disposition = String(response.headers?.['content-disposition'] ?? '');
-	const named = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition)?.[1];
+	const named = fileNameFromDisposition(String(response.headers?.['content-disposition'] ?? ''));
 	const binary = await ctx.helpers.prepareBinaryData(
 		buffer,
-		named ? decodeURIComponent(named) : fileName,
-		contentType.split(';')[0],
+		withExtension(named ?? fileName, mimeType),
+		mimeType,
 	);
 	return {
 		json: { fileName: binary.fileName, mimeType: binary.mimeType, fileSize: binary.fileSize },
@@ -416,7 +464,6 @@ async function image(ctx: Ctx, i: number, operation: string): Promise<INodeExecu
 	);
 	const output = param<string>(ctx, 'outputBinaryPropertyName', i, 'data');
 	const format = (options.output_format as string | undefined) ?? 'png';
-	if (options.response_format === undefined) options.response_format = 'b64_json';
 	const headers = bifrostHeaders(ctx, i);
 	let result: IDataObject;
 	if (operation === 'generate') {
@@ -474,6 +521,7 @@ async function audio(ctx: Ctx, i: number, operation: string): Promise<INodeExecu
 				headers,
 				'POST',
 				body,
+				true,
 			),
 		];
 	}
@@ -584,7 +632,7 @@ async function video(ctx: Ctx, i: number, operation: string): Promise<INodeExecu
 					ctx,
 					`/v1/videos/${videoId()}/content`,
 					{ variant },
-					variant === 'video' ? 'video.mp4' : `${variant}.png`,
+					variant,
 					param<string>(ctx, 'outputBinaryPropertyName', i, 'data'),
 				),
 			];
@@ -914,10 +962,7 @@ async function modelResource(
 	operation: string,
 ): Promise<INodeExecutionData[]> {
 	const filters = param<IDataObject>(ctx, 'filters', i, {});
-	const result = await bifrostApiRequest.call(ctx, 'bifrostApi', 'GET', '/v1/models', {
-		qs: filters,
-	});
-	const models = (result.data as IDataObject[] | undefined) ?? [];
+	const models = await listAllModels.call(ctx, filters);
 	if (operation === 'get') {
 		const id = param<string>(ctx, 'modelId', i).trim();
 		const found = models.find((entry) => entry.id === id || entry.canonical_slug === id);

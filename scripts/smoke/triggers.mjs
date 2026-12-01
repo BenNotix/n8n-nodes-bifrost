@@ -4,7 +4,7 @@
  */
 import { createHmac } from 'node:crypto';
 
-import { check, httpRequest, require } from '../lib/harness.mjs';
+import { NodeApiError, check, httpRequest, require } from '../lib/harness.mjs';
 
 const { BifrostTrigger } = require('./dist/nodes/BifrostTrigger/BifrostTrigger.node.js');
 const { BifrostPollingTrigger } = require('./dist/nodes/BifrostPollingTrigger/BifrostPollingTrigger.node.js');
@@ -15,8 +15,13 @@ const credentialClass = new BifrostManagementApi();
 
 function helpers(credentials) {
 	return {
-		httpRequestWithAuthentication: async (_type, options) =>
-			httpRequest(await credentialClass.authenticate(credentials, { ...options })),
+		httpRequestWithAuthentication: async (_type, options) => {
+			try {
+				return await httpRequest(await credentialClass.authenticate(credentials, { ...options }));
+			} catch (error) {
+				throw new NodeApiError({ name: 'test', type: 'test', typeVersion: 1, parameters: {} }, error);
+			}
+		},
 		returnJsonArray: (data) => (Array.isArray(data) ? data : [data]).map((json) => ({ json })),
 	};
 }

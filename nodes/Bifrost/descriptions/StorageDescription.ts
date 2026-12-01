@@ -108,6 +108,7 @@ export const videoFields: INodeProperties[] = [
 			{
 				displayName: 'Audio',
 				name: 'audio',
+				displayOptions: { show: { '/operation': ['generate'] } },
 				type: 'boolean',
 				default: true,
 				description: 'Whether to generate an audio track, for models that support it',
@@ -115,6 +116,7 @@ export const videoFields: INodeProperties[] = [
 			{
 				displayName: 'Edit Type',
 				name: 'type',
+				displayOptions: { show: { '/operation': ['edit'] } },
 				type: 'string',
 				default: '',
 				placeholder: 'upscale',
@@ -123,6 +125,7 @@ export const videoFields: INodeProperties[] = [
 			{
 				displayName: 'Input Reference',
 				name: 'input_reference',
+				displayOptions: { show: { '/operation': ['generate'] } },
 				type: 'string',
 				default: '',
 				description: 'Image URL or data URI used as the first frame, for Generate',
@@ -130,6 +133,7 @@ export const videoFields: INodeProperties[] = [
 			{
 				displayName: 'Negative Prompt',
 				name: 'negative_prompt',
+				displayOptions: { show: { '/operation': ['generate'] } },
 				type: 'string',
 				default: '',
 			},
@@ -147,6 +151,7 @@ export const videoFields: INodeProperties[] = [
 			{
 				displayName: 'Seconds',
 				name: 'seconds',
+				displayOptions: { show: { '/operation': ['generate'] } },
 				type: 'string',
 				default: '',
 				placeholder: '8',
@@ -161,6 +166,7 @@ export const videoFields: INodeProperties[] = [
 			{
 				displayName: 'Size',
 				name: 'size',
+				displayOptions: { show: { '/operation': ['generate'] } },
 				type: 'string',
 				default: '',
 				placeholder: '1280x720',

@@ -142,9 +142,22 @@ export async function bifrostApiRequest(
 	const baseUrl = normalizeBaseUrl(credentials.baseUrl as string);
 	const isRawBody = Buffer.isBuffer(options.body) || typeof options.body === 'string';
 
+	let url = `${baseUrl}${endpoint}`;
+	if (/^https?:\/\//i.test(endpoint)) {
+		// Absolute URLs only within the gateway: the credential (virtual key, admin
+		// password, custom headers) must never be sent to another host.
+		if (new URL(endpoint).origin !== new URL(baseUrl).origin) {
+			throw new NodeOperationError(
+				this.getNode(),
+				`Refusing to send the Bifrost credential to ${new URL(endpoint).origin}: use a path on the gateway, such as /v1/models`,
+			);
+		}
+		url = endpoint;
+	}
+
 	const request: IHttpRequestOptions = {
 		method,
-		url: /^https?:\/\//i.test(endpoint) ? endpoint : `${baseUrl}${endpoint}`,
+		url,
 		headers: { ...(options.headers ?? {}) },
 		json: options.encoding === undefined && !isRawBody,
 		skipSslCertificateValidation: credentials.ignoreSslIssues === true,
@@ -187,17 +200,35 @@ export async function bifrostApiRequest(
 		}
 		return response as IDataObject;
 	} catch (error) {
-		const details = bifrostErrorDetails(error);
+		// n8n's request helper already throws a NodeApiError, and wrapping one in a
+		// new NodeApiError hands back the original unchanged: the Bifrost message and
+		// the hint have to be written onto it.
+		const wrapped = error instanceof NodeApiError ? error : undefined;
+		const source = wrapped
+			? (wrapped.cause ??
+				(wrapped as unknown as { errorResponse?: unknown }).errorResponse ??
+				wrapped)
+			: error;
+		const details = bifrostErrorDetails(source);
+		if (details.statusCode === undefined && wrapped?.httpCode) {
+			details.statusCode = Number(wrapped.httpCode);
+		}
 		const enterprise = options.enterprise === true;
 		const isEnterpriseMiss =
 			enterprise && (details.statusCode === 404 || details.statusCode === 403);
-		throw new NodeApiError(this.getNode(), error as JsonObject, {
-			message: isEnterpriseMiss
-				? `${ENTERPRISE_ONLY_MESSAGE}${details.message ? ` (${details.message})` : ''}`
-				: details.message,
-			description: errorHint(details, credentialType, enterprise),
-			httpCode: details.statusCode !== undefined ? String(details.statusCode) : undefined,
-		});
+		const message = isEnterpriseMiss
+			? `${ENTERPRISE_ONLY_MESSAGE}${details.message ? ` (${details.message})` : ''}`
+			: details.message;
+		const description = errorHint(details, credentialType, enterprise);
+		const httpCode = details.statusCode !== undefined ? String(details.statusCode) : undefined;
+		if (wrapped) {
+			if (message) wrapped.message = message;
+			if (description) wrapped.description = description;
+			if (httpCode) wrapped.httpCode = httpCode;
+			const apiError = wrapped;
+			throw apiError;
+		}
+		throw new NodeApiError(this.getNode(), error as JsonObject, { message, description, httpCode });
 	}
 }
 

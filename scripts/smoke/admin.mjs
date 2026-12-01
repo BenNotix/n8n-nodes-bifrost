@@ -198,6 +198,13 @@ export async function adminSmoke(mock) {
 		mock.reset();
 		mock.reply({ body: { status: 'ok' } });
 		await run(BifrostAdmin, executeContext({ parameters: { edition: 'oss', resource: 'system', operation: 'health' }, credentials: apiKeyCredentials }));
+		mock.reset();
+		mock.reply({ body: { status: 'ok' } });
+		await run(BifrostAdmin, executeContext({ parameters: { edition: 'oss', resource: 'system', operation: 'health' }, credentials: { bifrostManagementApi: { baseUrl: mock.url, authType: 'setupToken', setupToken: 'tok' } } }));
+		check('setup token sent as X-Bifrost-Setup-Token', mock.last()?.headers['x-bifrost-setup-token'] === 'tok' && mock.last()?.headers.authorization === undefined);
+		mock.reset();
+		mock.reply({ body: { status: 'ok' } });
+		await run(BifrostAdmin, executeContext({ parameters: { edition: 'oss', resource: 'system', operation: 'health' }, credentials: apiKeyCredentials }));
 		check('management API key sent as Bearer', mock.last()?.headers.authorization === 'Bearer mgmt-key' && mock.last()?.path === '/health');
 	}
 }

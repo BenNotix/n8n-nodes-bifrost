@@ -328,6 +328,7 @@ export const responseFields: INodeProperties[] = [
 			{
 				displayName: 'Background',
 				name: 'background',
+				displayOptions: { show: { '/operation': ['create'] } },
 				type: 'boolean',
 				default: false,
 				description: 'Whether to run the response in the background and return immediately',
@@ -343,6 +344,7 @@ export const responseFields: INodeProperties[] = [
 			{
 				displayName: 'Max Output Tokens',
 				name: 'max_output_tokens',
+				displayOptions: { show: { '/operation': ['create'] } },
 				type: 'number',
 				typeOptions: { minValue: 1 },
 				default: 1024,
@@ -350,14 +352,16 @@ export const responseFields: INodeProperties[] = [
 			{
 				displayName: 'Previous Response ID',
 				name: 'previous_response_id',
+				displayOptions: { show: { '/operation': ['create', 'compact'] } },
 				type: 'string',
 				default: '',
 				description: 'Continue the conversation from a stored response',
 			},
-			reasoningEffort,
+			{ ...reasoningEffort, displayOptions: { show: { '/operation': ['create'] } } },
 			{
 				displayName: 'Store',
 				name: 'store',
+				displayOptions: { show: { '/operation': ['create'] } },
 				type: 'boolean',
 				default: true,
 				description: 'Whether the provider stores the response for later retrieval',
@@ -365,6 +369,7 @@ export const responseFields: INodeProperties[] = [
 			{
 				displayName: 'Temperature',
 				name: 'temperature',
+				displayOptions: { show: { '/operation': ['create'] } },
 				type: 'number',
 				typeOptions: { minValue: 0, maxValue: 2, numberPrecision: 1 },
 				default: 1,
@@ -372,6 +377,7 @@ export const responseFields: INodeProperties[] = [
 			{
 				displayName: 'Tools (JSON)',
 				name: 'tools',
+				displayOptions: { show: { '/operation': ['create', 'countTokens'] } },
 				type: 'json',
 				default: '[]',
 				description: 'Array of Responses API tool definitions',
@@ -379,6 +385,7 @@ export const responseFields: INodeProperties[] = [
 			{
 				displayName: 'Top P',
 				name: 'top_p',
+				displayOptions: { show: { '/operation': ['create'] } },
 				type: 'number',
 				typeOptions: { minValue: 0, maxValue: 1, numberPrecision: 2 },
 				default: 1,

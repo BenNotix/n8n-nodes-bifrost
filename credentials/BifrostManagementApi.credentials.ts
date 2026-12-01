@@ -53,7 +53,13 @@ export class BifrostManagementApi implements ICredentialType {
 					name: 'None',
 					value: 'none',
 					description:
-						'For a gateway with dashboard authentication disabled, such as a local instance',
+						'For a gateway that leaves its management API open. An OSS gateway with dashboard auth disabled refuses it while its setup lock is on.',
+				},
+				{
+					name: 'Setup Token (OSS, Before Admin Setup)',
+					value: 'setupToken',
+					description:
+						'OSS gateway with dashboard auth disabled and a setup token configured, sent as X-Bifrost-Setup-Token',
 				},
 			],
 			default: 'basic',
@@ -82,6 +88,15 @@ export class BifrostManagementApi implements ICredentialType {
 			displayOptions: { show: { authType: ['apiKey'] } },
 			description:
 				'Management API key. Its scopes must cover every operation you call, otherwise Bifrost answers 403.',
+		},
+		{
+			displayName: 'Setup Token',
+			name: 'setupToken',
+			type: 'string',
+			typeOptions: { password: true },
+			default: '',
+			displayOptions: { show: { authType: ['setupToken'] } },
+			description: 'Value of setup_token in config.json or of the BIFROST_SETUP_TOKEN variable',
 		},
 		{
 			displayName: 'Custom Headers',
@@ -142,6 +157,8 @@ export class BifrostManagementApi implements ICredentialType {
 				`${(credentials.username as string) ?? ''}:${(credentials.password as string) ?? ''}`,
 			).toString('base64');
 			headers.Authorization = `Basic ${token}`;
+		} else if (credentials.authType === 'setupToken') {
+			headers['X-Bifrost-Setup-Token'] = ((credentials.setupToken as string) ?? '').trim();
 		} else if (credentials.authType === 'apiKey') {
 			headers.Authorization = `Bearer ${((credentials.apiKey as string) ?? '').trim()}`;
 		}
