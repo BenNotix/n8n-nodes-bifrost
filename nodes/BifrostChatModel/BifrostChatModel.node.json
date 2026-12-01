@@ -1,0 +1,18 @@
+{
+	"node": "n8n-nodes-bifrost.bifrostChatModel",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["AI"],
+	"subcategories": {
+		"AI": ["Language Models", "Root Nodes"],
+		"Language Models": ["Chat Models (Recommended)"]
+	},
+	"resources": {
+		"credentialDocumentation": [
+			{ "url": "https://github.com/BenNotix/n8n-nodes-bifrost?tab=readme-ov-file#credentials" }
+		],
+		"primaryDocumentation": [
+			{ "url": "https://github.com/BenNotix/n8n-nodes-bifrost?tab=readme-ov-file#chat-model" }
+		]
+	}
+}
