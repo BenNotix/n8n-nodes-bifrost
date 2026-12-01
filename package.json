@@ -1,0 +1,73 @@
+{
+	"name": "n8n-nodes-bifrost",
+	"version": "0.1.0",
+	"description": "n8n community nodes for Bifrost, the open-source LLM gateway: a Chat Model for AI Agents, every inference endpoint, full gateway administration (OSS and Enterprise), async job webhooks and polling triggers",
+	"keywords": [
+		"n8n-community-node-package",
+		"bifrost",
+		"llm-gateway",
+		"ai-gateway",
+		"llm",
+		"ai",
+		"openai-compatible",
+		"governance",
+		"virtual-keys",
+		"mcp"
+	],
+	"license": "MIT",
+	"homepage": "https://github.com/BenNotix/n8n-nodes-bifrost",
+	"author": {
+		"name": "Ben Gosciniak",
+		"email": "ben@picture-element.fr"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/BenNotix/n8n-nodes-bifrost.git"
+	},
+	"scripts": {
+		"build": "n8n-node build",
+		"build:watch": "tsc --watch",
+		"dev": "n8n-node dev",
+		"format": "prettier nodes credentials --write",
+		"lint": "n8n-node lint",
+		"lint:fix": "n8n-node lint --fix",
+		"release": "n8n-node release",
+		"generate": "node scripts/generate.ts",
+		"test": "node scripts/chat-model.e2e.mjs",
+		"test:smoke": "node scripts/smoke.mjs",
+		"test:live": "node scripts/live.mjs",
+		"prepublishOnly": "n8n-node prerelease"
+	},
+	"files": [
+		"dist",
+		"!dist/tsconfig.tsbuildinfo"
+	],
+	"n8n": {
+		"n8nNodesApiVersion": 1,
+		"strict": true,
+		"credentials": [
+			"dist/credentials/BifrostApi.credentials.js",
+			"dist/credentials/BifrostManagementApi.credentials.js"
+		],
+		"nodes": [
+			"dist/nodes/Bifrost/Bifrost.node.js",
+			"dist/nodes/BifrostAdmin/BifrostAdmin.node.js",
+			"dist/nodes/BifrostChatModel/BifrostChatModel.node.js",
+			"dist/nodes/BifrostTrigger/BifrostTrigger.node.js",
+			"dist/nodes/BifrostPollingTrigger/BifrostPollingTrigger.node.js"
+		],
+		"aiNodeSdkVersion": 1
+	},
+	"devDependencies": {
+		"@n8n/ai-node-sdk": "^0.25.5",
+		"@n8n/node-cli": "^0.44.5",
+		"eslint": "^9.39.4",
+		"prettier": "^3.8.3",
+		"release-it": "^20.2.0",
+		"typescript": "^5.9.3"
+	},
+	"peerDependencies": {
+		"@n8n/ai-node-sdk": "*",
+		"n8n-workflow": "*"
+	}
+}
