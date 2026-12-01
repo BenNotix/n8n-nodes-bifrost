@@ -268,3 +268,69 @@ export const customFields: INodeProperties[] = [
 		},
 	},
 ];
+
+export const mcpToolOperations: INodeProperties[] = [
+	{
+		displayName: 'Operation',
+		name: 'operation',
+		type: 'options',
+		noDataExpression: true,
+		displayOptions: { show: { resource: ['mcpTool'] } },
+		options: [
+			{
+				name: 'Execute',
+				value: 'execute',
+				action: 'Execute an MCP tool',
+				description: 'Run a tool of an MCP client connected to Bifrost (POST /v1/mcp/tool/execute)',
+			},
+		],
+		default: 'execute',
+	},
+];
+
+export const mcpToolFields: INodeProperties[] = [
+	{
+		displayName: 'Format',
+		name: 'format',
+		type: 'options',
+		options: [
+			{
+				name: 'Chat Completions',
+				value: 'chat',
+				description: 'Tool call and result in the chat completions format',
+			},
+			{
+				name: 'Responses',
+				value: 'responses',
+				description: 'Function call and output in the Responses API format',
+			},
+		],
+		default: 'chat',
+		displayOptions: show('mcpTool', 'execute'),
+	},
+	{
+		displayName: 'Tool Name',
+		name: 'toolName',
+		type: 'string',
+		required: true,
+		default: '',
+		placeholder: 'github-create_issue',
+		description: 'Tool to run, as listed by the MCP client (clientName-toolName)',
+		displayOptions: show('mcpTool', 'execute'),
+	},
+	{
+		displayName: 'Arguments (JSON)',
+		name: 'arguments',
+		type: 'json',
+		default: '{}',
+		displayOptions: show('mcpTool', 'execute'),
+	},
+	{
+		displayName: 'Call ID',
+		name: 'callId',
+		type: 'string',
+		default: '',
+		description: 'Tool call ID to echo in the result; generated when empty',
+		displayOptions: show('mcpTool', 'execute'),
+	},
+];

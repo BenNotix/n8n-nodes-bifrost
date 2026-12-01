@@ -939,6 +939,26 @@ async function modelResource(
 	return limited.map((entry) => ({ json: entry }));
 }
 
+async function mcpTool(ctx: Ctx, i: number): Promise<INodeExecutionData[]> {
+	const format = param<string>(ctx, 'format', i, 'chat');
+	const name = param<string>(ctx, 'toolName', i).trim();
+	const args = jsonParam(ctx, i, 'arguments', 'Arguments (JSON)') ?? {};
+	const argumentsText = typeof args === 'string' ? args : JSON.stringify(args);
+	const callId = param<string>(ctx, 'callId', i, '') || `call_n8n_${Date.now().toString(36)}`;
+	const body: IDataObject =
+		format === 'responses'
+			? { type: 'function_call', call_id: callId, name, arguments: argumentsText }
+			: { id: callId, type: 'function', function: { name, arguments: argumentsText } };
+	return [
+		{
+			json: await bifrostApiRequest.call(ctx, 'bifrostApi', 'POST', '/v1/mcp/tool/execute', {
+				qs: { format },
+				body,
+			}),
+		},
+	];
+}
+
 async function custom(ctx: Ctx, i: number): Promise<INodeExecutionData[]> {
 	const method = param<IHttpRequestMethods>(ctx, 'method', i);
 	let path = param<string>(ctx, 'path', i).trim();
@@ -1023,6 +1043,8 @@ export async function runOperation(
 			return await asyncJob(ctx, i, operation);
 		case 'model':
 			return await modelResource(ctx, i, operation);
+		case 'mcpTool':
+			return await mcpTool(ctx, i);
 		case 'custom':
 			return await custom(ctx, i);
 	}

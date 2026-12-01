@@ -266,7 +266,6 @@ export const RESOURCES: MappedResource[] = [
 			op('removeMCPClient', 'delete', 'Delete'),
 			op('reconnectMCPClient', 'reconnect', 'Reconnect'),
 			op('refreshMCPClientTools', 'refreshTools', 'Refresh Tools'),
-			op('executeMCPTool', 'executeTool', 'Execute Tool'),
 			op('getMCPClientOpenAPISpec', 'getOpenApiSpec', 'Get OpenAPI Spec'),
 			op('previewOpenAPISpec', 'previewOpenApiSpec', 'Preview OpenAPI Spec'),
 			op('listMcpSessions', 'listSessions', 'List Sessions'),

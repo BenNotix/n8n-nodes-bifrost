@@ -2027,12 +2027,6 @@ export const properties: INodeProperties[] = [
 				description: 'Removes an MCP client from the configuration',
 			},
 			{
-				name: 'Execute Tool',
-				value: 'executeTool',
-				action: 'Execute MCP tool',
-				description: 'Executes an MCP tool and returns the result',
-			},
-			{
 				name: 'Get OpenAPI Spec',
 				value: 'getOpenApiSpec',
 				action: 'Get the stored openapi spec of an MCP client',
@@ -2072,7 +2066,7 @@ export const properties: INodeProperties[] = [
 				name: 'Refresh Tools',
 				value: 'refreshTools',
 				action: 'Refresh MCP client tools',
-				description: 'Re-discovers an MCP client\'s tools from its upstream server immediately, instead of waiting for the periodic connection checker\'s next tick (the client\'s tool_sync_interval, or the global mcp_tool_sync_interval — 10 minutes by default)',
+				description: 'Re-discovers an MCP client\'s tools from its upstream server immediately, instead of waiting for the periodic connection checker\'s next tick (the client\'s tool_sync_interval, or the global mcp_tool_sync_interval - 10 minutes by default)',
 			},
 			{
 				name: 'Revoke Session',
@@ -2118,12 +2112,6 @@ export const properties: INodeProperties[] = [
 				description: 'Removes an MCP client from the configuration',
 			},
 			{
-				name: 'Execute Tool',
-				value: 'executeTool',
-				action: 'Execute MCP tool',
-				description: 'Executes an MCP tool and returns the result',
-			},
-			{
 				name: 'Get OpenAPI Spec',
 				value: 'getOpenApiSpec',
 				action: 'Get the stored openapi spec of an MCP client',
@@ -2163,7 +2151,7 @@ export const properties: INodeProperties[] = [
 				name: 'Refresh Tools',
 				value: 'refreshTools',
 				action: 'Refresh MCP client tools',
-				description: 'Re-discovers an MCP client\'s tools from its upstream server immediately, instead of waiting for the periodic connection checker\'s next tick (the client\'s tool_sync_interval, or the global mcp_tool_sync_interval — 10 minutes by default)',
+				description: 'Re-discovers an MCP client\'s tools from its upstream server immediately, instead of waiting for the periodic connection checker\'s next tick (the client\'s tool_sync_interval, or the global mcp_tool_sync_interval - 10 minutes by default)',
 			},
 			{
 				name: 'Revoke Session',
@@ -10491,7 +10479,7 @@ export const properties: INodeProperties[] = [
 				name: 'disabled',
 				type: 'boolean',
 				default: false,
-				description: 'Whether filter by disabled status — true returns disabled clients, false returns enabled clients',
+				description: 'Whether filter by disabled status - true returns disabled clients, false returns enabled clients',
 			},
 			{
 				displayName: 'Search',
@@ -10547,7 +10535,6 @@ export const properties: INodeProperties[] = [
 				operation: [
 					'create',
 					'update',
-					'executeTool',
 					'previewOpenApiSpec',
 				],
 			},
@@ -10827,42 +10814,6 @@ export const properties: INodeProperties[] = [
 				],
 				operation: [
 					'update',
-				],
-			},
-		},
-	},
-	{
-		displayName: 'Additional Fields',
-		name: 'additionalFields',
-		type: 'collection',
-		placeholder: 'Add Field',
-		default: {},
-		options: [
-			{
-				displayName: 'Format',
-				name: 'format',
-				type: 'options',
-				options: [
-					{
-						name: 'Chat',
-						value: 'chat',
-					},
-					{
-						name: 'Responses',
-						value: 'responses',
-					},
-				],
-				default: 'chat',
-				description: 'Format of the tool execution request/response',
-			},
-		],
-		displayOptions: {
-			show: {
-				resource: [
-					'mcpClient',
-				],
-				operation: [
-					'executeTool',
 				],
 			},
 		},

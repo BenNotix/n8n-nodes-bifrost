@@ -246,6 +246,9 @@ export async function inferenceSmoke(mock) {
 		result = await scenario('model get', { resource: 'model', operation: 'get', modelId: 'anthropic/claude', filters: {} }, models);
 		check('model get finds the entry', result.items[0]?.json.id === 'anthropic/claude');
 
+		result = await scenario('mcp tool', { resource: 'mcpTool', operation: 'execute', format: 'chat', toolName: 'github-create_issue', arguments: '{"title":"x"}', callId: 'c1' }, { body: { role: 'tool', content: 'done', tool_call_id: 'c1' } });
+		check('POST /v1/mcp/tool/execute chat format', result.request.path === '/v1/mcp/tool/execute' && result.request.query.format === 'chat' && result.request.body.function.name === 'github-create_issue' && result.request.body.function.arguments === '{"title":"x"}' && result.request.headers.authorization === 'Bearer sk-bf-smoke');
+
 		result = await scenario('custom', { resource: 'custom', operation: 'request', method: 'POST', path: 'anthropic/v1/messages', query: '{"beta":"true"}', headers: '{"anthropic-version":"2023-06-01"}', body: '{"model":"claude"}', responseFormat: 'json' });
 		check('custom call', result.request.path === '/anthropic/v1/messages' && result.request.query.beta === 'true' && result.request.headers['anthropic-version'] === '2023-06-01' && result.request.body.model === 'claude');
 	}

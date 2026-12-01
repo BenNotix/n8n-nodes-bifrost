@@ -3837,22 +3837,6 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 			},
 		],
 	},
-	'mcpClient:executeTool': {
-		method: 'POST',
-		path: '/v1/mcp/tool/execute',
-		summary: 'Execute MCP tool',
-		fields: [
-			{
-				api: 'format',
-				field: 'format',
-				in: 'query',
-				kind: 'options',
-				top: false,
-			},
-		],
-		collection: 'additionalFields',
-		body: 'object',
-	},
 	'mcpClient:getOpenApiSpec': {
 		method: 'GET',
 		path: '/api/mcp/client/{id}/openapi-spec',
