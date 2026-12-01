@@ -24,9 +24,6 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: true,
 			},
 		],
-		list: {
-			itemsKey: 'injected_tools',
-		},
 	},
 	'provider:create': {
 		method: 'POST',
@@ -35,7 +32,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		fields: [
 			{
 				api: 'provider',
-				field: 'providerCreate',
+				field: 'provider',
 				in: 'body',
 				kind: 'options',
 				top: true,
@@ -211,7 +208,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsUpdate',
+		collection: 'additionalFields',
 		body: 'object',
 		merge: {
 			get: {
@@ -333,7 +330,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsUpdateGovernance',
+		collection: 'additionalFields',
 		body: 'object',
 	},
 	'provider:deleteGovernance': {
@@ -977,7 +974,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersGet',
+		collection: 'filters',
 		unwrap: 'virtual_key',
 	},
 	'virtualKey:create': {
@@ -1114,6 +1111,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		],
 		collection: 'additionalFields',
 		body: 'object',
+		unwrap: 'virtual_key',
 	},
 	'virtualKey:update': {
 		method: 'PUT',
@@ -1261,8 +1259,9 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsUpdate',
+		collection: 'additionalFields',
 		body: 'object',
+		unwrap: 'virtual_key',
 	},
 	'virtualKey:delete': {
 		method: 'DELETE',
@@ -1291,6 +1290,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: true,
 			},
 		],
+		unwrap: 'virtual_key',
 	},
 	'virtualKey:bulkRotate': {
 		method: 'POST',
@@ -1354,7 +1354,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsSetBudgetOverride',
+		collection: 'additionalFields',
 		body: 'object',
 	},
 	'virtualKey:deleteBudgetOverride': {
@@ -1424,7 +1424,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsAttachUsers',
+		collection: 'additionalFields',
 		body: 'object',
 	},
 	'virtualKey:detachUser': {
@@ -1533,6 +1533,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		],
 		collection: 'additionalFields',
 		body: 'object',
+		unwrap: 'team',
 	},
 	'team:update': {
 		method: 'PUT',
@@ -1589,8 +1590,9 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsUpdate',
+		collection: 'additionalFields',
 		body: 'object',
+		unwrap: 'team',
 	},
 	'team:delete': {
 		method: 'DELETE',
@@ -1662,7 +1664,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 			},
 			{
 				api: 'user_id',
-				field: 'userIdRemoveMember',
+				field: 'userId',
 				in: 'path',
 				kind: 'string',
 				top: true,
@@ -1725,7 +1727,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 			},
 			{
 				api: 'customer_id',
-				field: 'customerIdDetachCustomer',
+				field: 'customerId',
 				in: 'path',
 				kind: 'string',
 				top: true,
@@ -1809,6 +1811,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		],
 		collection: 'additionalFields',
 		body: 'object',
+		unwrap: 'customer',
 	},
 	'customer:update': {
 		method: 'PUT',
@@ -1865,8 +1868,9 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsUpdate',
+		collection: 'additionalFields',
 		body: 'object',
+		unwrap: 'customer',
 	},
 	'customer:delete': {
 		method: 'DELETE',
@@ -2121,6 +2125,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		],
 		collection: 'additionalFields',
 		body: 'object',
+		unwrap: 'rule',
 	},
 	'routingRule:update': {
 		method: 'PUT',
@@ -2212,8 +2217,9 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsUpdate',
+		collection: 'additionalFields',
 		body: 'object',
+		unwrap: 'rule',
 	},
 	'routingRule:delete': {
 		method: 'DELETE',
@@ -2439,7 +2445,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		fields: [
 			{
 				api: 'router_id',
-				field: 'routerIdAddPhrases',
+				field: 'routerId',
 				in: 'path',
 				kind: 'string',
 				top: true,
@@ -2459,7 +2465,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsAddPhrases',
+		collection: 'additionalFields',
 		body: 'object',
 	},
 	'modelRouter:getDefaults': {
@@ -2475,10 +2481,24 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		fields: [
 			{
 				api: 'router_id',
-				field: 'routerIdListSuggestions',
+				field: 'routerId',
 				in: 'path',
 				kind: 'string',
 				top: true,
+			},
+			{
+				api: 'limit',
+				field: 'limit',
+				in: 'query',
+				kind: 'number',
+				top: false,
+			},
+			{
+				api: 'offset',
+				field: 'offset',
+				in: 'query',
+				kind: 'number',
+				top: false,
 			},
 			{
 				api: 'status',
@@ -2489,10 +2509,6 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 			},
 		],
 		collection: 'filters',
-		list: {
-			itemsKey: 'suggestions',
-			pagination: 'offset',
-		},
 	},
 	'modelRouter:getSuggestion': {
 		method: 'GET',
@@ -2501,7 +2517,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		fields: [
 			{
 				api: 'router_id',
-				field: 'routerIdGetSuggestion',
+				field: 'routerId',
 				in: 'path',
 				kind: 'string',
 				top: true,
@@ -2514,9 +2530,6 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: true,
 			},
 		],
-		list: {
-			itemsKey: 'examples',
-		},
 	},
 	'modelRouter:updateSuggestionStatus': {
 		method: 'PUT',
@@ -2525,7 +2538,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		fields: [
 			{
 				api: 'router_id',
-				field: 'routerIdUpdateSuggestionStatus',
+				field: 'routerId',
 				in: 'path',
 				kind: 'string',
 				top: true,
@@ -2554,7 +2567,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		fields: [
 			{
 				api: 'router_id',
-				field: 'routerIdListSuggestionRuns',
+				field: 'routerId',
 				in: 'path',
 				kind: 'string',
 				top: true,
@@ -2571,7 +2584,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		fields: [
 			{
 				api: 'router_id',
-				field: 'routerIdStartSuggestionRun',
+				field: 'routerId',
 				in: 'path',
 				kind: 'string',
 				top: true,
@@ -2584,7 +2597,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsStartSuggestionRun',
+		collection: 'additionalFields',
 	},
 	'modelRouter:estimateSuggestionRun': {
 		method: 'GET',
@@ -2593,7 +2606,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		fields: [
 			{
 				api: 'router_id',
-				field: 'routerIdEstimateSuggestionRun',
+				field: 'routerId',
 				in: 'path',
 				kind: 'string',
 				top: true,
@@ -2606,7 +2619,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersEstimateSuggestionRun',
+		collection: 'filters',
 	},
 	'modelRouter:cancelSuggestionRun': {
 		method: 'POST',
@@ -2622,7 +2635,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 			},
 			{
 				api: 'router_id',
-				field: 'routerIdCancelSuggestionRun',
+				field: 'routerId',
 				in: 'path',
 				kind: 'string',
 				top: true,
@@ -2636,14 +2649,14 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		fields: [
 			{
 				api: 'router_id',
-				field: 'routerIdTestSuggestionPhrases',
+				field: 'routerId',
 				in: 'path',
 				kind: 'string',
 				top: true,
 			},
 			{
 				api: 'phrases',
-				field: 'phrasesTestSuggestionPhrases',
+				field: 'phrases',
 				in: 'body',
 				kind: 'json',
 				top: true,
@@ -2663,7 +2676,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsTestSuggestionPhrases',
+		collection: 'additionalFields',
 		body: 'object',
 	},
 	'modelRouter:replaySuggestionImpact': {
@@ -2673,7 +2686,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		fields: [
 			{
 				api: 'router_id',
-				field: 'routerIdReplaySuggestionImpact',
+				field: 'routerId',
 				in: 'path',
 				kind: 'string',
 				top: true,
@@ -2700,7 +2713,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsReplaySuggestionImpact',
+		collection: 'additionalFields',
 		body: 'object',
 	},
 	'complexityAnalyzer:getConfig': {
@@ -2875,6 +2888,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		],
 		collection: 'additionalFields',
 		body: 'object',
+		unwrap: 'model_config',
 	},
 	'modelConfig:update': {
 		method: 'PUT',
@@ -2924,8 +2938,9 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsUpdate',
+		collection: 'additionalFields',
 		body: 'object',
+		unwrap: 'model_config',
 	},
 	'modelConfig:delete': {
 		method: 'DELETE',
@@ -3073,6 +3088,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		],
 		collection: 'additionalFields',
 		body: 'object',
+		unwrap: 'pricing_override',
 	},
 	'pricingOverride:update': {
 		method: 'PUT',
@@ -3157,8 +3173,9 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsUpdate',
+		collection: 'additionalFields',
 		body: 'object',
+		unwrap: 'pricing_override',
 	},
 	'pricingOverride:delete': {
 		method: 'DELETE',
@@ -3269,7 +3286,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersDetails',
+		collection: 'filters',
 		list: {
 			itemsKey: 'models',
 			pagination: 'offset',
@@ -3295,7 +3312,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersNewest',
+		collection: 'filters',
 		list: {
 			itemsKey: 'models',
 		},
@@ -3334,7 +3351,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersListBase',
+		collection: 'filters',
 	},
 	'model:forcePricingSync': {
 		method: 'POST',
@@ -3376,7 +3393,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersListDatasheet',
+		collection: 'filters',
 		list: {
 			itemsKey: 'entries',
 			pagination: 'offset',
@@ -3396,7 +3413,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 			},
 			{
 				api: 'model',
-				field: 'modelGetDatasheetEntry',
+				field: 'model',
 				in: 'query',
 				kind: 'string',
 				top: true,
@@ -3409,7 +3426,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersGetDatasheetEntry',
+		collection: 'filters',
 	},
 	'model:saveDatasheetOverride': {
 		method: 'PUT',
@@ -3425,7 +3442,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 			},
 			{
 				api: 'model',
-				field: 'modelSaveDatasheetOverride',
+				field: 'model',
 				in: 'body',
 				kind: 'string',
 				top: true,
@@ -3461,6 +3478,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		],
 		collection: 'additionalFields',
 		body: 'object',
+		unwrap: 'override',
 	},
 	'model:deleteDatasheetOverride': {
 		method: 'DELETE',
@@ -3832,7 +3850,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsExecuteTool',
+		collection: 'additionalFields',
 		body: 'object',
 	},
 	'mcpClient:getOpenApiSpec': {
@@ -3890,7 +3908,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsPreviewOpenApiSpec',
+		collection: 'additionalFields',
 		body: 'object',
 	},
 	'mcpClient:listSessions': {
@@ -3955,7 +3973,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersListSessions',
+		collection: 'filters',
 		list: {
 			itemsKey: 'sessions',
 			pagination: 'offset',
@@ -3968,7 +3986,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		fields: [
 			{
 				api: 'id',
-				field: 'idRevokeSession',
+				field: 'id',
 				in: 'path',
 				kind: 'string',
 				top: true,
@@ -3982,7 +4000,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		fields: [
 			{
 				api: 'id',
-				field: 'idRefreshSession',
+				field: 'id',
 				in: 'path',
 				kind: 'string',
 				top: true,
@@ -4331,7 +4349,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsUpdate',
+		collection: 'additionalFields',
 		body: 'object',
 		unwrap: 'virtual_mcp',
 	},
@@ -4421,7 +4439,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		fields: [
 			{
 				api: 'name',
-				field: 'nameCreate',
+				field: 'name',
 				in: 'body',
 				kind: 'string',
 				top: true,
@@ -4464,6 +4482,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		],
 		collection: 'additionalFields',
 		body: 'object',
+		unwrap: 'plugin',
 	},
 	'plugin:update': {
 		method: 'PUT',
@@ -4515,6 +4534,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		],
 		collection: 'additionalFields',
 		body: 'object',
+		unwrap: 'plugin',
 	},
 	'plugin:delete': {
 		method: 'DELETE',
@@ -4535,18 +4555,12 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		path: '/api/plugins/builtins',
 		summary: 'List built-in plugin names',
 		fields: [],
-		list: {
-			itemsKey: 'plugins',
-		},
 	},
 	'plugin:listLoaded': {
 		method: 'GET',
 		path: '/api/plugins/loaded',
 		summary: 'List loaded plugin names',
 		fields: [],
-		list: {
-			itemsKey: 'plugins',
-		},
 	},
 	'log:list': {
 		method: 'GET',
@@ -4895,7 +4909,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersGet',
+		collection: 'filters',
 	},
 	'log:getTrace': {
 		method: 'GET',
@@ -4904,7 +4918,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		fields: [
 			{
 				api: 'id',
-				field: 'idGetTrace',
+				field: 'id',
 				in: 'path',
 				kind: 'string',
 				top: true,
@@ -5060,7 +5074,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersSearch',
+		collection: 'filters',
 		list: {
 			itemsKey: 'rows',
 		},
@@ -5365,7 +5379,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersStats',
+		collection: 'filters',
 	},
 	'log:dashboard': {
 		method: 'GET',
@@ -5702,7 +5716,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersDashboard',
+		collection: 'filters',
 	},
 	'log:histogram': {
 		method: 'GET',
@@ -5997,7 +6011,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersHistogram',
+		collection: 'filters',
 		list: {
 			itemsKey: 'buckets',
 		},
@@ -6302,7 +6316,10 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersCostHistogram',
+		collection: 'filters',
+		list: {
+			itemsKey: 'buckets',
+		},
 	},
 	'log:costByDimensionHistogram': {
 		method: 'GET',
@@ -6604,7 +6621,10 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersCostByDimensionHistogram',
+		collection: 'filters',
+		list: {
+			itemsKey: 'buckets',
+		},
 	},
 	'log:costByProviderHistogram': {
 		method: 'GET',
@@ -6899,7 +6919,10 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersCostByProviderHistogram',
+		collection: 'filters',
+		list: {
+			itemsKey: 'buckets',
+		},
 	},
 	'log:latencyHistogram': {
 		method: 'GET',
@@ -7194,7 +7217,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersLatencyHistogram',
+		collection: 'filters',
 		list: {
 			itemsKey: 'buckets',
 		},
@@ -7499,7 +7522,10 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersLatencyByDimensionHistogram',
+		collection: 'filters',
+		list: {
+			itemsKey: 'buckets',
+		},
 	},
 	'log:latencyByProviderHistogram': {
 		method: 'GET',
@@ -7794,7 +7820,10 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersLatencyByProviderHistogram',
+		collection: 'filters',
+		list: {
+			itemsKey: 'buckets',
+		},
 	},
 	'log:tokenHistogram': {
 		method: 'GET',
@@ -8089,7 +8118,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersTokenHistogram',
+		collection: 'filters',
 		list: {
 			itemsKey: 'buckets',
 		},
@@ -8394,7 +8423,10 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersTokenByDimensionHistogram',
+		collection: 'filters',
+		list: {
+			itemsKey: 'buckets',
+		},
 	},
 	'log:tokenByProviderHistogram': {
 		method: 'GET',
@@ -8689,7 +8721,10 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersTokenByProviderHistogram',
+		collection: 'filters',
+		list: {
+			itemsKey: 'buckets',
+		},
 	},
 	'log:throughputHistogram': {
 		method: 'GET',
@@ -8984,7 +9019,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersThroughputHistogram',
+		collection: 'filters',
 		list: {
 			itemsKey: 'buckets',
 		},
@@ -9282,7 +9317,10 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersThroughputByProviderHistogram',
+		collection: 'filters',
+		list: {
+			itemsKey: 'buckets',
+		},
 	},
 	'log:modelHistogram': {
 		method: 'GET',
@@ -9577,7 +9615,10 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersModelHistogram',
+		collection: 'filters',
+		list: {
+			itemsKey: 'buckets',
+		},
 	},
 	'log:rankings': {
 		method: 'GET',
@@ -9879,7 +9920,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersRankings',
+		collection: 'filters',
 		list: {
 			itemsKey: 'rankings',
 		},
@@ -9891,7 +9932,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		fields: [
 			{
 				api: 'dimension',
-				field: 'dimensionRankingsByDimension',
+				field: 'dimension',
 				in: 'query',
 				kind: 'options',
 				top: true,
@@ -10191,7 +10232,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersRankingsByDimension',
+		collection: 'filters',
 		list: {
 			itemsKey: 'rankings',
 		},
@@ -10343,7 +10384,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersUserRankings',
+		collection: 'filters',
 		list: {
 			itemsKey: 'rankings',
 		},
@@ -10368,7 +10409,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersGetFilterData',
+		collection: 'filters',
 	},
 	'log:droppedRequests': {
 		method: 'GET',
@@ -10389,6 +10430,20 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: true,
 			},
 			{
+				api: 'limit',
+				field: 'limit',
+				in: 'query',
+				kind: 'number',
+				top: false,
+			},
+			{
+				api: 'offset',
+				field: 'offset',
+				in: 'query',
+				kind: 'number',
+				top: false,
+			},
+			{
 				api: 'order',
 				field: 'order',
 				in: 'query',
@@ -10396,11 +10451,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersGetSession',
-		list: {
-			itemsKey: 'logs',
-			pagination: 'offset',
-		},
+		collection: 'filters',
 	},
 	'log:getSessionSummary': {
 		method: 'GET',
@@ -10460,7 +10511,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersRecalculateCostStatus',
+		collection: 'filters',
 	},
 	'log:cancelRecalculateCost': {
 		method: 'POST',
@@ -10475,7 +10526,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsCancelRecalculateCost',
+		collection: 'additionalFields',
 	},
 	'mcpLog:list': {
 		method: 'GET',
@@ -10852,7 +10903,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersStats',
+		collection: 'filters',
 	},
 	'mcpLog:topTools': {
 		method: 'GET',
@@ -11021,7 +11072,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersTopTools',
+		collection: 'filters',
 		list: {
 			itemsKey: 'tools',
 		},
@@ -11193,7 +11244,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersHistogram',
+		collection: 'filters',
 		list: {
 			itemsKey: 'buckets',
 		},
@@ -11365,7 +11416,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersCostHistogram',
+		collection: 'filters',
 		list: {
 			itemsKey: 'buckets',
 		},
@@ -11537,7 +11588,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersLatencyHistogram',
+		collection: 'filters',
 		list: {
 			itemsKey: 'buckets',
 		},
@@ -11562,7 +11613,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersGetFilterData',
+		collection: 'filters',
 	},
 	'mcpLog:delete': {
 		method: 'DELETE',
@@ -11814,7 +11865,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsUpdate',
+		collection: 'additionalFields',
 		body: 'object',
 		unwrap: 'folder',
 	},
@@ -11916,7 +11967,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsUpdate',
+		collection: 'additionalFields',
 		body: 'object',
 		unwrap: 'prompt',
 	},
@@ -12006,7 +12057,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsCreateVersion',
+		collection: 'additionalFields',
 		body: 'object',
 		unwrap: 'version',
 	},
@@ -12017,7 +12068,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		fields: [
 			{
 				api: 'id',
-				field: 'idGetVersion',
+				field: 'id',
 				in: 'path',
 				kind: 'string',
 				top: true,
@@ -12032,7 +12083,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		fields: [
 			{
 				api: 'id',
-				field: 'idDeleteVersion',
+				field: 'id',
 				in: 'path',
 				kind: 'string',
 				top: true,
@@ -12118,7 +12169,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsCreateSession',
+		collection: 'additionalFields',
 		body: 'object',
 		unwrap: 'session',
 	},
@@ -12129,7 +12180,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		fields: [
 			{
 				api: 'id',
-				field: 'idGetSession',
+				field: 'id',
 				in: 'path',
 				kind: 'string',
 				top: true,
@@ -12144,7 +12195,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		fields: [
 			{
 				api: 'id',
-				field: 'idUpdateSession',
+				field: 'id',
 				in: 'path',
 				kind: 'string',
 				top: true,
@@ -12192,7 +12243,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsUpdateSession',
+		collection: 'additionalFields',
 		body: 'object',
 		unwrap: 'session',
 	},
@@ -12203,7 +12254,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		fields: [
 			{
 				api: 'id',
-				field: 'idRenameSession',
+				field: 'id',
 				in: 'path',
 				kind: 'string',
 				top: true,
@@ -12226,7 +12277,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		fields: [
 			{
 				api: 'id',
-				field: 'idCommitSession',
+				field: 'id',
 				in: 'path',
 				kind: 'string',
 				top: true,
@@ -12246,7 +12297,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsCommitSession',
+		collection: 'additionalFields',
 		body: 'object',
 		unwrap: 'version',
 	},
@@ -12257,7 +12308,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		fields: [
 			{
 				api: 'id',
-				field: 'idDeleteSession',
+				field: 'id',
 				in: 'path',
 				kind: 'string',
 				top: true,
@@ -12310,9 +12361,6 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: true,
 			},
 		],
-		list: {
-			itemsKey: 'events',
-		},
 	},
 	'webhookEndpoint:create': {
 		method: 'POST',
@@ -12555,7 +12603,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsTest',
+		collection: 'additionalFields',
 		body: 'object',
 	},
 	'webhookEndpoint:rotateSecret': {
@@ -12666,7 +12714,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersSearchDeliveries',
+		collection: 'filters',
 		list: {
 			itemsKey: 'deliveries',
 			pagination: 'offset',
@@ -12679,7 +12727,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		fields: [
 			{
 				api: 'id',
-				field: 'idRedeliver',
+				field: 'id',
 				in: 'path',
 				kind: 'string',
 				top: true,
@@ -12829,7 +12877,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsUpdateProxy',
+		collection: 'additionalFields',
 		body: 'object',
 		merge: {
 			get: {
@@ -12996,7 +13044,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersListBackgroundJobs',
+		collection: 'filters',
 		list: {
 			itemsKey: 'jobs',
 		},
@@ -13068,7 +13116,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersGet',
+		collection: 'filters',
 		unwrap: 'skill',
 	},
 	'skill:create': {
@@ -13234,7 +13282,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsUpdate',
+		collection: 'additionalFields',
 		body: 'object',
 		unwrap: 'skill',
 	},
@@ -13286,7 +13334,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersListVersions',
+		collection: 'filters',
 		list: {
 			itemsKey: 'versions',
 			pagination: 'offset',
@@ -13371,7 +13419,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsCleanupOrphanFiles',
+		collection: 'additionalFields',
 	},
 	'agent:list': {
 		method: 'GET',
@@ -13551,7 +13599,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsUpdate',
+		collection: 'additionalFields',
 		body: 'object',
 		merge: {
 			get: {
@@ -13581,7 +13629,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		fields: [
 			{
 				api: 'agent_card_url',
-				field: 'agentCardUrlInspect',
+				field: 'agentCardUrl',
 				in: 'body',
 				kind: 'string',
 				top: true,
@@ -13594,7 +13642,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsInspect',
+		collection: 'additionalFields',
 		body: 'object',
 	},
 	'agent:listHistory': {
@@ -13835,7 +13883,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersGetHistoryEntry',
+		collection: 'filters',
 	},
 	'agent:historyStats': {
 		method: 'GET',
@@ -14011,7 +14059,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersHistoryStats',
+		collection: 'filters',
 	},
 	'agent:historyHistogram': {
 		method: 'GET',
@@ -14187,7 +14235,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersHistoryHistogram',
+		collection: 'filters',
 		list: {
 			itemsKey: 'buckets',
 		},
@@ -14366,7 +14414,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersTopAgents',
+		collection: 'filters',
 		list: {
 			itemsKey: 'agents',
 		},
@@ -14391,7 +14439,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersGetHistoryFilterData',
+		collection: 'filters',
 	},
 	'agent:deleteHistory': {
 		method: 'DELETE',
@@ -14428,20 +14476,6 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 			{
-				api: 'limit',
-				field: 'limit',
-				in: 'query',
-				kind: 'number',
-				top: false,
-			},
-			{
-				api: 'offset',
-				field: 'offset',
-				in: 'query',
-				kind: 'number',
-				top: false,
-			},
-			{
 				api: 'task_id',
 				field: 'taskId',
 				in: 'query',
@@ -14456,7 +14490,11 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersListPushConfigs',
+		collection: 'filters',
+		list: {
+			itemsKey: 'push_configs',
+			pagination: 'offset',
+		},
 	},
 	'agent:deletePushConfig': {
 		method: 'DELETE',
@@ -14526,7 +14564,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		fields: [
 			{
 				api: 'name',
-				field: 'nameCreate',
+				field: 'name',
 				in: 'body',
 				kind: 'string',
 				top: true,
@@ -14796,7 +14834,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsPreviewUsage',
+		collection: 'additionalFields',
 		body: 'object',
 	},
 	'relay:listAccessProfiles': {
@@ -15214,7 +15252,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersStats',
+		collection: 'filters',
 	},
 	'relayLog:histogram': {
 		method: 'GET',
@@ -15404,7 +15442,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersHistogram',
+		collection: 'filters',
 		list: {
 			itemsKey: 'buckets',
 		},
@@ -15548,7 +15586,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersTopEndpoints',
+		collection: 'filters',
 		list: {
 			itemsKey: 'endpoints',
 		},
@@ -15573,7 +15611,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersGetFilterData',
+		collection: 'filters',
 	},
 	'relayLog:delete': {
 		method: 'DELETE',
@@ -15677,7 +15715,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsUpdate',
+		collection: 'additionalFields',
 		body: 'object',
 	},
 	'newsFeed:delete': {
@@ -15728,7 +15766,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsUpdateSettings',
+		collection: 'additionalFields',
 		body: 'object',
 		merge: {
 			get: {
@@ -15916,9 +15954,6 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: true,
 			},
 		],
-		list: {
-			itemsKey: 'messages',
-		},
 	},
 	'warp:deleteConversation': {
 		method: 'DELETE',
@@ -15967,7 +16002,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsStartBackfill',
+		collection: 'additionalFields',
 		body: 'object',
 	},
 	'warp:getBackfillStatus': {
@@ -15998,7 +16033,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsCancelBackfill',
+		collection: 'additionalFields',
 		body: 'object',
 	},
 	'warp:startTopicClustering': {
@@ -16054,7 +16089,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsCancelTopicClustering',
+		collection: 'additionalFields',
 		body: 'object',
 	},
 	'oauth:getConfigStatus': {
@@ -16078,9 +16113,6 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 			},
 		],
 		collection: 'filters',
-		list: {
-			itemsKey: 'token_scopes',
-		},
 	},
 	'oauth:revokeConfig': {
 		method: 'DELETE',
@@ -16130,7 +16162,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersListSessions',
+		collection: 'filters',
 		list: {
 			itemsKey: 'sessions',
 			pagination: 'offset',
@@ -16143,7 +16175,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		fields: [
 			{
 				api: 'id',
-				field: 'idRevokeSession',
+				field: 'id',
 				in: 'path',
 				kind: 'string',
 				top: true,
@@ -16215,7 +16247,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 			},
 			{
 				api: 'email',
-				field: 'emailCreate',
+				field: 'email',
 				in: 'body',
 				kind: 'string',
 				top: true,
@@ -16337,7 +16369,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		fields: [
 			{
 				api: 'email',
-				field: 'emailListVirtualKeysByEmail',
+				field: 'email',
 				in: 'path',
 				kind: 'string',
 				top: true,
@@ -16375,7 +16407,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsAddVirtualKey',
+		collection: 'additionalFields',
 		body: 'object',
 		unwrap: 'virtual_key',
 	},
@@ -16510,14 +16542,14 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		fields: [
 			{
 				api: 'user_id',
-				field: 'userIdSetAccessProfileBudgetOverride',
+				field: 'userId',
 				in: 'path',
 				kind: 'string',
 				top: true,
 			},
 			{
 				api: 'profile_id',
-				field: 'profileIdSetAccessProfileBudgetOverride',
+				field: 'profileId',
 				in: 'path',
 				kind: 'string',
 				top: true,
@@ -16551,7 +16583,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsSetAccessProfileBudgetOverride',
+		collection: 'additionalFields',
 		body: 'object',
 	},
 	'user:deleteAccessProfileBudgetOverride': {
@@ -16562,14 +16594,14 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		fields: [
 			{
 				api: 'user_id',
-				field: 'userIdDeleteAccessProfileBudgetOverride',
+				field: 'userId',
 				in: 'path',
 				kind: 'string',
 				top: true,
 			},
 			{
 				api: 'profile_id',
-				field: 'profileIdDeleteAccessProfileBudgetOverride',
+				field: 'profileId',
 				in: 'path',
 				kind: 'string',
 				top: true,
@@ -16676,7 +16708,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsUpdate',
+		collection: 'additionalFields',
 		body: 'object',
 		unwrap: 'role',
 	},
@@ -16882,7 +16914,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsUpdate',
+		collection: 'additionalFields',
 		body: 'object',
 		unwrap: 'api_key',
 	},
@@ -17175,7 +17207,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersGetFilterData',
+		collection: 'filters',
 	},
 	'auditLog:export': {
 		method: 'GET',
@@ -17254,7 +17286,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersExport',
+		collection: 'filters',
 	},
 	'auditLog:verify': {
 		method: 'GET',
@@ -17264,7 +17296,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		fields: [
 			{
 				api: 'id',
-				field: 'idVerify',
+				field: 'id',
 				in: 'path',
 				kind: 'string',
 				top: true,
@@ -17453,7 +17485,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersListUsers',
+		collection: 'filters',
 		list: {
 			itemsKey: 'users',
 			pagination: 'offset',
@@ -17532,8 +17564,9 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsCreateGovernance',
+		collection: 'additionalFields',
 		body: 'object',
+		unwrap: 'business_unit',
 	},
 	'businessUnit:updateGovernance': {
 		method: 'PUT',
@@ -17563,8 +17596,9 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsUpdateGovernance',
+		collection: 'additionalFields',
 		body: 'object',
+		unwrap: 'business_unit',
 	},
 	'businessUnit:deleteGovernance': {
 		method: 'DELETE',
@@ -17894,7 +17928,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsUpdate',
+		collection: 'additionalFields',
 		body: 'object',
 	},
 	'project:delete': {
@@ -17988,7 +18022,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsUpdateMember',
+		collection: 'additionalFields',
 		body: 'object',
 		unwrap: 'member',
 	},
@@ -18062,9 +18096,6 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: true,
 			},
 		],
-		list: {
-			itemsKey: 'roles',
-		},
 	},
 	'accessProfile:create': {
 		method: 'POST',
@@ -18315,7 +18346,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsUpdate',
+		collection: 'additionalFields',
 		body: 'object',
 		unwrap: 'access_profile',
 	},
@@ -18394,7 +18425,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsClone',
+		collection: 'additionalFields',
 		body: 'object',
 		unwrap: 'access_profile',
 	},
@@ -18447,7 +18478,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsPropagate',
+		collection: 'additionalFields',
 		body: 'object',
 	},
 	'accessProfile:attachRoles': {
@@ -18485,7 +18516,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'additionalFieldsAttachRoles',
+		collection: 'additionalFields',
 		body: 'object',
 	},
 	'accessProfile:detachRole': {
@@ -18572,7 +18603,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersListAuditLogs',
+		collection: 'filters',
 		list: {
 			itemsKey: 'audit_logs',
 			pagination: 'offset',
@@ -18606,7 +18637,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 		],
-		collection: 'filtersListProfileAuditLogs',
+		collection: 'filters',
 		list: {
 			itemsKey: 'audit_logs',
 			pagination: 'offset',
@@ -18710,7 +18741,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		fields: [
 			{
 				api: 'name',
-				field: 'nameUpdatePolicy',
+				field: 'name',
 				in: 'path',
 				kind: 'string',
 				top: true,
@@ -18797,7 +18828,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		fields: [
 			{
 				api: 'name',
-				field: 'nameDeletePolicy',
+				field: 'name',
 				in: 'path',
 				kind: 'string',
 				top: true,

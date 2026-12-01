@@ -374,12 +374,24 @@ function analyse(resource: string, mapped: MappedOperation): OperationModel {
 	if (response === 'json' && responseSchemaNode) {
 		const responseSchema = schemaOf(responseSchemaNode);
 		const properties = responseSchema.properties ?? {};
-		const arrays = Object.keys(properties).filter((key) => schemaType(properties[key]) === 'array');
-		if (entry.method === 'get' && arrays.length === 1) {
+		// A list: one array of objects, nothing else of substance beside it, on a
+		// collection route (not /things/{id}, whose object may hold arrays)
+		const objectArrays = Object.keys(properties).filter(
+			(key) => schemaType(properties[key]) === 'array' && schemaType(schemaOf(properties[key]).items ?? {}) === 'object',
+		);
+		const others = Object.keys(properties).filter((key) => key !== objectArrays[0]);
+		const arrays = objectArrays;
+		if (
+			entry.method === 'get' &&
+			objectArrays.length === 1 &&
+			!entry.path.endsWith('}') &&
+			others.every((key) => ['pagination', 'stats', 'filters', 'meta'].includes(key) || schemaType(properties[key]) !== 'object')
+		) {
 			list = { itemsKey: arrays[0], pagination };
-		} else if (Object.keys(properties).length === 1) {
-			const only = Object.keys(properties)[0];
-			if (schemaType(properties[only]) === 'object') unwrap = only;
+		} else {
+			// {"virtual_key": {...}} or {"message": "...", "team": {...}}: return the object itself
+			const keys = Object.keys(properties).filter((key) => key !== 'message');
+			if (keys.length === 1 && schemaType(properties[keys[0]]) === 'object') unwrap = keys[0];
 		}
 	}
 
@@ -504,13 +516,10 @@ function addProperty(resource: string, operation: string, property: Json): strin
 		identical.operations.push(operation);
 		return property.name;
 	}
-	let finalProperty = property;
-	if (sameName.length > 0) {
-		const suffix = operation.charAt(0).toUpperCase() + operation.slice(1);
-		finalProperty = { ...property, name: `${property.name}${suffix}` };
-	}
-	groups.push({ property: finalProperty, resource, operations: [operation] });
-	return finalProperty.name;
+	// Same name, other definition: a separate property shown for other operations,
+	// as n8n nodes do with additionalFields (each operation sees only one of them)
+	groups.push({ property, resource, operations: [operation] });
+	return property.name;
 }
 
 const models: OperationModel[] = [];
