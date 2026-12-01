@@ -6,7 +6,7 @@ import type {
 	IWebhookFunctions,
 	IWebhookResponseData,
 } from 'n8n-workflow';
-import { NodeApiError, NodeConnectionTypes } from 'n8n-workflow';
+import { NodeApiError, NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
 
 import { bifrostApiRequest, bifrostApiRequestAllItems } from '../shared/GenericFunctions';
 import { DEFAULT_TOLERANCE_SECONDS, verifyWebhookSignature } from '../shared/webhookSignature';
@@ -41,8 +41,26 @@ function httpStatus(error: unknown): number | undefined {
 function endpointName(context: IHookFunctions): string {
 	const name = (context.getNodeParameter('endpointName') as string).trim();
 	const url = context.getNodeWebhookUrl('default') ?? '';
-	return url.includes('/webhook-test/') ? `${name}-test` : name;
+	const testRun = context.getMode() === 'manual' || url.includes('/webhook-test/');
+	return testRun ? `${name}-test` : name;
 }
+
+/** Fields a webhook endpoint update accepts (PUT /api/webhooks/{id} replaces the endpoint). */
+const ENDPOINT_FIELDS = [
+	'name',
+	'url',
+	'events',
+	'headers',
+	'include_response',
+	'allow_private_network',
+	'disabled',
+	'max_retries',
+	'retry_backoff_initial_seconds',
+	'retry_backoff_max_seconds',
+	'attempt_timeout_seconds',
+	'max_response_payload_kbs',
+	'max_concurrent_deliveries',
+];
 
 /** Plain http and private hosts need allow_private_network, which Bifrost refuses unless asked. */
 function isPrivateUrl(url: string): boolean {
@@ -163,9 +181,10 @@ export class BifrostTrigger implements INodeType {
 						displayName: 'Max Retries',
 						name: 'maxRetries',
 						type: 'number',
-						typeOptions: { minValue: 0 },
+						typeOptions: { minValue: 1 },
 						default: 4,
-						description: 'Delivery retries after a failed attempt',
+						description:
+							'Delivery retries after a failed attempt (Bifrost treats 0 as its default of 4)',
 					},
 					{
 						displayName: 'Signature Tolerance (Seconds)',
@@ -225,9 +244,11 @@ export class BifrostTrigger implements INodeType {
 					staticData.secret = response.secret;
 					return true;
 				} catch (error) {
-					// An endpoint with this name already exists (left over from an earlier
-					// activation): take it over, then rotate the secret, which is only ever
-					// returned on creation and rotation.
+					// An endpoint with this name already exists. Take it over only when it
+					// already points at this workflow (left over from an earlier activation
+					// whose secret was lost), then rotate the secret, which is only ever
+					// returned on creation and rotation. Another URL means another workflow
+					// or system uses the name: never steal it.
 					const existing = (
 						await bifrostApiRequestAllItems.call(
 							this,
@@ -243,9 +264,24 @@ export class BifrostTrigger implements INodeType {
 						const apiError = error as NodeApiError;
 						throw apiError;
 					}
+					if (existing.url !== url) {
+						throw new NodeOperationError(
+							this.getNode(),
+							`A Bifrost webhook endpoint named "${name}" already exists for another URL`,
+							{
+								description: `It delivers to ${String(existing.url)}. Choose another Endpoint Name, or delete that endpoint in Bifrost if it is no longer used.`,
+							},
+						);
+					}
 					const id = encodeURIComponent(existing.id as string);
+					const kept: IDataObject = {};
+					for (const field of ENDPOINT_FIELDS) {
+						if (existing[field] !== undefined && existing[field] !== null)
+							kept[field] = existing[field];
+					}
+					// Masked header values sent back are restored by Bifrost
 					await bifrostApiRequest.call(this, 'bifrostManagementApi', 'PUT', `/api/webhooks/${id}`, {
-						body: { ...existing, ...body, disabled: false },
+						body: { ...kept, ...body, disabled: false },
 					});
 					const rotated = await bifrostApiRequest.call(
 						this,
@@ -312,6 +348,15 @@ export class BifrostTrigger implements INodeType {
 			response.status(200).json({ ignored: true });
 			return { noWebhookResponse: true };
 		}
+
+		// Retries reuse the webhook-id: run the workflow once per delivery
+		const webhookId = String(headers['webhook-id']);
+		const recent = (staticData.recentDeliveries as string[] | undefined) ?? [];
+		if (recent.includes(webhookId)) {
+			response.status(200).json({ duplicate: true });
+			return { noWebhookResponse: true };
+		}
+		staticData.recentDeliveries = [...recent, webhookId].slice(-200);
 
 		return {
 			workflowData: [

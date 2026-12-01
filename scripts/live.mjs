@@ -287,6 +287,7 @@ try {
 			returnJsonArray: (data) => (Array.isArray(data) ? data : [data]).map((json) => ({ json })),
 		};
 		const hook = {
+			getMode: () => 'trigger',
 			getNodeParameter: (name, fallback) => parameters[name] ?? fallback,
 			getNodeWebhookUrl: () => webhookUrl,
 			getWorkflowStaticData: () => staticData,

@@ -29,7 +29,19 @@ interface Stream {
 	pagination: 'offset' | 'page';
 	enterprise?: boolean;
 	filters: (filters: IDataObject) => IDataObject;
+	/** Still running: not emitted yet, picked up again once it settles */
+	pending?: (item: IDataObject) => boolean;
+	/** Client-side filter on top of the query (whole delivery groups come back) */
+	accept?: (item: IDataObject, filters: IDataObject) => boolean;
 }
+
+/**
+ * Every poll re-reads this window before the cursor: a request that was still
+ * running is emitted when it finishes, and late-written rows are not skipped.
+ */
+const SETTLE_WINDOW_MS = 5 * 60 * 1000;
+const MAX_SEEN = 5000;
+const DEFAULT_FAILED_OUTCOMES = 'retryable_failure,permanent_failure,exhausted';
 
 function commaFilters(filters: IDataObject, names: string[]): IDataObject {
 	const qs: IDataObject = {};
@@ -69,6 +81,7 @@ const STREAMS: Record<Exclude<EventName, 'budgetThreshold'>, Stream> = {
 			]),
 			...numberFilters(filters, ['min_cost', 'min_latency']),
 		}),
+		pending: (item) => item.status === 'processing',
 	},
 	newMcpToolCall: {
 		path: '/api/mcp-logs',
@@ -82,6 +95,7 @@ const STREAMS: Record<Exclude<EventName, 'budgetThreshold'>, Stream> = {
 			...commaFilters(filters, ['tool_names', 'server_labels', 'status', 'virtual_key_ids']),
 			...numberFilters(filters, ['min_latency']),
 		}),
+		pending: (item) => item.status === 'processing',
 	},
 	newAuditEvent: {
 		path: '/api/governance/audit-logs',
@@ -108,11 +122,11 @@ const STREAMS: Record<Exclude<EventName, 'budgetThreshold'>, Stream> = {
 		descending: {},
 		pagination: 'offset',
 		filters: (filters) => ({
-			outcomes: splitList(filters.outcomes ?? 'retryable_failure,permanent_failure,exhausted').join(
-				',',
-			),
+			outcomes: splitList(filters.outcomes ?? DEFAULT_FAILED_OUTCOMES).join(','),
 			...commaFilters(filters, ['endpoint_ids', 'events']),
 		}),
+		accept: (item, filters) =>
+			splitList(filters.outcomes ?? DEFAULT_FAILED_OUTCOMES).includes(String(item.outcome)),
 	},
 };
 
@@ -145,7 +159,41 @@ async function fetchPage(
 	return (response[stream.itemsKey] as IDataObject[] | null | undefined) ?? [];
 }
 
-/** New items of a stream since the cursor, oldest first, at most maxItems. */
+/** Items of a stream from `since` on, oldest first. */
+async function readSince(
+	context: IPollFunctions,
+	stream: Stream,
+	base: IDataObject,
+	since: number,
+): Promise<IDataObject[]> {
+	const pageSize = 100;
+	const qs = { ...base, [stream.sinceParam]: new Date(Math.max(since, 0)).toISOString() };
+	const collected: IDataObject[] = [];
+	if (stream.ascending) {
+		for (let page = 0; page < 200; page++) {
+			const items = await fetchPage(
+				context,
+				stream,
+				{ ...qs, ...stream.ascending },
+				pageSize,
+				page * pageSize,
+			);
+			collected.push(...items);
+			if (items.length < pageSize) break;
+		}
+		return collected;
+	}
+	// Newest-first route: page until the window is covered, then reverse
+	for (let page = 0; page < 1000; page++) {
+		const items = await fetchPage(context, stream, qs, pageSize, page * pageSize);
+		collected.push(...items);
+		const oldest = items.length > 0 ? timeOf(items[items.length - 1], stream.timeField) : 0;
+		if (items.length < pageSize || oldest < since) break;
+	}
+	return collected.reverse();
+}
+
+/** New items of a stream since the cursor, oldest first, at most maxItems, each emitted once. */
 async function pollStream(
 	context: IPollFunctions,
 	stream: Stream,
@@ -154,63 +202,59 @@ async function pollStream(
 	staticData: IDataObject,
 ): Promise<IDataObject[] | null> {
 	const base = stream.filters(filters);
-	const pageSize = 100;
+	const accepted = (item: IDataObject) => !stream.accept || stream.accept(item, filters);
 
 	if (context.getMode() === 'manual') {
-		const latest = await fetchPage(context, stream, { ...base, ...stream.descending }, 1, 0);
-		return latest.length > 0 ? latest : null;
+		const latest = (
+			await fetchPage(context, stream, { ...base, ...stream.descending }, 20, 0)
+		).filter((item) => accepted(item) && !stream.pending?.(item));
+		return latest.length > 0 ? [latest[0]] : null;
 	}
 
 	const cursor = staticData.cursor as number | undefined;
-	const seen = new Set((staticData.seen as string[] | undefined) ?? []);
+	const seen = (staticData.seen as Record<string, number> | undefined) ?? {};
 	if (cursor === undefined) {
-		// First poll after activation: start from the newest existing item
+		// First poll after activation: what exists now is history, not news
 		const latest = await fetchPage(context, stream, { ...base, ...stream.descending }, 1, 0);
-		staticData.cursor = latest.length > 0 ? timeOf(latest[0], stream.timeField) : Date.now();
-		staticData.seen = latest.map((item) => String(item.id));
+		if (latest.length === 0) {
+			// Nothing yet: everything that appears from now on is new
+			staticData.cursor = 0;
+			staticData.seen = {};
+			return null;
+		}
+		const newest = timeOf(latest[0], stream.timeField);
+		const recent = await readSince(context, stream, base, newest - SETTLE_WINDOW_MS);
+		const marked: Record<string, number> = {};
+		for (const item of recent) {
+			if (!stream.pending?.(item)) marked[String(item.id)] = timeOf(item, stream.timeField);
+		}
+		staticData.cursor = newest;
+		staticData.seen = marked;
 		return null;
 	}
 
-	const qs = { ...base, [stream.sinceParam]: new Date(cursor).toISOString() };
-	const collected: IDataObject[] = [];
-	if (stream.ascending) {
-		for (let position = 0; collected.length < maxItems; position += pageSize) {
-			const page = await fetchPage(
-				context,
-				stream,
-				{ ...qs, ...stream.ascending },
-				pageSize,
-				position,
-			);
-			collected.push(...page);
-			if (page.length < pageSize) break;
-		}
-	} else {
-		// Newest-first route: read the whole window since the cursor, then reverse it
-		for (let position = 0; position < 10 * pageSize; position += pageSize) {
-			const page = await fetchPage(context, stream, qs, pageSize, position);
-			collected.push(...page);
-			if (page.length < pageSize) break;
-		}
-		collected.reverse();
-	}
-
-	const fresh = collected
-		.filter((item) => {
-			const time = timeOf(item, stream.timeField);
-			return time > cursor || (time === cursor && !seen.has(String(item.id)));
-		})
+	const fresh = (await readSince(context, stream, base, cursor - SETTLE_WINDOW_MS))
+		.filter(
+			(item) => seen[String(item.id)] === undefined && accepted(item) && !stream.pending?.(item),
+		)
 		.sort((a, b) => timeOf(a, stream.timeField) - timeOf(b, stream.timeField))
 		.slice(0, maxItems);
-	if (fresh.length === 0) return null;
 
-	const newest = timeOf(fresh[fresh.length - 1], stream.timeField);
-	const atNewest = fresh
-		.filter((item) => timeOf(item, stream.timeField) === newest)
-		.map((item) => String(item.id));
+	let newest = cursor;
+	for (const item of fresh) {
+		const time = timeOf(item, stream.timeField);
+		seen[String(item.id)] = time;
+		if (time > newest) newest = time;
+	}
+	// Forget IDs that fell out of the window, keeping the state small
+	const horizon = newest - 2 * SETTLE_WINDOW_MS;
+	const kept = Object.entries(seen)
+		.filter(([, time]) => time >= horizon)
+		.sort((a, b) => b[1] - a[1])
+		.slice(0, MAX_SEEN);
 	staticData.cursor = newest;
-	staticData.seen = newest === cursor ? [...seen, ...atNewest] : atNewest;
-	return fresh;
+	staticData.seen = Object.fromEntries(kept);
+	return fresh.length > 0 ? fresh : null;
 }
 
 /** Virtual key budgets that crossed the threshold since the last poll, once per crossing. */
@@ -236,7 +280,12 @@ async function pollBudgets(
 	const crossed: IDataObject = {};
 	for (const key of keys) {
 		for (const budget of (key.budgets as IDataObject[] | null | undefined) ?? []) {
-			const limit = Number(budget.max_limit ?? 0) + Number(budget.override_amount ?? 0);
+			const overrideActive =
+				budget.override_amount !== undefined &&
+				budget.override_amount !== null &&
+				(budget.override_mode === 'forever' || Number(budget.override_cycles_remaining ?? 0) > 0);
+			const override = overrideActive ? Number(budget.override_amount) : 0;
+			const limit = Number(budget.max_limit ?? 0) + override;
 			if (!(limit > 0)) continue;
 			const usage = Number(budget.current_usage ?? 0);
 			const percent = (usage / limit) * 100;
@@ -253,7 +302,7 @@ async function pollBudgets(
 				customer_id: key.customer_id,
 				budget_id: budget.id,
 				max_limit: budget.max_limit,
-				override_amount: budget.override_amount,
+				override_amount: overrideActive ? budget.override_amount : undefined,
 				effective_limit: limit,
 				current_usage: usage,
 				percent_used: Math.round(percent * 100) / 100,
