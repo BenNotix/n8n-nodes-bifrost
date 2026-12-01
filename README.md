@@ -147,14 +147,14 @@ The node is generated from the Bifrost OpenAPI spec of the supported version (`s
 | Feature Flag | List, Update | - |
 | System | Health, Version, Who Am I, Is Auth Enabled, Metrics, List Notifications, Create Notification, List Background Jobs, Cancel Background Job | - |
 | Skill | List, Get, Create, Update, Delete, List Versions, Shift Version, Get Catalog Version, Bump Catalog Version, Download, Download All, Clean Up Orphan Files | - |
-| Agent (A2A) | List, Get, Create, Update, Delete, Inspect, List History, Get History Entry, History Stats, History Histogram, Top Agents, Get History Filter Data, Delete History, List Push Configs, Delete Push Config | - |
+| Agent (A2A) | List, Get, Create, Update, Delete, Inspect, List History, Get History Entry, History Stats, History Histogram, Top, Get History Filter Data, Delete History, List Push Configs, Delete Push Config | - |
 | Relay | List, Get, Create, Update, Delete, Fetch OpenAPI Spec, Preview Usage | List Access Profiles |
 | Relay Log | List, Get, Stats, Histogram, Top Endpoints, Get Filter Data, Delete | - |
 | News Feed | List, Create, Update, Delete, List Items, Get Settings, Update Settings | - |
 | Warp | Get Config, Update Config, List Conversations, Get Conversation, Delete Conversation, Get Log Index Status, Start Embedding Backfill, Get Embedding Backfill Status, Cancel Embedding Backfill, Start Topic Clustering, Get Topic Clustering Status, Cancel Topic Clustering | - |
 | OAuth | Get Config Status, Revoke Config, List Sessions, Revoke Session | - |
 | User | - | List, Get, Get by Email, Create, Delete, Assign Role, List Teams, Set Teams, List Virtual Keys, List Virtual Keys by Email, Add Virtual Key, List Projects, Get Limits, Get My Limits, Get My Permissions, Get My Virtual Key Policy, List Access Profiles, Detach Access Profile, Delete Access Profile Virtual Key, Set Access Profile Budget Override, Delete Access Profile Budget Override |
-| Role and Permission | - | List Roles, Get Role, Create Role, Update Role, Delete Role, Get Role Permissions, Set Role Permissions, List Resources, List Operations, List Permissions |
+| Role and Permission | - | List, Get, Create, Update, Delete, Get Role Permissions, Set Role Permissions, List Resources, List Operations, List Permissions |
 | API Key | - | List, Get, Create, Update, Delete |
 | Audit Log | - | List, Get, Get Filter Data, Export, Verify Signature |
 | Business Unit | - | List, Get, Create, Update, Delete, List Customers, Attach Customer, Detach Customer, List Users, Assign User, Remove User, Create Governance, Update Governance, Delete Governance |

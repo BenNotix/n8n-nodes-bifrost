@@ -57,7 +57,7 @@ export const properties: INodeProperties[] = [
 			},
 			{
 				name: 'Budget and Rate Limit',
-				value: 'budget',
+				value: 'governance',
 			},
 			{
 				name: 'Business Unit',
@@ -233,7 +233,7 @@ export const properties: INodeProperties[] = [
 			},
 			{
 				name: 'Budget and Rate Limit',
-				value: 'budget',
+				value: 'governance',
 			},
 			{
 				name: 'Cache',
@@ -1065,7 +1065,7 @@ export const properties: INodeProperties[] = [
 					'enterprise',
 				],
 				resource: [
-					'budget',
+					'governance',
 				],
 			},
 		},
@@ -1102,7 +1102,7 @@ export const properties: INodeProperties[] = [
 					'oss',
 				],
 				resource: [
-					'budget',
+					'governance',
 				],
 			},
 		},
@@ -4265,7 +4265,7 @@ export const properties: INodeProperties[] = [
 				description: 'List downstream callback configurations',
 			},
 			{
-				name: 'Top Agents',
+				name: 'Top',
 				value: 'topAgents',
 				action: 'Get top agents',
 				description: 'Returns up to ten agents ranked by operation count',
@@ -4374,7 +4374,7 @@ export const properties: INodeProperties[] = [
 				description: 'List downstream callback configurations',
 			},
 			{
-				name: 'Top Agents',
+				name: 'Top',
 				value: 'topAgents',
 				action: 'Get top agents',
 				description: 'Returns up to ten agents ranked by operation count',
@@ -5190,19 +5190,19 @@ export const properties: INodeProperties[] = [
 		},
 		options: [
 			{
-				name: 'Create Role',
+				name: 'Create',
 				value: 'create',
 				action: 'Create role enterprise',
 				description: 'Creates a custom role with the specified data access control scope',
 			},
 			{
-				name: 'Delete Role',
+				name: 'Delete',
 				value: 'delete',
 				action: 'Delete role enterprise',
 				description: 'Deletes a custom role',
 			},
 			{
-				name: 'Get Role',
+				name: 'Get',
 				value: 'get',
 				action: 'Get role by ID enterprise',
 				description: 'Get role by ID',
@@ -5212,6 +5212,12 @@ export const properties: INodeProperties[] = [
 				value: 'getPermissions',
 				action: 'List permissions assigned to a role enterprise',
 				description: 'List permissions assigned to a role',
+			},
+			{
+				name: 'List',
+				value: 'list',
+				action: 'List roles enterprise',
+				description: 'Returns all roles visible to the caller, scoped by data access control',
 			},
 			{
 				name: 'List Operations',
@@ -5232,19 +5238,13 @@ export const properties: INodeProperties[] = [
 				description: 'Returns the set of resource names that permissions can target',
 			},
 			{
-				name: 'List Roles',
-				value: 'list',
-				action: 'List roles enterprise',
-				description: 'Returns all roles visible to the caller, scoped by data access control',
-			},
-			{
 				name: 'Set Role Permissions',
 				value: 'setPermissions',
 				action: 'Replace the permission set on a role enterprise',
 				description: 'Replaces the permission set assigned to the role',
 			},
 			{
-				name: 'Update Role',
+				name: 'Update',
 				value: 'update',
 				action: 'Update role enterprise',
 				description: 'Partial update',
@@ -7994,7 +7994,7 @@ export const properties: INodeProperties[] = [
 		displayOptions: {
 			show: {
 				resource: [
-					'budget',
+					'governance',
 				],
 				operation: [
 					'listBudgets',
@@ -8015,7 +8015,7 @@ export const properties: INodeProperties[] = [
 		displayOptions: {
 			show: {
 				resource: [
-					'budget',
+					'governance',
 				],
 				operation: [
 					'listBudgets',
@@ -8035,7 +8035,7 @@ export const properties: INodeProperties[] = [
 		displayOptions: {
 			show: {
 				resource: [
-					'budget',
+					'governance',
 				],
 				operation: [
 					'approveRequest',
@@ -8053,7 +8053,7 @@ export const properties: INodeProperties[] = [
 		displayOptions: {
 			show: {
 				resource: [
-					'budget',
+					'governance',
 				],
 				operation: [
 					'approveRequest',
@@ -8131,7 +8131,7 @@ export const properties: INodeProperties[] = [
 		displayOptions: {
 			show: {
 				resource: [
-					'budget',
+					'governance',
 				],
 				operation: [
 					'approveRequest',
@@ -8148,7 +8148,7 @@ export const properties: INodeProperties[] = [
 		displayOptions: {
 			show: {
 				resource: [
-					'budget',
+					'governance',
 				],
 				operation: [
 					'approveRequest',

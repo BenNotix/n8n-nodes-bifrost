@@ -1922,7 +1922,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 			itemsKey: 'business_units',
 		},
 	},
-	'budget:listBudgets': {
+	'governance:listBudgets': {
 		method: 'GET',
 		path: '/api/governance/budgets',
 		summary: 'List budgets',
@@ -1931,7 +1931,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 			itemsKey: 'budgets',
 		},
 	},
-	'budget:listRateLimits': {
+	'governance:listRateLimits': {
 		method: 'GET',
 		path: '/api/governance/rate-limits',
 		summary: 'List rate limits',
@@ -1940,7 +1940,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 			itemsKey: 'rate_limits',
 		},
 	},
-	'budget:approveRequest': {
+	'governance:approveRequest': {
 		method: 'POST',
 		path: '/api/governance/budget-requests/{request_id}/approve',
 		summary: 'Approve a budget increase request',
