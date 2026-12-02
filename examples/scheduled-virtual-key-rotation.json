@@ -24,7 +24,6 @@
 		},
 		{
 			"parameters": {
-				"edition": "oss",
 				"resource": "virtualKey",
 				"operation": "list",
 				"returnAll": true,
@@ -43,7 +42,6 @@
 		},
 		{
 			"parameters": {
-				"edition": "oss",
 				"resource": "virtualKey",
 				"operation": "rotate",
 				"vkId": "={{ $json.id }}"

@@ -50,7 +50,7 @@ const credentials = { bifrostManagementApi: management };
 const cleanup = [];
 
 async function admin(parameters, label) {
-	const result = await run(BifrostAdmin, executeContext({ parameters: { edition: 'oss', ...parameters }, credentials }));
+	const result = await run(BifrostAdmin, executeContext({ parameters, credentials }));
 	if (result.error) {
 		check(`${label}`, false, `${result.error.message} ${result.error.description ?? ''}`);
 		return undefined;
@@ -187,7 +187,7 @@ try {
 		console.log('Local gateway: mock provider');
 		upstream = await startMockUpstream();
 		const baseUrl = `http://${hostAddress()}:${upstream.port}`;
-		const existing = await run(BifrostAdmin, executeContext({ parameters: { edition: 'oss', resource: 'provider', operation: 'get', provider: 'openai' }, credentials }));
+		const existing = await run(BifrostAdmin, executeContext({ parameters: { resource: 'provider', operation: 'get', provider: 'openai' }, credentials }));
 		if (existing.error) {
 			const created = await admin(
 				{ resource: 'provider', operation: 'create', additionalFields: {}, bodyJson: JSON.stringify({ provider: 'openai', network_config: { base_url: baseUrl, allow_private_network: true, default_request_timeout_in_seconds: 30 }, concurrency_and_buffer_size: { concurrency: 4, buffer_size: 16 } }) },

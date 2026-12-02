@@ -26,7 +26,6 @@
 		},
 		{
 			"parameters": {
-				"edition": "oss",
 				"resource": "log",
 				"operation": "stats",
 				"filters": {
@@ -44,7 +43,6 @@
 		},
 		{
 			"parameters": {
-				"edition": "oss",
 				"resource": "log",
 				"operation": "rankings",
 				"returnAll": true,

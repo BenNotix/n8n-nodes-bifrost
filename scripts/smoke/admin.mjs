@@ -56,13 +56,12 @@ export async function adminSmoke(mock) {
 		const [resource, operation] = key.split(':');
 		return properties.some((p) => p.name === 'operation' && p.displayOptions?.show?.resource?.includes(resource) && p.options?.some((o) => o.value === operation));
 	}));
-	const ossResources = properties.find((p) => p.name === 'resource' && p.displayOptions?.show?.edition?.[0] === 'oss');
-	const entResources = properties.find((p) => p.name === 'resource' && p.displayOptions?.show?.edition?.[0] === 'enterprise');
-	check('OSS edition hides Enterprise-only resources', !ossResources.options.some((o) => o.value === 'user') && entResources.options.some((o) => o.value === 'user'));
-	check('mixed resources list Enterprise operations only in Enterprise edition', (() => {
-		const oss = properties.find((p) => p.name === 'operation' && p.displayOptions?.show?.resource?.[0] === 'team' && p.displayOptions.show.edition[0] === 'oss');
-		const ent = properties.find((p) => p.name === 'operation' && p.displayOptions?.show?.resource?.[0] === 'team' && p.displayOptions.show.edition[0] === 'enterprise');
-		return !oss.options.some((o) => o.value === 'listMembers') && ent.options.some((o) => o.value === 'listMembers');
+	check('one resource selector, so the node creator lists each action once', properties.filter((p) => p.name === 'resource').length === 1);
+	check('Enterprise-only resources and operations are labelled', (() => {
+		const resource = properties.find((p) => p.name === 'resource');
+		const team = properties.find((p) => p.name === 'operation' && p.displayOptions?.show?.resource?.[0] === 'team');
+		const listMembers = team.options.find((o) => o.value === 'listMembers');
+		return resource.options.some((o) => o.value === 'user' && o.name.endsWith('(Enterprise)')) && listMembers.name.endsWith('(Enterprise)');
 	})());
 
 	console.log(`Bifrost Admin: contract test of ${Object.keys(OPERATIONS).length} operations`);
@@ -70,7 +69,7 @@ export async function adminSmoke(mock) {
 	const failed = [];
 	for (const [key, operation] of Object.entries(OPERATIONS)) {
 		const [resource, value] = key.split(':');
-		const parameters = { edition: operation.enterprise ? 'enterprise' : 'oss', resource, operation: value, returnAll: false, limit: 2 };
+		const parameters = { resource, operation: value, returnAll: false, limit: 2 };
 		const collection = {};
 		let expectedPath = operation.path;
 		const expectedQuery = {};
@@ -141,7 +140,7 @@ export async function adminSmoke(mock) {
 			is_db_connected: true,
 		};
 		mock.reply({ body: stored }, { body: { status: 'success' } });
-		const result = await exec({ edition: 'oss', resource: 'config', operation: 'update', additionalFields: {}, bodyJson: '{"client_config":{"drop_excess_requests":true}}' });
+		const result = await exec({ resource: 'config', operation: 'update', additionalFields: {}, bodyJson: '{"client_config":{"drop_excess_requests":true}}' });
 		const [read, write] = mock.requests;
 		check('config: no error', !result.error, result.error?.message);
 		check('config: GET /api/config first', read?.method === 'GET' && read?.path === '/api/config');
@@ -157,7 +156,7 @@ export async function adminSmoke(mock) {
 			{ body: { name: 'openai', network_config: { base_url: 'https://api.openai.com', default_request_timeout_in_seconds: 30, max_retries: 2 }, concurrency_and_buffer_size: { concurrency: 10, buffer_size: 100 }, provider_status: 'active', config_hash: 'h' } },
 			{ body: { name: 'openai' } },
 		);
-		const result = await exec({ edition: 'oss', resource: 'provider', operation: 'update', provider: 'openai', additionalFields: {}, bodyJson: '{"network_config":{"max_retries":5}}' });
+		const result = await exec({ resource: 'provider', operation: 'update', provider: 'openai', additionalFields: {}, bodyJson: '{"network_config":{"max_retries":5}}' });
 		const [read, write] = mock.requests;
 		check('provider: no error', !result.error, result.error?.message);
 		check('provider: GET then PUT /api/providers/openai', read?.method === 'GET' && write?.method === 'PUT' && write?.path === '/api/providers/openai');
@@ -174,7 +173,7 @@ export async function adminSmoke(mock) {
 			{ body: { id: 'ep1', name: 'hook', url: 'https://h', events: ['async_job.completed'], headers: { Authorization: { value: '<redacted>', type: 'plain_text' } }, include_response: true, disabled: false, config_hash: 'x', created_at: 'y' } },
 			{ body: { id: 'ep1' } },
 		);
-		await exec({ edition: 'oss', resource: 'webhookEndpoint', operation: 'update', id: 'ep1', additionalFields: {}, bodyJson: '{"name":"renamed"}' });
+		await exec({ resource: 'webhookEndpoint', operation: 'update', id: 'ep1', additionalFields: {}, bodyJson: '{"name":"renamed"}' });
 		const put = mock.last();
 		check('webhook update keeps headers and flags', put.method === 'PUT' && put.body.name === 'renamed' && put.body.headers?.Authorization?.value === '<redacted>' && put.body.include_response === true && put.body.events?.[0] === 'async_job.completed', put.body);
 		check('webhook update drops read-only fields', put.body.config_hash === undefined && put.body.created_at === undefined && put.body.id === undefined);
@@ -182,7 +181,7 @@ export async function adminSmoke(mock) {
 	{
 		mock.reset();
 		mock.reply({ body: { policies: [{ name: 'a', enabled: true, default_cooldown: 5 }, { name: 'cb-1', enabled: true, primary_key_ids: ['k1'], default_cooldown: 30, created_at: 'z' }] } }, { body: { name: 'cb-1' } });
-		await exec({ edition: 'enterprise', resource: 'circuitBreaker', operation: 'updatePolicy', name: 'cb-1', additionalFields: {}, bodyJson: '{"default_cooldown":60}' });
+		await exec({ resource: 'circuitBreaker', operation: 'updatePolicy', name: 'cb-1', additionalFields: {}, bodyJson: '{"default_cooldown":60}' });
 		const [list, put] = mock.requests;
 		check('policy update reads the list and finds the item', list.path === '/api/circuit-breaker/policies' && put.path === '/api/circuit-breaker/policies/cb-1');
 		check('policy update keeps enabled and key IDs', put.body.enabled === true && put.body.primary_key_ids?.[0] === 'k1' && put.body.default_cooldown === 60 && put.body.created_at === undefined, put.body);
@@ -190,26 +189,26 @@ export async function adminSmoke(mock) {
 	{
 		mock.reset();
 		mock.reply({ body: { audit_logs: Array.from({ length: 100 }, (_, i) => ({ id: i })), total_pages: 2 } }, { body: { audit_logs: [{ id: 100 }, { id: 101 }], total_pages: 2 } });
-		const result = await exec({ edition: 'enterprise', resource: 'auditLog', operation: 'list', returnAll: true, filters: {} });
+		const result = await exec({ resource: 'auditLog', operation: 'list', returnAll: true, filters: {} });
 		check('page pagination walks every page', result.items.length === 102 && mock.requests[1]?.query.page === '2' && mock.requests[0]?.query.limit === '100', `${result.items.length} items`);
 	}
 	{
 		mock.reset();
 		mock.reply({ body: { models: [{ id: 'a' }] } });
-		await exec({ edition: 'oss', resource: 'model', operation: 'newest', returnAll: true, filters: {} });
+		await exec({ resource: 'model', operation: 'newest', returnAll: true, filters: {} });
 		check('server limit sent at its maximum for Return All', mock.last().query.limit === '50');
 		mock.reply({ body: { models: [] } });
-		await exec({ edition: 'oss', resource: 'model', operation: 'list', returnAll: true, filters: { keys: 'a, b' } });
+		await exec({ resource: 'model', operation: 'list', returnAll: true, filters: { keys: 'a, b' } });
 		check('explode=false array query sent comma-separated', mock.last().query.keys === 'a,b', mock.last().query.keys);
 	}
 
 	{
 		mock.reset();
 		mock.reply({ body: { logs: [], pagination: { total_count: 0 } } });
-		await exec({ edition: 'oss', resource: 'log', operation: 'list', returnAll: false, limit: 5, filters: { metadata: { filter: [{ key: 'workflow', value: 'Orders' }, { key: 'team', value: 'ops' }] } } });
+		await exec({ resource: 'log', operation: 'list', returnAll: false, limit: 5, filters: { metadata: { filter: [{ key: 'workflow', value: 'Orders' }, { key: 'team', value: 'ops' }] } } });
 		check('metadata filters sent as metadata_KEY', mock.last().query.metadata_workflow === 'Orders' && mock.last().query.metadata_team === 'ops', mock.last().query);
 		mock.reply({ body: { total_requests: 1 } });
-		await exec({ edition: 'oss', resource: 'log', operation: 'stats', filters: { metadata: { filter: [{ key: 'workflow', value: 'Orders' }] } } });
+		await exec({ resource: 'log', operation: 'stats', filters: { metadata: { filter: [{ key: 'workflow', value: 'Orders' }] } } });
 		check('metadata filter on log stats (cost per workflow)', mock.last().path === '/api/logs/stats' && mock.last().query.metadata_workflow === 'Orders');
 	}
 
@@ -218,17 +217,17 @@ export async function adminSmoke(mock) {
 		mock.reset();
 		const page = (from, count) => Array.from({ length: count }, (_, i) => ({ id: `vk-${from + i}`, name: `key ${from + i}` }));
 		mock.reply({ body: { virtual_keys: page(0, 100), total_count: 150 } }, { body: { virtual_keys: page(100, 50), total_count: 150 } });
-		const result = await exec({ edition: 'oss', resource: 'virtualKey', operation: 'list', returnAll: true, filters: { search: 'key' } });
+		const result = await exec({ resource: 'virtualKey', operation: 'list', returnAll: true, filters: { search: 'key' } });
 		check('return all walks every page', result.items.length === 150 && mock.requests.length === 2, `${result.items.length} items, ${mock.requests.length} calls`);
 		check('offset advances', mock.requests[1]?.query.offset === '100' && mock.requests[1]?.query.search === 'key');
 	}
 	{
 		mock.reset();
 		mock.reply({ status: 404, body: { error: { message: 'route not found' } } });
-		const result = await exec({ edition: 'enterprise', resource: 'user', operation: 'list', returnAll: false, limit: 5, filters: {} });
+		const result = await exec({ resource: 'user', operation: 'list', returnAll: false, limit: 5, filters: {} });
 		check('Enterprise route on OSS: clear message', result.error?.message?.includes('This operation requires Bifrost Enterprise'), result.error?.message);
 		mock.reply({ status: 404, body: { error: { message: 'virtual key not found' } } });
-		const oss = await exec({ edition: 'oss', resource: 'virtualKey', operation: 'get', vkId: 'missing', filters: {} });
+		const oss = await exec({ resource: 'virtualKey', operation: 'get', vkId: 'missing', filters: {} });
 		check('OSS 404 keeps the Bifrost message', oss.error?.message === 'virtual key not found', oss.error?.message);
 	}
 	{
@@ -247,14 +246,14 @@ export async function adminSmoke(mock) {
 		const apiKeyCredentials = { bifrostManagementApi: { baseUrl: mock.url, authType: 'apiKey', apiKey: 'mgmt-key' } };
 		mock.reset();
 		mock.reply({ body: { status: 'ok' } });
-		await run(BifrostAdmin, executeContext({ parameters: { edition: 'oss', resource: 'system', operation: 'health' }, credentials: apiKeyCredentials }));
+		await run(BifrostAdmin, executeContext({ parameters: { resource: 'system', operation: 'health' }, credentials: apiKeyCredentials }));
 		mock.reset();
 		mock.reply({ body: { status: 'ok' } });
-		await run(BifrostAdmin, executeContext({ parameters: { edition: 'oss', resource: 'system', operation: 'health' }, credentials: { bifrostManagementApi: { baseUrl: mock.url, authType: 'setupToken', setupToken: 'tok' } } }));
+		await run(BifrostAdmin, executeContext({ parameters: { resource: 'system', operation: 'health' }, credentials: { bifrostManagementApi: { baseUrl: mock.url, authType: 'setupToken', setupToken: 'tok' } } }));
 		check('setup token sent as X-Bifrost-Setup-Token', mock.last()?.headers['x-bifrost-setup-token'] === 'tok' && mock.last()?.headers.authorization === undefined);
 		mock.reset();
 		mock.reply({ body: { status: 'ok' } });
-		await run(BifrostAdmin, executeContext({ parameters: { edition: 'oss', resource: 'system', operation: 'health' }, credentials: apiKeyCredentials }));
+		await run(BifrostAdmin, executeContext({ parameters: { resource: 'system', operation: 'health' }, credentials: apiKeyCredentials }));
 		check('management API key sent as Bearer', mock.last()?.headers.authorization === 'Bearer mgmt-key' && mock.last()?.path === '/health');
 	}
 }

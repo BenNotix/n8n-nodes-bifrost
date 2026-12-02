@@ -563,7 +563,6 @@ interface PropertyGroup {
 	property: Json;
 	resource: string;
 	operations: string[];
-	edition?: string;
 }
 
 const groups: PropertyGroup[] = [];
@@ -572,7 +571,7 @@ const fieldNameMap = new Map<string, Map<string, string>>(); // opKey -> (base n
 /** Adds a property for one operation, sharing it with operations whose definition is identical. */
 function addProperty(resource: string, operation: string, property: Json): string {
 	const key = JSON.stringify(property);
-	const sameName = groups.filter((group) => group.resource === resource && !group.edition && group.property.name === property.name);
+	const sameName = groups.filter((group) => group.resource === resource && group.property.name === property.name);
 	const identical = sameName.find((group) => JSON.stringify(group.property) === key);
 	if (identical) {
 		identical.operations.push(operation);
@@ -697,70 +696,53 @@ for (const model of models) {
 	fieldNameMap.set(opKey, new Map(fields.map((f) => [f.api, f.field])));
 }
 
-// Resource and operation selectors per edition
-const editions: Array<{ value: string; name: string }> = [
-	{ name: 'Enterprise', value: 'enterprise' },
-	{ name: 'OSS', value: 'oss' },
-];
+// Resource and operation selectors. n8n builds the node creator actions from every "resource"
+// property, so there is a single one: Enterprise-only resources and operations are labelled instead
+// of being hidden behind an edition selector, which listed every shared operation twice. Actions
+// stay unlabelled because the n8n linter requires them in plain sentence case.
+const ENTERPRISE_LABEL = ' (Enterprise)';
+const resourceOptions = RESOURCES.filter((resource) => models.some((model) => model.resource === resource.value))
+	.map((resource) => {
+		const enterpriseOnly = models.every((model) => model.resource !== resource.value || model.enterprise);
+		return { name: `${resource.name}${enterpriseOnly ? ENTERPRISE_LABEL : ''}`, value: resource.value };
+	})
+	.concat([{ name: 'Custom API Call', value: 'customApiCall' }])
+	.sort((a, b) => compareText(a.name, b.name));
 const header: Json[] = [
 	{
-		displayName: 'Edition',
-		name: 'edition',
-		type: 'options',
-		noDataExpression: true,
-		options: [
-			{ name: 'Enterprise', value: 'enterprise', description: 'OSS operations plus those only Bifrost Enterprise documents' },
-			{ name: 'OSS', value: 'oss', description: 'Operations available on every Bifrost gateway' },
-		],
-		default: 'oss',
-		description: 'Bifrost edition of the gateway; it decides which resources and operations are listed',
-	},
-];
-for (const edition of editions) {
-	const resources = RESOURCES.filter((resource) =>
-		models.some((model) => model.resource === resource.value && (edition.value === 'enterprise' || !model.enterprise)),
-	)
-		.map((resource) => ({ name: resource.name, value: resource.value }))
-		.concat([{ name: 'Custom API Call', value: 'customApiCall' }])
-		.sort((a, b) => compareText(a.name, b.name));
-	header.push({
 		displayName: 'Resource',
 		name: 'resource',
 		type: 'options',
 		noDataExpression: true,
-		displayOptions: { show: { edition: [edition.value] } },
-		options: resources,
-		default: resources.some((r) => r.value === 'virtualKey') ? 'virtualKey' : resources[0].value,
-	});
-}
+		options: resourceOptions,
+		default: 'virtualKey',
+	},
+];
 for (const resource of RESOURCES) {
-	for (const edition of editions) {
-		const ops = models.filter(
-			(model) => model.resource === resource.value && (edition.value === 'enterprise' || !model.enterprise),
-		);
-		if (ops.length === 0) continue;
-		const options = ops
-			.map((model) => {
-				const option: Json = {
-					name: model.name,
-					value: model.value,
-					action: actionText(model.enterprise ? `${model.summary} Enterprise` : model.summary),
-				};
-				const description = model.description ?? cleanDescription(model.summary);
-				if (description) option.description = description;
-				return option;
-			})
-			.sort((a, b) => compareText(a.name, b.name));
-		header.push({
-			displayName: 'Operation',
-			name: 'operation',
-			type: 'options',
-			noDataExpression: true,
-			displayOptions: { show: { edition: [edition.value], resource: [resource.value] } },
-			options,
-			default: options.some((o: Json) => o.value === 'list') ? 'list' : options[0].value,
-		});
-	}
+	const ops = models.filter((model) => model.resource === resource.value);
+	if (ops.length === 0) continue;
+	const mixed = ops.some((model) => !model.enterprise);
+	const options = ops
+		.map((model) => {
+			const option: Json = {
+				name: `${model.name}${model.enterprise && mixed ? ENTERPRISE_LABEL : ''}`,
+				value: model.value,
+				action: actionText(model.summary),
+			};
+			const description = model.description ?? cleanDescription(model.summary);
+			if (description) option.description = description;
+			return option;
+		})
+		.sort((a, b) => compareText(a.name, b.name));
+	header.push({
+		displayName: 'Operation',
+		name: 'operation',
+		type: 'options',
+		noDataExpression: true,
+		displayOptions: { show: { resource: [resource.value] } },
+		options,
+		default: options.some((o: Json) => o.value === 'list') ? 'list' : options[0].value,
+	});
 }
 
 const properties: Json[] = [

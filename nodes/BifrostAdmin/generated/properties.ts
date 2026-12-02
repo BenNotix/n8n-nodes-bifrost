@@ -3,44 +3,17 @@ import type { INodeProperties } from 'n8n-workflow';
 
 export const properties: INodeProperties[] = [
 	{
-		displayName: 'Edition',
-		name: 'edition',
-		type: 'options',
-		noDataExpression: true,
-		options: [
-			{
-				name: 'Enterprise',
-				value: 'enterprise',
-				description: 'OSS operations plus those only Bifrost Enterprise documents',
-			},
-			{
-				name: 'OSS',
-				value: 'oss',
-				description: 'Operations available on every Bifrost gateway',
-			},
-		],
-		default: 'oss',
-		description: 'Bifrost edition of the gateway; it decides which resources and operations are listed',
-	},
-	{
 		displayName: 'Resource',
 		name: 'resource',
 		type: 'options',
 		noDataExpression: true,
-		displayOptions: {
-			show: {
-				edition: [
-					'enterprise',
-				],
-			},
-		},
 		options: [
 			{
-				name: 'Access Profile',
+				name: 'Access Profile (Enterprise)',
 				value: 'accessProfile',
 			},
 			{
-				name: 'Adaptive Routing',
+				name: 'Adaptive Routing (Enterprise)',
 				value: 'adaptiveRouting',
 			},
 			{
@@ -48,11 +21,11 @@ export const properties: INodeProperties[] = [
 				value: 'agent',
 			},
 			{
-				name: 'API Key',
+				name: 'API Key (Enterprise)',
 				value: 'apiKey',
 			},
 			{
-				name: 'Audit Log',
+				name: 'Audit Log (Enterprise)',
 				value: 'auditLog',
 			},
 			{
@@ -60,7 +33,7 @@ export const properties: INodeProperties[] = [
 				value: 'governance',
 			},
 			{
-				name: 'Business Unit',
+				name: 'Business Unit (Enterprise)',
 				value: 'businessUnit',
 			},
 			{
@@ -68,7 +41,7 @@ export const properties: INodeProperties[] = [
 				value: 'cache',
 			},
 			{
-				name: 'Circuit Breaker',
+				name: 'Circuit Breaker (Enterprise)',
 				value: 'circuitBreaker',
 			},
 			{
@@ -136,7 +109,7 @@ export const properties: INodeProperties[] = [
 				value: 'pricingOverride',
 			},
 			{
-				name: 'Project',
+				name: 'Project (Enterprise)',
 				value: 'project',
 			},
 			{
@@ -164,7 +137,7 @@ export const properties: INodeProperties[] = [
 				value: 'relayLog',
 			},
 			{
-				name: 'Role and Permission',
+				name: 'Role and Permission (Enterprise)',
 				value: 'role',
 			},
 			{
@@ -184,7 +157,7 @@ export const properties: INodeProperties[] = [
 				value: 'team',
 			},
 			{
-				name: 'User',
+				name: 'User (Enterprise)',
 				value: 'user',
 			},
 			{
@@ -192,7 +165,7 @@ export const properties: INodeProperties[] = [
 				value: 'userAgentMapping',
 			},
 			{
-				name: 'Vault',
+				name: 'Vault (Enterprise)',
 				value: 'vault',
 			},
 			{
@@ -215,167 +188,12 @@ export const properties: INodeProperties[] = [
 		default: 'virtualKey',
 	},
 	{
-		displayName: 'Resource',
-		name: 'resource',
-		type: 'options',
-		noDataExpression: true,
-		displayOptions: {
-			show: {
-				edition: [
-					'oss',
-				],
-			},
-		},
-		options: [
-			{
-				name: 'Agent (A2A)',
-				value: 'agent',
-			},
-			{
-				name: 'Budget and Rate Limit',
-				value: 'governance',
-			},
-			{
-				name: 'Cache',
-				value: 'cache',
-			},
-			{
-				name: 'Complexity Analyzer',
-				value: 'complexityAnalyzer',
-			},
-			{
-				name: 'Config',
-				value: 'config',
-			},
-			{
-				name: 'Custom API Call',
-				value: 'customApiCall',
-			},
-			{
-				name: 'Customer',
-				value: 'customer',
-			},
-			{
-				name: 'Feature Flag',
-				value: 'featureFlag',
-			},
-			{
-				name: 'Log',
-				value: 'log',
-			},
-			{
-				name: 'MCP Client',
-				value: 'mcpClient',
-			},
-			{
-				name: 'MCP Library',
-				value: 'mcpLibrary',
-			},
-			{
-				name: 'MCP Log',
-				value: 'mcpLog',
-			},
-			{
-				name: 'Model',
-				value: 'model',
-			},
-			{
-				name: 'Model Config',
-				value: 'modelConfig',
-			},
-			{
-				name: 'Model Router',
-				value: 'modelRouter',
-			},
-			{
-				name: 'News Feed',
-				value: 'newsFeed',
-			},
-			{
-				name: 'OAuth',
-				value: 'oauth',
-			},
-			{
-				name: 'Plugin',
-				value: 'plugin',
-			},
-			{
-				name: 'Pricing Override',
-				value: 'pricingOverride',
-			},
-			{
-				name: 'Prompt',
-				value: 'prompt',
-			},
-			{
-				name: 'Prompt Folder',
-				value: 'promptFolder',
-			},
-			{
-				name: 'Provider',
-				value: 'provider',
-			},
-			{
-				name: 'Provider Key',
-				value: 'providerKey',
-			},
-			{
-				name: 'Relay',
-				value: 'relay',
-			},
-			{
-				name: 'Relay Log',
-				value: 'relayLog',
-			},
-			{
-				name: 'Routing Rule',
-				value: 'routingRule',
-			},
-			{
-				name: 'Skill',
-				value: 'skill',
-			},
-			{
-				name: 'System',
-				value: 'system',
-			},
-			{
-				name: 'Team',
-				value: 'team',
-			},
-			{
-				name: 'User Agent Mapping',
-				value: 'userAgentMapping',
-			},
-			{
-				name: 'Virtual Key',
-				value: 'virtualKey',
-			},
-			{
-				name: 'Virtual MCP',
-				value: 'virtualMcp',
-			},
-			{
-				name: 'Warp',
-				value: 'warp',
-			},
-			{
-				name: 'Webhook Endpoint',
-				value: 'webhookEndpoint',
-			},
-		],
-		default: 'virtualKey',
-	},
-	{
 		displayName: 'Operation',
 		name: 'operation',
 		type: 'options',
 		noDataExpression: true,
 		displayOptions: {
 			show: {
-				edition: [
-					'enterprise',
-				],
 				resource: [
 					'provider',
 				],
@@ -452,88 +270,6 @@ export const properties: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: {
 			show: {
-				edition: [
-					'oss',
-				],
-				resource: [
-					'provider',
-				],
-			},
-		},
-		options: [
-			{
-				name: 'Create',
-				value: 'create',
-				action: 'Add a new provider',
-				description: 'Adds a new provider with the specified configuration',
-			},
-			{
-				name: 'Delete',
-				value: 'delete',
-				action: 'Delete a provider',
-				description: 'Removes a provider from the configuration',
-			},
-			{
-				name: 'Delete Governance',
-				value: 'deleteGovernance',
-				action: 'Delete provider governance',
-				description: 'Removes governance settings (budget and rate limits) for a specific provider',
-			},
-			{
-				name: 'Get',
-				value: 'get',
-				action: 'Get a specific provider',
-				description: 'Returns the configuration for a specific provider',
-			},
-			{
-				name: 'List',
-				value: 'list',
-				action: 'List all providers',
-				description: 'Returns a list of all configured providers with their configurations and status',
-			},
-			{
-				name: 'List All Keys',
-				value: 'listAllKeys',
-				action: 'List all keys',
-				description: 'Returns a list of all configured API keys across all providers',
-			},
-			{
-				name: 'List Governance',
-				value: 'listGovernance',
-				action: 'List provider governance',
-				description: 'Returns a list of all providers with their governance settings (budget and rate limits)',
-			},
-			{
-				name: 'Refresh Models',
-				value: 'refreshModels',
-				action: 'Refresh models for a provider',
-				description: 'Re-runs model discovery (list models) across every enabled key of the provider, without waiting for the periodic sync',
-			},
-			{
-				name: 'Update',
-				value: 'update',
-				action: 'Update a provider',
-				description: 'Updates a provider\'s configuration',
-			},
-			{
-				name: 'Update Governance',
-				value: 'updateGovernance',
-				action: 'Update provider governance',
-				description: 'Updates governance settings (budget and rate limits) for a specific provider',
-			},
-		],
-		default: 'list',
-	},
-	{
-		displayName: 'Operation',
-		name: 'operation',
-		type: 'options',
-		noDataExpression: true,
-		displayOptions: {
-			show: {
-				edition: [
-					'enterprise',
-				],
 				resource: [
 					'providerKey',
 				],
@@ -586,64 +322,6 @@ export const properties: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: {
 			show: {
-				edition: [
-					'oss',
-				],
-				resource: [
-					'providerKey',
-				],
-			},
-		},
-		options: [
-			{
-				name: 'Create',
-				value: 'create',
-				action: 'Create a key for a provider',
-				description: 'Creates a new API key for the specified provider',
-			},
-			{
-				name: 'Delete',
-				value: 'delete',
-				action: 'Delete a key from a provider',
-				description: 'Deletes a key from the specified provider',
-			},
-			{
-				name: 'Get',
-				value: 'get',
-				action: 'Get a specific key for a provider',
-				description: 'Returns a single key for the specified provider',
-			},
-			{
-				name: 'List',
-				value: 'list',
-				action: 'List keys for a provider',
-				description: 'Returns all keys configured for a specific provider',
-			},
-			{
-				name: 'Refresh Models',
-				value: 'refreshModels',
-				action: 'Refresh models for a provider key',
-				description: 'Re-runs model discovery (list models) for one key of the provider, without waiting for the periodic sync',
-			},
-			{
-				name: 'Update',
-				value: 'update',
-				action: 'Update a key for a provider',
-				description: 'Updates an existing key',
-			},
-		],
-		default: 'list',
-	},
-	{
-		displayName: 'Operation',
-		name: 'operation',
-		type: 'options',
-		noDataExpression: true,
-		displayOptions: {
-			show: {
-				edition: [
-					'enterprise',
-				],
 				resource: [
 					'virtualKey',
 				],
@@ -651,9 +329,9 @@ export const properties: INodeProperties[] = [
 		},
 		options: [
 			{
-				name: 'Attach Users',
+				name: 'Attach Users (Enterprise)',
 				value: 'attachUsers',
-				action: 'Attach users to a virtual key enterprise',
+				action: 'Attach users to a virtual key',
 				description: 'Attach users to a virtual key',
 			},
 			{
@@ -681,9 +359,9 @@ export const properties: INodeProperties[] = [
 				description: 'Removes any active override from the budget, so it is enforced against its base max_limit again',
 			},
 			{
-				name: 'Detach User',
+				name: 'Detach User (Enterprise)',
 				value: 'detachUser',
-				action: 'Detach a user from a virtual key enterprise',
+				action: 'Detach a user from a virtual key',
 				description: 'Detach a user from a virtual key',
 			},
 			{
@@ -705,9 +383,9 @@ export const properties: INodeProperties[] = [
 				description: 'Returns a list of all virtual keys with their configurations',
 			},
 			{
-				name: 'List Users',
+				name: 'List Users (Enterprise)',
 				value: 'listUsers',
-				action: 'List users attached to a virtual key enterprise',
+				action: 'List users attached to a virtual key',
 				description: 'List users attached to a virtual key',
 			},
 			{
@@ -738,88 +416,6 @@ export const properties: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: {
 			show: {
-				edition: [
-					'oss',
-				],
-				resource: [
-					'virtualKey',
-				],
-			},
-		},
-		options: [
-			{
-				name: 'Bulk Rotate',
-				value: 'bulkRotate',
-				action: 'Rotate multiple virtual keys',
-				description: 'Generates a new value for each listed virtual key',
-			},
-			{
-				name: 'Create',
-				value: 'create',
-				action: 'Create virtual key',
-				description: 'Creates a new virtual key with the specified configuration',
-			},
-			{
-				name: 'Delete',
-				value: 'delete',
-				action: 'Delete virtual key',
-				description: 'Deletes a virtual key',
-			},
-			{
-				name: 'Delete Budget Override',
-				value: 'deleteBudgetOverride',
-				action: 'Remove virtual key budget override',
-				description: 'Removes any active override from the budget, so it is enforced against its base max_limit again',
-			},
-			{
-				name: 'Get',
-				value: 'get',
-				action: 'Get virtual key',
-				description: 'Returns a specific virtual key by ID',
-			},
-			{
-				name: 'Get Quota',
-				value: 'getQuota',
-				action: 'Get virtual key quota',
-				description: 'Returns the overall budget and rate limit quota for the authenticated virtual key, as well as per-provider and per-model budgets and rate limits (with current usage)',
-			},
-			{
-				name: 'List',
-				value: 'list',
-				action: 'List virtual keys',
-				description: 'Returns a list of all virtual keys with their configurations',
-			},
-			{
-				name: 'Rotate',
-				value: 'rotate',
-				action: 'Rotate virtual key',
-				description: 'Generates a new credential value for the virtual key while leaving its configuration, assignments, budgets, and rate limits unchanged',
-			},
-			{
-				name: 'Set Budget Override',
-				value: 'setBudgetOverride',
-				action: 'Set virtual key budget override',
-				description: 'Sets or replaces the spending override on one of a virtual key\'s budgets',
-			},
-			{
-				name: 'Update',
-				value: 'update',
-				action: 'Update virtual key',
-				description: 'Updates an existing virtual key\'s configuration',
-			},
-		],
-		default: 'list',
-	},
-	{
-		displayName: 'Operation',
-		name: 'operation',
-		type: 'options',
-		noDataExpression: true,
-		displayOptions: {
-			show: {
-				edition: [
-					'enterprise',
-				],
 				resource: [
 					'team',
 				],
@@ -827,15 +423,15 @@ export const properties: INodeProperties[] = [
 		},
 		options: [
 			{
-				name: 'Add Member',
+				name: 'Add Member (Enterprise)',
 				value: 'addMember',
-				action: 'Add team member enterprise',
+				action: 'Add team member',
 				description: 'Adds a user to a team',
 			},
 			{
-				name: 'Attach Customer',
+				name: 'Attach Customer (Enterprise)',
 				value: 'attachCustomer',
-				action: 'Attach a customer to a team enterprise',
+				action: 'Attach a customer to a team',
 				description: 'Attach a customer to a team',
 			},
 			{
@@ -851,9 +447,9 @@ export const properties: INodeProperties[] = [
 				description: 'Deletes a team',
 			},
 			{
-				name: 'Detach Customer',
+				name: 'Detach Customer (Enterprise)',
 				value: 'detachCustomer',
-				action: 'Detach a customer from a team enterprise',
+				action: 'Detach a customer from a team',
 				description: 'Detach a customer from a team',
 			},
 			{
@@ -869,21 +465,21 @@ export const properties: INodeProperties[] = [
 				description: 'Returns a list of all teams',
 			},
 			{
-				name: 'List Customers',
+				name: 'List Customers (Enterprise)',
 				value: 'listCustomers',
-				action: 'List customers attached to a team enterprise',
+				action: 'List customers attached to a team',
 				description: 'List customers attached to a team',
 			},
 			{
-				name: 'List Members',
+				name: 'List Members (Enterprise)',
 				value: 'listMembers',
-				action: 'List team members enterprise',
+				action: 'List team members',
 				description: 'Returns all members of a team with their user details and membership source',
 			},
 			{
-				name: 'Remove Member',
+				name: 'Remove Member (Enterprise)',
 				value: 'removeMember',
-				action: 'Remove team member enterprise',
+				action: 'Remove team member',
 				description: 'Removes a user from a team',
 			},
 			{
@@ -902,58 +498,6 @@ export const properties: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: {
 			show: {
-				edition: [
-					'oss',
-				],
-				resource: [
-					'team',
-				],
-			},
-		},
-		options: [
-			{
-				name: 'Create',
-				value: 'create',
-				action: 'Create team',
-				description: 'Creates a new team',
-			},
-			{
-				name: 'Delete',
-				value: 'delete',
-				action: 'Delete team',
-				description: 'Deletes a team',
-			},
-			{
-				name: 'Get',
-				value: 'get',
-				action: 'Get team',
-				description: 'Returns a specific team by ID',
-			},
-			{
-				name: 'List',
-				value: 'list',
-				action: 'List teams',
-				description: 'Returns a list of all teams',
-			},
-			{
-				name: 'Update',
-				value: 'update',
-				action: 'Update team',
-				description: 'Updates an existing team',
-			},
-		],
-		default: 'list',
-	},
-	{
-		displayName: 'Operation',
-		name: 'operation',
-		type: 'options',
-		noDataExpression: true,
-		displayOptions: {
-			show: {
-				edition: [
-					'enterprise',
-				],
 				resource: [
 					'customer',
 				],
@@ -985,15 +529,15 @@ export const properties: INodeProperties[] = [
 				description: 'Returns a list of all customers',
 			},
 			{
-				name: 'List Business Units',
+				name: 'List Business Units (Enterprise)',
 				value: 'listBusinessUnits',
-				action: 'List business units attached to a customer enterprise',
+				action: 'List business units attached to a customer',
 				description: 'List business units attached to a customer',
 			},
 			{
-				name: 'List Teams',
+				name: 'List Teams (Enterprise)',
 				value: 'listTeams',
-				action: 'List teams attached to a customer enterprise',
+				action: 'List teams attached to a customer',
 				description: 'List teams attached to a customer',
 			},
 			{
@@ -1012,58 +556,6 @@ export const properties: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: {
 			show: {
-				edition: [
-					'oss',
-				],
-				resource: [
-					'customer',
-				],
-			},
-		},
-		options: [
-			{
-				name: 'Create',
-				value: 'create',
-				action: 'Create customer',
-				description: 'Creates a new customer',
-			},
-			{
-				name: 'Delete',
-				value: 'delete',
-				action: 'Delete customer',
-				description: 'Deletes a customer',
-			},
-			{
-				name: 'Get',
-				value: 'get',
-				action: 'Get customer',
-				description: 'Returns a specific customer by ID',
-			},
-			{
-				name: 'List',
-				value: 'list',
-				action: 'List customers',
-				description: 'Returns a list of all customers',
-			},
-			{
-				name: 'Update',
-				value: 'update',
-				action: 'Update customer',
-				description: 'Updates an existing customer',
-			},
-		],
-		default: 'list',
-	},
-	{
-		displayName: 'Operation',
-		name: 'operation',
-		type: 'options',
-		noDataExpression: true,
-		displayOptions: {
-			show: {
-				edition: [
-					'enterprise',
-				],
 				resource: [
 					'governance',
 				],
@@ -1071,9 +563,9 @@ export const properties: INodeProperties[] = [
 		},
 		options: [
 			{
-				name: 'Approve Budget Request',
+				name: 'Approve Budget Request (Enterprise)',
 				value: 'approveRequest',
-				action: 'Approve a budget increase request enterprise',
+				action: 'Approve a budget increase request',
 				description: 'Approves a pending budget increase request and applies the approved amount as an override on the target budget',
 			},
 			{
@@ -1098,40 +590,6 @@ export const properties: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: {
 			show: {
-				edition: [
-					'oss',
-				],
-				resource: [
-					'governance',
-				],
-			},
-		},
-		options: [
-			{
-				name: 'List Budgets',
-				value: 'listBudgets',
-				action: 'List budgets',
-				description: 'Returns a list of all budgets',
-			},
-			{
-				name: 'List Rate Limits',
-				value: 'listRateLimits',
-				action: 'List rate limits',
-				description: 'Returns a list of all rate limits',
-			},
-		],
-		default: 'listBudgets',
-	},
-	{
-		displayName: 'Operation',
-		name: 'operation',
-		type: 'options',
-		noDataExpression: true,
-		displayOptions: {
-			show: {
-				edition: [
-					'enterprise',
-				],
 				resource: [
 					'routingRule',
 				],
@@ -1178,58 +636,6 @@ export const properties: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: {
 			show: {
-				edition: [
-					'oss',
-				],
-				resource: [
-					'routingRule',
-				],
-			},
-		},
-		options: [
-			{
-				name: 'Create',
-				value: 'create',
-				action: 'Create routing rule',
-				description: 'Creates a new CEL-based routing rule for intelligent request routing',
-			},
-			{
-				name: 'Delete',
-				value: 'delete',
-				action: 'Delete routing rule',
-				description: 'Deletes a routing rule',
-			},
-			{
-				name: 'Get',
-				value: 'get',
-				action: 'Get routing rule',
-				description: 'Returns a specific routing rule by ID',
-			},
-			{
-				name: 'List',
-				value: 'list',
-				action: 'List routing rules',
-				description: 'Returns a list of all routing rules configured for intelligent request routing across providers',
-			},
-			{
-				name: 'Update',
-				value: 'update',
-				action: 'Update routing rule',
-				description: 'Updates an existing routing rule\'s configuration',
-			},
-		],
-		default: 'list',
-	},
-	{
-		displayName: 'Operation',
-		name: 'operation',
-		type: 'options',
-		noDataExpression: true,
-		displayOptions: {
-			show: {
-				edition: [
-					'enterprise',
-				],
 				resource: [
 					'modelRouter',
 				],
@@ -1378,160 +784,6 @@ export const properties: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: {
 			show: {
-				edition: [
-					'oss',
-				],
-				resource: [
-					'modelRouter',
-				],
-			},
-		},
-		options: [
-			{
-				name: 'Add Phrases',
-				value: 'addPhrases',
-				action: 'Add phrases to a model router',
-				description: 'Appends phrases, by tier, to the router\'s saved phrase bank and serves it; the one phrase suggestion endpoint that changes routing',
-			},
-			{
-				name: 'Cancel Suggestion Run',
-				value: 'cancelSuggestionRun',
-				action: 'Cancel a phrase suggestion run',
-				description: 'Stops a queued or running run, on whichever gateway node runs it',
-			},
-			{
-				name: 'Classify',
-				value: 'classify',
-				action: 'Classify statements with a model router',
-				description: 'Classifies up to 100 statements with one model router as it is served now, and returns the complexity tier each one gets',
-			},
-			{
-				name: 'Create',
-				value: 'create',
-				action: 'Create a model router',
-				description: 'Creates a named model router and starts serving it',
-			},
-			{
-				name: 'Delete',
-				value: 'delete',
-				action: 'Delete a model router',
-				description: 'Deletes a router with its targets and routing',
-			},
-			{
-				name: 'Estimate Suggestion Run',
-				value: 'estimateSuggestionRun',
-				action: 'Estimate a phrase suggestion run',
-				description: 'Sizes a run of the router\'s current settings over a window without starting it: how many captured requests the window holds, the size of the sample the run would cluster',
-			},
-			{
-				name: 'Get',
-				value: 'get',
-				action: 'Get a model router',
-				description: 'Returns one model router',
-			},
-			{
-				name: 'Get Defaults',
-				value: 'getDefaults',
-				action: 'Get model router defaults',
-				description: 'Returns what a new model router starts from, so a client can show it before saving anything - the built-in config with its reference phrases, the decision model\'s per-tier guidance, and the llm classifier\'s default prompt',
-			},
-			{
-				name: 'Get Status',
-				value: 'getStatus',
-				action: 'Get a model routers classifier status',
-				description: 'Returns the readiness of one router\'s semantic classifier and llm fallback, in the shape of the complexity analyzer status',
-			},
-			{
-				name: 'Get Suggestion',
-				value: 'getSuggestion',
-				action: 'Get a phrase suggestion with its examples',
-				description: 'Returns one suggestion and the text of the requests it was written from, read from their logs within the caller\'s access scope',
-			},
-			{
-				name: 'List',
-				value: 'list',
-				action: 'List model routers',
-				description: 'Returns every model router, oldest first',
-			},
-			{
-				name: 'List Suggestion Runs',
-				value: 'listSuggestionRuns',
-				action: 'List phrase suggestion runs',
-				description: 'Lists suggestion runs newest first, scheduled and manual, with what each read, created, refreshed and superseded, what its model calls cost, and why it failed if it did',
-			},
-			{
-				name: 'List Suggestions',
-				value: 'listSuggestions',
-				action: 'List phrase suggestions',
-				description: 'Lists stored phrase suggestions for the semantic complexity router, largest cluster first, with how many there are per status, the last run, and when the next scheduled run is',
-			},
-			{
-				name: 'Replay Suggestion Impact',
-				value: 'replaySuggestionImpact',
-				action: 'Check what phrases would do to recent traffic',
-				description: 'Adds the phrases given, by tier, to the router\'s saved phrases for this replay only, routes the router\'s captured requests from the window, by nearest phrase, against the saved bank and against the bank with the phrases added',
-			},
-			{
-				name: 'Reset',
-				value: 'reset',
-				action: 'Reset a model router',
-				description: 'Restores the router\'s reference phrases to the built-in defaults and hot-reloads it',
-			},
-			{
-				name: 'Retry Warmup',
-				value: 'retryWarmup',
-				action: 'Retry a model routers failed warmup',
-				description: 'Restarts one router\'s semantic classifier warmup when its state is failed',
-			},
-			{
-				name: 'Set Routing',
-				value: 'setRouting',
-				action: 'Update a model routers routing',
-				description: 'Changes which requests the router takes: whether it is on, its scope, its condition and its priority within the scope',
-			},
-			{
-				name: 'Set Targets',
-				value: 'setTargets',
-				action: 'Set a model routers targets',
-				description: 'Replaces the model each tier of the router gets, and serves the new targets without restarting the router\'s classifiers',
-			},
-			{
-				name: 'Start Suggestion Run',
-				value: 'startSuggestionRun',
-				action: 'Start a phrase suggestion run now',
-				description: 'Starts a run outside the schedule',
-			},
-			{
-				name: 'Test Suggestion Phrases',
-				value: 'testSuggestionPhrases',
-				action: 'Test phrases against routed requests',
-				description: 'Routes example requests the way the semantic router does, by nearest phrase, against the serving phrase bank and against the bank with the given phrases added, without saving anything',
-			},
-			{
-				name: 'Update',
-				value: 'update',
-				action: 'Update a model router',
-				description: 'Changes a router\'s name, description and classifier config, and hot-reloads it',
-			},
-			{
-				name: 'Update Suggestion Status',
-				value: 'updateSuggestionStatus',
-				action: 'Accept dismiss or reopen a phrase suggestion',
-				description: 'Records the user\'s call on a suggestion',
-			},
-		],
-		default: 'list',
-	},
-	{
-		displayName: 'Operation',
-		name: 'operation',
-		type: 'options',
-		noDataExpression: true,
-		displayOptions: {
-			show: {
-				edition: [
-					'enterprise',
-				],
 				resource: [
 					'complexityAnalyzer',
 				],
@@ -1590,70 +842,6 @@ export const properties: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: {
 			show: {
-				edition: [
-					'oss',
-				],
-				resource: [
-					'complexityAnalyzer',
-				],
-			},
-		},
-		options: [
-			{
-				name: 'Delete Generation',
-				value: 'deleteGeneration',
-				action: 'Delete a retired complexity generation',
-				description: 'Removes one retired exemplar generation and the vectors it holds',
-			},
-			{
-				name: 'Get Config',
-				value: 'getConfig',
-				action: 'Get complexity analyzer config',
-				description: 'Returns the full complexity analyzer runtime config, including the selected classifier, semantic embedding and decision-model settings, optional LLM classifier settings, and per-tier reference phrase lists',
-			},
-			{
-				name: 'Get Status',
-				value: 'getStatus',
-				action: 'Get complexity classifier status',
-				description: 'Returns the runtime status of the semantic complexity classifier (disabled, warming, ready, or failed), including warmup progress and whether a previous generation is still serving',
-			},
-			{
-				name: 'List Generations',
-				value: 'listGenerations',
-				action: 'List complexity classifier generations',
-				description: 'Lists the exemplar generations held in the vector store for semantic complexity routing, flagging the one currently serving',
-			},
-			{
-				name: 'Reset Config',
-				value: 'resetConfig',
-				action: 'Reset complexity analyzer config',
-				description: 'Restores the built-in reference phrase lists and hot-reloads the routing plugin',
-			},
-			{
-				name: 'Retry Warmup',
-				value: 'retryWarmup',
-				action: 'Retry failed complexity classifier warmup',
-				description: 'Restarts the saved semantic classifier warmup only when its current state is failed',
-			},
-			{
-				name: 'Update Config',
-				value: 'updateConfig',
-				action: 'Update complexity analyzer config',
-				description: 'Replaces the full complexity analyzer runtime config and hot-reloads the routing plugin',
-			},
-		],
-		default: 'deleteGeneration',
-	},
-	{
-		displayName: 'Operation',
-		name: 'operation',
-		type: 'options',
-		noDataExpression: true,
-		displayOptions: {
-			show: {
-				edition: [
-					'enterprise',
-				],
 				resource: [
 					'modelConfig',
 				],
@@ -1700,58 +888,6 @@ export const properties: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: {
 			show: {
-				edition: [
-					'oss',
-				],
-				resource: [
-					'modelConfig',
-				],
-			},
-		},
-		options: [
-			{
-				name: 'Create',
-				value: 'create',
-				action: 'Create model config',
-				description: 'Creates a new model configuration with budget and rate limit settings',
-			},
-			{
-				name: 'Delete',
-				value: 'delete',
-				action: 'Delete model config',
-				description: 'Deletes a model configuration',
-			},
-			{
-				name: 'Get',
-				value: 'get',
-				action: 'Get model config',
-				description: 'Returns a specific model configuration by ID',
-			},
-			{
-				name: 'List',
-				value: 'list',
-				action: 'List model limits',
-				description: 'Returns a paginated list of model limits with their budget and rate limit settings',
-			},
-			{
-				name: 'Update',
-				value: 'update',
-				action: 'Update model config',
-				description: 'Updates an existing model configuration\'s budget and rate limit settings',
-			},
-		],
-		default: 'list',
-	},
-	{
-		displayName: 'Operation',
-		name: 'operation',
-		type: 'options',
-		noDataExpression: true,
-		displayOptions: {
-			show: {
-				edition: [
-					'enterprise',
-				],
 				resource: [
 					'pricingOverride',
 				],
@@ -1792,52 +928,6 @@ export const properties: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: {
 			show: {
-				edition: [
-					'oss',
-				],
-				resource: [
-					'pricingOverride',
-				],
-			},
-		},
-		options: [
-			{
-				name: 'Create',
-				value: 'create',
-				action: 'Create pricing override',
-				description: 'Creates a new pricing override',
-			},
-			{
-				name: 'Delete',
-				value: 'delete',
-				action: 'Delete pricing override',
-				description: 'Deletes a pricing override by ID',
-			},
-			{
-				name: 'List',
-				value: 'list',
-				action: 'List pricing overrides',
-				description: 'Returns all pricing overrides, optionally filtered by scope',
-			},
-			{
-				name: 'Update',
-				value: 'update',
-				action: 'Update pricing override',
-				description: 'Updates an existing pricing override',
-			},
-		],
-		default: 'list',
-	},
-	{
-		displayName: 'Operation',
-		name: 'operation',
-		type: 'options',
-		noDataExpression: true,
-		displayOptions: {
-			show: {
-				edition: [
-					'enterprise',
-				],
 				resource: [
 					'model',
 				],
@@ -1920,94 +1010,6 @@ export const properties: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: {
 			show: {
-				edition: [
-					'oss',
-				],
-				resource: [
-					'model',
-				],
-			},
-		},
-		options: [
-			{
-				name: 'Delete Datasheet Override',
-				value: 'deleteDatasheetOverride',
-				action: 'Delete a datasheet override',
-				description: 'Removes a datasheet override, restoring the upstream values it replaced',
-			},
-			{
-				name: 'Details',
-				value: 'details',
-				action: 'List model details',
-				description: 'Lists available models with capability metadata, when available from the model catalog, with optional filtering by query, provider, or keys',
-			},
-			{
-				name: 'Force Pricing Sync',
-				value: 'forcePricingSync',
-				action: 'Force pricing sync',
-				description: 'Triggers an immediate pricing sync and resets the pricing sync timer',
-			},
-			{
-				name: 'Get Datasheet Entry',
-				value: 'getDatasheetEntry',
-				action: 'Get a datasheet entry',
-				description: 'Returns one datasheet entry with its model-parameters record before and after datasheet overrides',
-			},
-			{
-				name: 'List',
-				value: 'list',
-				action: 'List models',
-				description: 'Lists available models with optional filtering by query, provider, or keys',
-			},
-			{
-				name: 'List Base Models',
-				value: 'listBase',
-				action: 'List base models',
-				description: 'Returns a list of base models from the model catalog',
-			},
-			{
-				name: 'List Datasheet Entries',
-				value: 'listDatasheet',
-				action: 'List datasheet entries',
-				description: 'Lists the synced model datasheet as the datasheet editor shows it: one entry per (provider, model, mode) with the upstream values, the effective values after datasheet overrides, the overrides that apply',
-			},
-			{
-				name: 'Newest',
-				value: 'newest',
-				action: 'List newest models per provider',
-				description: 'Returns each requested provider\'s newest models, ordered by the creation time the provider last reported in its model list',
-			},
-			{
-				name: 'Parameters',
-				value: 'parameters',
-				action: 'Get model parameters',
-				description: 'Returns the available parameter definitions for a model',
-			},
-			{
-				name: 'Save Datasheet Override',
-				value: 'saveDatasheetOverride',
-				action: 'Save a datasheet override',
-				description: 'Creates or replaces the datasheet override for a (provider, model, mode) target',
-			},
-			{
-				name: 'Upsert Catalog Entries',
-				value: 'upsertCatalog',
-				action: 'Update model catalog attributes',
-				description: 'Batch-updates the additional attributes stored on model catalog (pricing) entries, keyed by model and provider',
-			},
-		],
-		default: 'list',
-	},
-	{
-		displayName: 'Operation',
-		name: 'operation',
-		type: 'options',
-		noDataExpression: true,
-		displayOptions: {
-			show: {
-				edition: [
-					'enterprise',
-				],
 				resource: [
 					'mcpClient',
 				],
@@ -2090,94 +1092,6 @@ export const properties: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: {
 			show: {
-				edition: [
-					'oss',
-				],
-				resource: [
-					'mcpClient',
-				],
-			},
-		},
-		options: [
-			{
-				name: 'Create',
-				value: 'create',
-				action: 'Add MCP client',
-				description: 'Adds a new MCP client with the specified configuration',
-			},
-			{
-				name: 'Delete',
-				value: 'delete',
-				action: 'Remove MCP client',
-				description: 'Removes an MCP client from the configuration',
-			},
-			{
-				name: 'Get OpenAPI Spec',
-				value: 'getOpenApiSpec',
-				action: 'Get the stored openapi spec of an MCP client',
-				description: 'Returns the OpenAPI document an openapi connection-type client was created from, as JSON or YAML text',
-			},
-			{
-				name: 'List',
-				value: 'list',
-				action: 'List MCP clients',
-				description: 'Returns a paginated list of configured MCP clients with their tools and connection state',
-			},
-			{
-				name: 'List Sessions',
-				value: 'listSessions',
-				action: 'List MCP sessions',
-				description: 'Returns every per-user MCP authentication artifact visible to the caller: OAuth tokens, header credentials, and pending submission / consent flows',
-			},
-			{
-				name: 'Preview OpenAPI Spec',
-				value: 'previewOpenApiSpec',
-				action: 'Preview an openapi spec as MCP tools',
-				description: 'Parses an OpenAPI or Swagger document (Swagger 2.0, OpenAPI 3.0, 3.1 and 3.2, JSON or YAML) and returns the MCP tools Bifrost would synthesize from it, the operations it cannot expose (with the reason)',
-			},
-			{
-				name: 'Reconnect',
-				value: 'reconnect',
-				action: 'Reconnect MCP client',
-				description: 'Reconnects an MCP client that is in an error or unstable state',
-			},
-			{
-				name: 'Refresh Session',
-				value: 'refreshSession',
-				action: 'Refresh the tools of an MCP sessions caller',
-				description: 'Discovers the tools, prompts and resources of the caller a session row belongs to again, with the credential the row stores, and keeps what it finds as that caller\'s discovery of the row\'s MCP client',
-			},
-			{
-				name: 'Refresh Tools',
-				value: 'refreshTools',
-				action: 'Refresh MCP client tools',
-				description: 'Re-discovers an MCP client\'s tools from its upstream server immediately, instead of waiting for the periodic connection checker\'s next tick (the client\'s tool_sync_interval, or the global mcp_tool_sync_interval - 10 minutes by default)',
-			},
-			{
-				name: 'Revoke Session',
-				value: 'revokeSession',
-				action: 'Revoke an MCP session',
-				description: 'Revokes a session by primary key',
-			},
-			{
-				name: 'Update',
-				value: 'update',
-				action: 'Edit MCP client',
-				description: 'Updates an existing MCP client\'s configuration',
-			},
-		],
-		default: 'list',
-	},
-	{
-		displayName: 'Operation',
-		name: 'operation',
-		type: 'options',
-		noDataExpression: true,
-		displayOptions: {
-			show: {
-				edition: [
-					'enterprise',
-				],
 				resource: [
 					'mcpLibrary',
 				],
@@ -2224,58 +1138,6 @@ export const properties: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: {
 			show: {
-				edition: [
-					'oss',
-				],
-				resource: [
-					'mcpLibrary',
-				],
-			},
-		},
-		options: [
-			{
-				name: 'Create',
-				value: 'create',
-				action: 'Publish an MCP server to the library',
-				description: 'Publishes an organization-internal ("custom") MCP server into the library so other members can discover and install it',
-			},
-			{
-				name: 'Delete',
-				value: 'delete',
-				action: 'Remove an MCP library server',
-				description: 'Hides a library entry (remote or custom) by ID',
-			},
-			{
-				name: 'Force Sync',
-				value: 'forceSync',
-				action: 'Force MCP library sync',
-				description: 'Triggers an immediate sync of the MCP server library catalog from the configured source (framework_config.mcp_library_url, or the default catalog)',
-			},
-			{
-				name: 'Get Filter Data',
-				value: 'getFilterData',
-				action: 'Get MCP library filter data',
-				description: 'Returns the distinct categories, connection types, auth types and tags present in the MCP library, for building filter controls',
-			},
-			{
-				name: 'List',
-				value: 'list',
-				action: 'List MCP library servers',
-				description: 'Returns a paginated, searchable, filterable list of the MCP server library catalog, with whether an MCP client already installs each entry',
-			},
-		],
-		default: 'list',
-	},
-	{
-		displayName: 'Operation',
-		name: 'operation',
-		type: 'options',
-		noDataExpression: true,
-		displayOptions: {
-			show: {
-				edition: [
-					'enterprise',
-				],
 				resource: [
 					'virtualMcp',
 				],
@@ -2334,70 +1196,6 @@ export const properties: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: {
 			show: {
-				edition: [
-					'oss',
-				],
-				resource: [
-					'virtualMcp',
-				],
-			},
-		},
-		options: [
-			{
-				name: 'Attach Virtual Key',
-				value: 'attachVirtualKey',
-				action: 'Assign virtual MCP to a virtual key',
-				description: 'Assign Virtual MCP to a virtual key',
-			},
-			{
-				name: 'Create',
-				value: 'create',
-				action: 'Create virtual MCP',
-				description: 'Creates a Virtual MCP and serves it at /mcp/{endpoint_slug}',
-			},
-			{
-				name: 'Delete',
-				value: 'delete',
-				action: 'Delete virtual MCP',
-				description: 'Delete Virtual MCP',
-			},
-			{
-				name: 'Detach Virtual Key',
-				value: 'detachVirtualKey',
-				action: 'Unassign virtual MCP from a virtual key',
-				description: 'Unassign Virtual MCP from a virtual key',
-			},
-			{
-				name: 'Get',
-				value: 'get',
-				action: 'Get virtual MCP by ID',
-				description: 'Get Virtual MCP by ID',
-			},
-			{
-				name: 'List',
-				value: 'list',
-				action: 'List virtual mcps',
-				description: 'Returns Virtual MCPs with their virtual key assignments',
-			},
-			{
-				name: 'Update',
-				value: 'update',
-				action: 'Update virtual MCP',
-				description: 'Partial update: an omitted field keeps its current value, and endpoint_slug is ignored because it is immutable after create',
-			},
-		],
-		default: 'list',
-	},
-	{
-		displayName: 'Operation',
-		name: 'operation',
-		type: 'options',
-		noDataExpression: true,
-		displayOptions: {
-			show: {
-				edition: [
-					'enterprise',
-				],
 				resource: [
 					'plugin',
 				],
@@ -2456,70 +1254,6 @@ export const properties: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: {
 			show: {
-				edition: [
-					'oss',
-				],
-				resource: [
-					'plugin',
-				],
-			},
-		},
-		options: [
-			{
-				name: 'Create',
-				value: 'create',
-				action: 'Create a new plugin',
-				description: 'Creates a new plugin with the specified configuration',
-			},
-			{
-				name: 'Delete',
-				value: 'delete',
-				action: 'Delete a plugin',
-				description: 'Removes a plugin from the configuration and stops it if running',
-			},
-			{
-				name: 'Get',
-				value: 'get',
-				action: 'Get a specific plugin',
-				description: 'Returns the configuration for a specific plugin',
-			},
-			{
-				name: 'List',
-				value: 'list',
-				action: 'List all plugins',
-				description: 'Returns a list of all plugins with their configurations and status',
-			},
-			{
-				name: 'List Built-In',
-				value: 'listBuiltins',
-				action: 'List built in plugin names',
-				description: 'Returns the canonical list of built-in plugin names available in this Bifrost build',
-			},
-			{
-				name: 'List Loaded',
-				value: 'listLoaded',
-				action: 'List loaded plugin names',
-				description: 'Returns the names of all plugins currently loaded at runtime, whose spans an observability connector can filter',
-			},
-			{
-				name: 'Update',
-				value: 'update',
-				action: 'Update a plugin',
-				description: 'Updates a plugin\'s configuration',
-			},
-		],
-		default: 'list',
-	},
-	{
-		displayName: 'Operation',
-		name: 'operation',
-		type: 'options',
-		noDataExpression: true,
-		displayOptions: {
-			show: {
-				edition: [
-					'enterprise',
-				],
 				resource: [
 					'log',
 				],
@@ -2701,9 +1435,9 @@ export const properties: INodeProperties[] = [
 				description: 'Returns time-bucketed token usage (prompt, completion, total)',
 			},
 			{
-				name: 'User Rankings',
+				name: 'User Rankings (Enterprise)',
 				value: 'userRankings',
-				action: 'Get user usage rankings enterprise',
+				action: 'Get user usage rankings',
 				description: 'Returns users ranked by spend, tokens and request volume, with trend percentages versus the previous comparable period',
 			},
 		],
@@ -2716,202 +1450,6 @@ export const properties: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: {
 			show: {
-				edition: [
-					'oss',
-				],
-				resource: [
-					'log',
-				],
-			},
-		},
-		options: [
-			{
-				name: 'Cancel Recalculate Cost',
-				value: 'cancelRecalculateCost',
-				action: 'Cancel log cost recalculation',
-				description: 'Cancels the recalculation job selected by ID, or the current in-flight recalculation when ID is omitted',
-			},
-			{
-				name: 'Cost by Dimension Histogram',
-				value: 'costByDimensionHistogram',
-				action: 'Get cost histogram by dimension',
-				description: 'Returns time-bucketed cost data grouped by an arbitrary dimension (provider, team_id, customer_id, user_id, business_unit_id, project_id, app, user_agent)',
-			},
-			{
-				name: 'Cost by Provider Histogram',
-				value: 'costByProviderHistogram',
-				action: 'Get cost histogram by provider',
-				description: 'Returns time-bucketed cost data with provider breakdown',
-			},
-			{
-				name: 'Cost Histogram',
-				value: 'costHistogram',
-				action: 'Get cost histogram',
-				description: 'Returns time-bucketed cost data with model breakdown',
-			},
-			{
-				name: 'Dashboard',
-				value: 'dashboard',
-				action: 'Get consolidated dashboard data',
-				description: 'Returns every metric shown on the workspace dashboard in a single response: overview totals and histograms, provider usage, model rankings, dimension rankings (team, user, virtual key, customer, business unit), and MCP usage',
-			},
-			{
-				name: 'Delete',
-				value: 'delete',
-				action: 'Delete logs',
-				description: 'Deletes logs by their IDs',
-			},
-			{
-				name: 'Dropped Requests',
-				value: 'droppedRequests',
-				action: 'Get dropped requests count',
-				description: 'Returns the number of dropped requests',
-			},
-			{
-				name: 'Get',
-				value: 'get',
-				action: 'Get a single log entry',
-				description: 'Retrieves a single log entry by its ID',
-			},
-			{
-				name: 'Get Filter Data',
-				value: 'getFilterData',
-				action: 'Get available filter data',
-				description: 'Returns the distinct values each filter dimension offers, drawn from the logs of roughly the last month',
-			},
-			{
-				name: 'Get Session',
-				value: 'getSession',
-				action: 'Get logs for a session',
-				description: 'Returns the paginated logs belonging to a single parent-request session (grouped by parent_request_id)',
-			},
-			{
-				name: 'Get Session Summary',
-				value: 'getSessionSummary',
-				action: 'Get aggregate totals for a session',
-				description: 'Returns aggregate request count, token usage, cost, and duration for a single session',
-			},
-			{
-				name: 'Get Trace',
-				value: 'getTrace',
-				action: 'Get the causal trace of a request',
-				description: 'Returns the causal chain behind one request: its retry attempts, its complete fallback chain (every provider and model tried, in order, whether each hop succeeded or failed and why)',
-			},
-			{
-				name: 'Histogram',
-				value: 'histogram',
-				action: 'Get request count histogram',
-				description: 'Returns time-bucketed request counts',
-			},
-			{
-				name: 'Latency by Dimension Histogram',
-				value: 'latencyByDimensionHistogram',
-				action: 'Get latency histogram by dimension',
-				description: 'Returns time-bucketed latency percentiles (avg, p90, p95, p99) grouped by an arbitrary dimension',
-			},
-			{
-				name: 'Latency by Provider Histogram',
-				value: 'latencyByProviderHistogram',
-				action: 'Get latency histogram by provider',
-				description: 'Returns time-bucketed latency percentiles with provider breakdown',
-			},
-			{
-				name: 'Latency Histogram',
-				value: 'latencyHistogram',
-				action: 'Get latency histogram',
-				description: 'Returns time-bucketed latency percentiles (avg, p90, p95, p99)',
-			},
-			{
-				name: 'List',
-				value: 'list',
-				action: 'Get logs',
-				description: 'Retrieves logs with filtering, search, and pagination via query parameters',
-			},
-			{
-				name: 'Model Histogram',
-				value: 'modelHistogram',
-				action: 'Get model usage histogram',
-				description: 'Returns time-bucketed model usage with success/error breakdown',
-			},
-			{
-				name: 'Model Rankings',
-				value: 'rankings',
-				action: 'Get model usage rankings',
-				description: 'Returns models ranked by usage with trend percentages versus the previous comparable period',
-			},
-			{
-				name: 'Rankings by Dimension',
-				value: 'rankingsByDimension',
-				action: 'Get rankings by governance dimension',
-				description: 'Returns the entities of one governance dimension ranked by spend, tokens and request volume, with trend percentages versus the previous comparable period',
-			},
-			{
-				name: 'Recalculate Cost',
-				value: 'recalculateCost',
-				action: 'Recalculate log costs',
-				description: 'Starts an asynchronous background job that recalculates log costs in batches',
-			},
-			{
-				name: 'Recalculate Cost Status',
-				value: 'recalculateCostStatus',
-				action: 'Get log cost recalculation status',
-				description: 'Returns the current status of a log cost recalculation job',
-			},
-			{
-				name: 'Search by Meaning',
-				value: 'search',
-				action: 'Search logged conversations by meaning',
-				description: 'Finds logged conversations whose content means something close to a query, such as "users asking for a refund", using the embedding index Warp keeps of your logs',
-			},
-			{
-				name: 'Stats',
-				value: 'stats',
-				action: 'Get log statistics',
-				description: 'Returns statistics for logs matching the specified filters',
-			},
-			{
-				name: 'Throughput by Provider Histogram',
-				value: 'throughputByProviderHistogram',
-				action: 'Get throughput histogram by provider',
-				description: 'Returns time-bucketed tokens per second with a per-provider breakdown',
-			},
-			{
-				name: 'Throughput Histogram',
-				value: 'throughputHistogram',
-				action: 'Get throughput histogram',
-				description: 'Returns time-bucketed token-generation throughput in tokens per second',
-			},
-			{
-				name: 'Token by Dimension Histogram',
-				value: 'tokenByDimensionHistogram',
-				action: 'Get token histogram by dimension',
-				description: 'Returns time-bucketed token usage grouped by an arbitrary dimension',
-			},
-			{
-				name: 'Token by Provider Histogram',
-				value: 'tokenByProviderHistogram',
-				action: 'Get token histogram by provider',
-				description: 'Returns time-bucketed token usage with provider breakdown',
-			},
-			{
-				name: 'Token Histogram',
-				value: 'tokenHistogram',
-				action: 'Get token usage histogram',
-				description: 'Returns time-bucketed token usage (prompt, completion, total)',
-			},
-		],
-		default: 'list',
-	},
-	{
-		displayName: 'Operation',
-		name: 'operation',
-		type: 'options',
-		noDataExpression: true,
-		displayOptions: {
-			show: {
-				edition: [
-					'enterprise',
-				],
 				resource: [
 					'mcpLog',
 				],
@@ -2982,82 +1520,6 @@ export const properties: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: {
 			show: {
-				edition: [
-					'oss',
-				],
-				resource: [
-					'mcpLog',
-				],
-			},
-		},
-		options: [
-			{
-				name: 'Cost Histogram',
-				value: 'costHistogram',
-				action: 'Get MCP cost histogram',
-				description: 'Returns time-bucketed MCP tool call cost data',
-			},
-			{
-				name: 'Delete',
-				value: 'delete',
-				action: 'Delete MCP tool logs',
-				description: 'Deletes MCP tool logs by their IDs',
-			},
-			{
-				name: 'Get',
-				value: 'get',
-				action: 'Get MCP tool log by ID',
-				description: 'Retrieves a single MCP tool execution log by ID, including hydrated object-storage payloads when configured',
-			},
-			{
-				name: 'Get Filter Data',
-				value: 'getFilterData',
-				action: 'Get available MCP log filter data',
-				description: 'Returns the values each MCP log filter can take, read from the MCP tool logs of the last 30 days',
-			},
-			{
-				name: 'Histogram',
-				value: 'histogram',
-				action: 'Get MCP tool call volume histogram',
-				description: 'Returns time-bucketed volume of finished MCP tool calls with a success, error and cancelled breakdown',
-			},
-			{
-				name: 'Latency Histogram',
-				value: 'latencyHistogram',
-				action: 'Get MCP tool call latency histogram',
-				description: 'Returns time-bucketed latency percentiles (avg, p90, p95, p99) of finished MCP tool calls, in the shape of /api/logs/histogram/latency',
-			},
-			{
-				name: 'List',
-				value: 'list',
-				action: 'Get MCP tool logs',
-				description: 'Retrieves MCP tool execution logs with filtering, search, and pagination via query parameters',
-			},
-			{
-				name: 'Stats',
-				value: 'stats',
-				action: 'Get MCP tool log statistics',
-				description: 'Returns statistics for MCP tool logs matching the specified filters',
-			},
-			{
-				name: 'Top Tools',
-				value: 'topTools',
-				action: 'Get top MCP tools by call count',
-				description: 'Returns the top 10 MCP tools by call count, with cost totals',
-			},
-		],
-		default: 'list',
-	},
-	{
-		displayName: 'Operation',
-		name: 'operation',
-		type: 'options',
-		noDataExpression: true,
-		displayOptions: {
-			show: {
-				edition: [
-					'enterprise',
-				],
 				resource: [
 					'userAgentMapping',
 				],
@@ -3098,52 +1560,6 @@ export const properties: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: {
 			show: {
-				edition: [
-					'oss',
-				],
-				resource: [
-					'userAgentMapping',
-				],
-			},
-		},
-		options: [
-			{
-				name: 'Create',
-				value: 'create',
-				action: 'Create a user agent mapping',
-				description: 'Creates a rule that maps matching User-Agent values to an app label',
-			},
-			{
-				name: 'Delete',
-				value: 'delete',
-				action: 'Delete a user agent mapping',
-				description: 'Deletes a user agent mapping and stops applying it to new requests',
-			},
-			{
-				name: 'List',
-				value: 'list',
-				action: 'List user agent mappings',
-				description: 'Returns every custom rule that maps User-Agent values to an app label, active or not, oldest first',
-			},
-			{
-				name: 'Update',
-				value: 'update',
-				action: 'Update a user agent mapping',
-				description: 'Replaces a user agent mapping',
-			},
-		],
-		default: 'list',
-	},
-	{
-		displayName: 'Operation',
-		name: 'operation',
-		type: 'options',
-		noDataExpression: true,
-		displayOptions: {
-			show: {
-				edition: [
-					'enterprise',
-				],
 				resource: [
 					'cache',
 				],
@@ -3172,40 +1588,6 @@ export const properties: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: {
 			show: {
-				edition: [
-					'oss',
-				],
-				resource: [
-					'cache',
-				],
-			},
-		},
-		options: [
-			{
-				name: 'Clear by ID',
-				value: 'clearById',
-				action: 'Clear cache entry by cache ID',
-				description: 'Deletes a single cache entry by its storage ID',
-			},
-			{
-				name: 'Clear by Key',
-				value: 'clearByKey',
-				action: 'Clear cache by cache key',
-				description: 'Clears a cache entry by its direct cache key',
-			},
-		],
-		default: 'clearById',
-	},
-	{
-		displayName: 'Operation',
-		name: 'operation',
-		type: 'options',
-		noDataExpression: true,
-		displayOptions: {
-			show: {
-				edition: [
-					'enterprise',
-				],
 				resource: [
 					'promptFolder',
 				],
@@ -3252,58 +1634,6 @@ export const properties: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: {
 			show: {
-				edition: [
-					'oss',
-				],
-				resource: [
-					'promptFolder',
-				],
-			},
-		},
-		options: [
-			{
-				name: 'Create',
-				value: 'create',
-				action: 'Create folder',
-				description: 'Creates a new prompt folder',
-			},
-			{
-				name: 'Delete',
-				value: 'delete',
-				action: 'Delete folder',
-				description: 'Deletes a folder and cascades to contained prompts',
-			},
-			{
-				name: 'Get',
-				value: 'get',
-				action: 'Get folder',
-				description: 'Returns a folder by ID',
-			},
-			{
-				name: 'List',
-				value: 'list',
-				action: 'List folders',
-				description: 'Returns all prompt folders',
-			},
-			{
-				name: 'Update',
-				value: 'update',
-				action: 'Update folder',
-				description: 'Updates a folder\'s name or description',
-			},
-		],
-		default: 'list',
-	},
-	{
-		displayName: 'Operation',
-		name: 'operation',
-		type: 'options',
-		noDataExpression: true,
-		displayOptions: {
-			show: {
-				edition: [
-					'enterprise',
-				],
 				resource: [
 					'prompt',
 				],
@@ -3416,124 +1746,6 @@ export const properties: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: {
 			show: {
-				edition: [
-					'oss',
-				],
-				resource: [
-					'prompt',
-				],
-			},
-		},
-		options: [
-			{
-				name: 'Commit Session',
-				value: 'commitSession',
-				action: 'Commit session as version',
-				description: 'Commits the current session state as a new prompt version',
-			},
-			{
-				name: 'Create',
-				value: 'create',
-				action: 'Create prompt',
-				description: 'Creates a new prompt',
-			},
-			{
-				name: 'Create Session',
-				value: 'createSession',
-				action: 'Create prompt session',
-				description: 'Creates a new playground session for a prompt',
-			},
-			{
-				name: 'Create Version',
-				value: 'createVersion',
-				action: 'Create prompt version',
-				description: 'Creates a new version for a prompt',
-			},
-			{
-				name: 'Delete',
-				value: 'delete',
-				action: 'Delete prompt',
-				description: 'Deletes a prompt and all its versions and sessions',
-			},
-			{
-				name: 'Delete Session',
-				value: 'deleteSession',
-				action: 'Delete prompt session',
-				description: 'Deletes a specific session',
-			},
-			{
-				name: 'Delete Version',
-				value: 'deleteVersion',
-				action: 'Delete prompt version',
-				description: 'Deletes a specific version',
-			},
-			{
-				name: 'Get',
-				value: 'get',
-				action: 'Get prompt',
-				description: 'Returns a prompt by ID with its latest version',
-			},
-			{
-				name: 'Get Session',
-				value: 'getSession',
-				action: 'Get prompt session',
-				description: 'Returns a specific session by ID',
-			},
-			{
-				name: 'Get Version',
-				value: 'getVersion',
-				action: 'Get prompt version',
-				description: 'Returns a specific version by ID',
-			},
-			{
-				name: 'List',
-				value: 'list',
-				action: 'List prompts',
-				description: 'Returns all prompts, optionally filtered by folder',
-			},
-			{
-				name: 'List Sessions',
-				value: 'listSessions',
-				action: 'List prompt sessions',
-				description: 'Returns all sessions for a prompt',
-			},
-			{
-				name: 'List Versions',
-				value: 'listVersions',
-				action: 'List prompt versions',
-				description: 'Returns all versions for a prompt',
-			},
-			{
-				name: 'Rename Session',
-				value: 'renameSession',
-				action: 'Rename prompt session',
-				description: 'Renames a session',
-			},
-			{
-				name: 'Update',
-				value: 'update',
-				action: 'Update prompt',
-				description: 'Updates a prompt\'s name or folder',
-			},
-			{
-				name: 'Update Session',
-				value: 'updateSession',
-				action: 'Update prompt session',
-				description: 'Updates a session\'s messages, model params, etc',
-			},
-		],
-		default: 'list',
-	},
-	{
-		displayName: 'Operation',
-		name: 'operation',
-		type: 'options',
-		noDataExpression: true,
-		displayOptions: {
-			show: {
-				edition: [
-					'enterprise',
-				],
 				resource: [
 					'webhookEndpoint',
 				],
@@ -3610,88 +1822,6 @@ export const properties: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: {
 			show: {
-				edition: [
-					'oss',
-				],
-				resource: [
-					'webhookEndpoint',
-				],
-			},
-		},
-		options: [
-			{
-				name: 'Create',
-				value: 'create',
-				action: 'Create a webhook endpoint',
-				description: 'Creates a webhook endpoint',
-			},
-			{
-				name: 'Delete',
-				value: 'delete',
-				action: 'Delete a webhook endpoint',
-				description: 'Delete a webhook endpoint',
-			},
-			{
-				name: 'Get',
-				value: 'get',
-				action: 'Get a webhook endpoint',
-				description: 'Get a webhook endpoint',
-			},
-			{
-				name: 'List',
-				value: 'list',
-				action: 'List webhook endpoints',
-				description: 'Returns webhook endpoints, optionally filtered by search text, subscribed event, and disabled status',
-			},
-			{
-				name: 'List Deliveries',
-				value: 'listDeliveries',
-				action: 'List delivery history',
-				description: 'Returns one page of delivery-attempt history for an endpoint, newest first',
-			},
-			{
-				name: 'Redeliver',
-				value: 'redeliver',
-				action: 'Re queue a delivery',
-				description: 'Re-queues the delivery a history record belongs to, under its original webhook-ID so receivers can deduplicate the replay',
-			},
-			{
-				name: 'Rotate Secret',
-				value: 'rotateSecret',
-				action: 'Rotate a webhook signing secret',
-				description: 'Generates a new signing secret for the endpoint and returns it once',
-			},
-			{
-				name: 'Search Deliveries',
-				value: 'searchDeliveries',
-				action: 'Search delivery history',
-				description: 'Returns one page of delivery-attempt history across every endpoint the filters select, newest first',
-			},
-			{
-				name: 'Test',
-				value: 'test',
-				action: 'Send a test delivery',
-				description: 'Sends a sample signed delivery for the chosen event through the production signing path',
-			},
-			{
-				name: 'Update',
-				value: 'update',
-				action: 'Update a webhook endpoint',
-				description: 'Updates a webhook endpoint',
-			},
-		],
-		default: 'list',
-	},
-	{
-		displayName: 'Operation',
-		name: 'operation',
-		type: 'options',
-		noDataExpression: true,
-		displayOptions: {
-			show: {
-				edition: [
-					'enterprise',
-				],
 				resource: [
 					'config',
 				],
@@ -3738,58 +1868,6 @@ export const properties: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: {
 			show: {
-				edition: [
-					'oss',
-				],
-				resource: [
-					'config',
-				],
-			},
-		},
-		options: [
-			{
-				name: 'Get',
-				value: 'get',
-				action: 'Get configuration',
-				description: 'Retrieves the current Bifrost configuration including client config, framework config, auth config, and connection status for various stores',
-			},
-			{
-				name: 'Get Proxy Config',
-				value: 'getProxy',
-				action: 'Get proxy configuration',
-				description: 'Retrieves the current global proxy configuration',
-			},
-			{
-				name: 'Update',
-				value: 'update',
-				action: 'Update configuration',
-				description: 'Updates the Bifrost configuration',
-			},
-			{
-				name: 'Update Metadata',
-				value: 'updateMetadata',
-				action: 'Update configuration metadata',
-				description: 'Merges a JSON object of key/value pairs into the client configuration\'s metadata blob',
-			},
-			{
-				name: 'Update Proxy Config',
-				value: 'updateProxy',
-				action: 'Update proxy configuration',
-				description: 'Updates the global proxy configuration',
-			},
-		],
-		default: 'get',
-	},
-	{
-		displayName: 'Operation',
-		name: 'operation',
-		type: 'options',
-		noDataExpression: true,
-		displayOptions: {
-			show: {
-				edition: [
-					'enterprise',
-				],
 				resource: [
 					'featureFlag',
 				],
@@ -3818,40 +1896,6 @@ export const properties: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: {
 			show: {
-				edition: [
-					'oss',
-				],
-				resource: [
-					'featureFlag',
-				],
-			},
-		},
-		options: [
-			{
-				name: 'List',
-				value: 'list',
-				action: 'List feature flags',
-				description: 'Returns every feature flag with its effective value and where that value comes from',
-			},
-			{
-				name: 'Update',
-				value: 'update',
-				action: 'Update a feature flag',
-				description: 'Turns a feature flag on or off and persists the override so it survives restarts',
-			},
-		],
-		default: 'list',
-	},
-	{
-		displayName: 'Operation',
-		name: 'operation',
-		type: 'options',
-		noDataExpression: true,
-		displayOptions: {
-			show: {
-				edition: [
-					'enterprise',
-				],
 				resource: [
 					'system',
 				],
@@ -3922,82 +1966,6 @@ export const properties: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: {
 			show: {
-				edition: [
-					'oss',
-				],
-				resource: [
-					'system',
-				],
-			},
-		},
-		options: [
-			{
-				name: 'Cancel Background Job',
-				value: 'cancelBackgroundJob',
-				action: 'Cancel a background job',
-				description: 'Stops a pending or running job',
-			},
-			{
-				name: 'Create Notification',
-				value: 'createNotification',
-				action: 'Publish a dashboard notification',
-				description: 'Persists a notification and pushes it over the dashboard WebSocket to every connected client the audience covers',
-			},
-			{
-				name: 'Health',
-				value: 'health',
-				action: 'Health check',
-				description: 'Returns the health status of the Bifrost server',
-			},
-			{
-				name: 'Is Auth Enabled',
-				value: 'isAuthEnabled',
-				action: 'Check if authentication is enabled',
-				description: 'Returns whether authentication is enabled and if the current token is valid',
-			},
-			{
-				name: 'List Background Jobs',
-				value: 'listBackgroundJobs',
-				action: 'List background jobs',
-				description: 'Returns every pending or running background job, plus jobs that reached a terminal status (completed, failed, cancelled) within the window, newest first and capped at 50',
-			},
-			{
-				name: 'List Notifications',
-				value: 'listNotifications',
-				action: 'List dashboard notifications',
-				description: 'Returns notifications the caller is entitled to see, newest first',
-			},
-			{
-				name: 'Metrics',
-				value: 'metrics',
-				action: 'Prometheus metrics',
-				description: 'Returns Prometheus-formatted metrics for monitoring',
-			},
-			{
-				name: 'Version',
-				value: 'version',
-				action: 'Get version',
-				description: 'Returns the current Bifrost version information',
-			},
-			{
-				name: 'Who Am I',
-				value: 'whoAmI',
-				action: 'Describe the caller',
-				description: 'Returns who this request acts for and what it may read: whether a known user is identified, their user ID, whether anything narrows what the caller may read, and for a restricted caller which slice of the deployment they may see',
-			},
-		],
-		default: 'cancelBackgroundJob',
-	},
-	{
-		displayName: 'Operation',
-		name: 'operation',
-		type: 'options',
-		noDataExpression: true,
-		displayOptions: {
-			show: {
-				edition: [
-					'enterprise',
-				],
 				resource: [
 					'skill',
 				],
@@ -4086,100 +2054,6 @@ export const properties: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: {
 			show: {
-				edition: [
-					'oss',
-				],
-				resource: [
-					'skill',
-				],
-			},
-		},
-		options: [
-			{
-				name: 'Bump Catalog Version',
-				value: 'bumpCatalogVersion',
-				action: 'Bump all skills version',
-				description: 'Manually bumps the synthetic bifrost-all-skills plugin version as an escape hatch for marketplace refreshes',
-			},
-			{
-				name: 'Clean Up Orphan Files',
-				value: 'cleanupOrphanFiles',
-				action: 'Clean up orphan skill files',
-				description: 'Deletes uploaded files that are not attached to any skill version',
-			},
-			{
-				name: 'Create',
-				value: 'create',
-				action: 'Create skill',
-				description: 'Creates a new skill and immediately serves its first immutable version',
-			},
-			{
-				name: 'Delete',
-				value: 'delete',
-				action: 'Delete skill',
-				description: 'Deletes a skill and all of its versions',
-			},
-			{
-				name: 'Download',
-				value: 'download',
-				action: 'Download skill as ZIP',
-				description: 'Public ZIP download containing a single currently served skill',
-			},
-			{
-				name: 'Download All',
-				value: 'downloadAll',
-				action: 'Download all skills as ZIP',
-				description: 'Public ZIP download containing every currently served skill',
-			},
-			{
-				name: 'Get',
-				value: 'get',
-				action: 'Get skill',
-				description: 'Returns a skill by ID',
-			},
-			{
-				name: 'Get Catalog Version',
-				value: 'getCatalogVersion',
-				action: 'Get all skills version',
-				description: 'Returns the current version of the synthetic bifrost-all-skills marketplace plugin',
-			},
-			{
-				name: 'List',
-				value: 'list',
-				action: 'List skills',
-				description: 'Returns a paginated list of skills from the Skills Repository',
-			},
-			{
-				name: 'List Versions',
-				value: 'listVersions',
-				action: 'List skill versions',
-				description: 'Returns immutable version snapshots for a skill',
-			},
-			{
-				name: 'Shift Version',
-				value: 'shiftVersion',
-				action: 'Shift served skill version',
-				description: 'Changes the served version for a skill without deleting newer versions',
-			},
-			{
-				name: 'Update',
-				value: 'update',
-				action: 'Update skill',
-				description: 'Creates a new immutable skill version',
-			},
-		],
-		default: 'list',
-	},
-	{
-		displayName: 'Operation',
-		name: 'operation',
-		type: 'options',
-		noDataExpression: true,
-		displayOptions: {
-			show: {
-				edition: [
-					'enterprise',
-				],
 				resource: [
 					'agent',
 				],
@@ -4286,118 +2160,6 @@ export const properties: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: {
 			show: {
-				edition: [
-					'oss',
-				],
-				resource: [
-					'agent',
-				],
-			},
-		},
-		options: [
-			{
-				name: 'Create',
-				value: 'create',
-				action: 'Register agent',
-				description: 'Fetch and validate an upstream A2A v1 Agent Card, then persist the registration',
-			},
-			{
-				name: 'Delete',
-				value: 'delete',
-				action: 'Delete agent',
-				description: 'Remove the registration and its virtual key grants',
-			},
-			{
-				name: 'Delete History',
-				value: 'deleteHistory',
-				action: 'Delete agent history',
-				description: 'Delete selected logs and correlated stream events',
-			},
-			{
-				name: 'Delete Push Config',
-				value: 'deletePushConfig',
-				action: 'Delete stored push configuration',
-				description: 'Delete one downstream callback configuration by agent, task, and configuration ID',
-			},
-			{
-				name: 'Get',
-				value: 'get',
-				action: 'Get agent',
-				description: 'Read a registration with secret values redacted',
-			},
-			{
-				name: 'Get History Entry',
-				value: 'getHistoryEntry',
-				action: 'Get agent history entry',
-				description: 'Return log detail',
-			},
-			{
-				name: 'Get History Filter Data',
-				value: 'getHistoryFilterData',
-				action: 'Get agent history filter values',
-				description: 'Return up to 100 matching values per requested dimension',
-			},
-			{
-				name: 'History Histogram',
-				value: 'historyHistogram',
-				action: 'Get agent history histogram',
-				description: 'Returns operation counts in time buckets selected from the requested time range',
-			},
-			{
-				name: 'History Stats',
-				value: 'historyStats',
-				action: 'Get agent history statistics',
-				description: 'Returns counts, success rate as a percentage, and average latency in milliseconds',
-			},
-			{
-				name: 'Inspect',
-				value: 'inspect',
-				action: 'Inspect agent card',
-				description: 'Fetch and validate an upstream A2A v1 card without registering the agent',
-			},
-			{
-				name: 'List',
-				value: 'list',
-				action: 'List agents',
-				description: 'List all registrations, including disabled agents',
-			},
-			{
-				name: 'List History',
-				value: 'listHistory',
-				action: 'List agent history',
-				description: 'Search Agent Gateway operations and events',
-			},
-			{
-				name: 'List Push Configs',
-				value: 'listPushConfigs',
-				action: 'List stored push configurations',
-				description: 'List downstream callback configurations',
-			},
-			{
-				name: 'Top',
-				value: 'topAgents',
-				action: 'Get top agents',
-				description: 'Returns up to ten agents ranked by operation count',
-			},
-			{
-				name: 'Update',
-				value: 'update',
-				action: 'Replace agent',
-				description: 'Replace the full registration',
-			},
-		],
-		default: 'list',
-	},
-	{
-		displayName: 'Operation',
-		name: 'operation',
-		type: 'options',
-		noDataExpression: true,
-		displayOptions: {
-			show: {
-				edition: [
-					'enterprise',
-				],
 				resource: [
 					'relay',
 				],
@@ -4435,9 +2197,9 @@ export const properties: INodeProperties[] = [
 				description: 'Lists every configured relay with its credentials redacted',
 			},
 			{
-				name: 'List Access Profiles',
+				name: 'List Access Profiles (Enterprise)',
 				value: 'listAccessProfiles',
-				action: 'List access profiles granting a relay enterprise',
+				action: 'List access profiles granting a relay',
 				description: 'Reverse lookup for the relay\'s Access tab - which access-profile templates grant this relay, either by naming it or through allow-all',
 			},
 			{
@@ -4462,70 +2224,6 @@ export const properties: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: {
 			show: {
-				edition: [
-					'oss',
-				],
-				resource: [
-					'relay',
-				],
-			},
-		},
-		options: [
-			{
-				name: 'Create',
-				value: 'create',
-				action: 'Create relay',
-				description: 'Validates and stores a relay, then serves it at /relay/{name} immediately',
-			},
-			{
-				name: 'Delete',
-				value: 'delete',
-				action: 'Delete relay',
-				description: 'Removes the relay and stops serving /relay/{name}',
-			},
-			{
-				name: 'Fetch OpenAPI Spec',
-				value: 'fetchOpenApiSpec',
-				action: 'Fetch an openapi document for route import',
-				description: 'Fetches an OpenAPI or Swagger document (JSON or YAML) from spec_url and returns its text unparsed, with the URL it was read from after redirects, so the route import can read a document the browser cannot fetch itself',
-			},
-			{
-				name: 'Get',
-				value: 'get',
-				action: 'Get relay',
-				description: 'Returns one relay with its credentials redacted',
-			},
-			{
-				name: 'List',
-				value: 'list',
-				action: 'List relays',
-				description: 'Lists every configured relay with its credentials redacted',
-			},
-			{
-				name: 'Preview Usage',
-				value: 'previewUsage',
-				action: 'Preview relay usage',
-				description: 'Runs one hypothetical call through the same route matching and usage mapping the relay applies, so a mapping can be checked against a sample before it is saved',
-			},
-			{
-				name: 'Update',
-				value: 'update',
-				action: 'Update relay',
-				description: 'Replaces the relay\'s configuration',
-			},
-		],
-		default: 'list',
-	},
-	{
-		displayName: 'Operation',
-		name: 'operation',
-		type: 'options',
-		noDataExpression: true,
-		displayOptions: {
-			show: {
-				edition: [
-					'enterprise',
-				],
 				resource: [
 					'relayLog',
 				],
@@ -4584,70 +2282,6 @@ export const properties: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: {
 			show: {
-				edition: [
-					'oss',
-				],
-				resource: [
-					'relayLog',
-				],
-			},
-		},
-		options: [
-			{
-				name: 'Delete',
-				value: 'delete',
-				action: 'Delete relay logs',
-				description: 'Deletes relay log rows by ID, together with the job rows that settle them',
-			},
-			{
-				name: 'Get',
-				value: 'get',
-				action: 'Get relay log by ID',
-				description: 'Returns one relay log row, including request and response bodies and headers when content logging kept them',
-			},
-			{
-				name: 'Get Filter Data',
-				value: 'getFilterData',
-				action: 'Get relay log filter values',
-				description: 'Returns the distinct values seen in Relay Logs for each requested dimension, up to 100 per dimension',
-			},
-			{
-				name: 'Histogram',
-				value: 'histogram',
-				action: 'Get relay log histogram',
-				description: 'Buckets the rows matching the same filters as GET /api/relay-logs by time, with counts per status and cost per bucket',
-			},
-			{
-				name: 'List',
-				value: 'list',
-				action: 'Get relay logs',
-				description: 'Searches Relay Logs with filtering and pagination',
-			},
-			{
-				name: 'Stats',
-				value: 'stats',
-				action: 'Get relay log statistics',
-				description: 'Aggregates the rows matching the same filters as GET /api/relay-logs',
-			},
-			{
-				name: 'Top Endpoints',
-				value: 'topEndpoints',
-				action: 'Get top relays',
-				description: 'Ranks relays by call count over the rows matching the same filters as GET /api/relay-logs',
-			},
-		],
-		default: 'list',
-	},
-	{
-		displayName: 'Operation',
-		name: 'operation',
-		type: 'options',
-		noDataExpression: true,
-		displayOptions: {
-			show: {
-				edition: [
-					'enterprise',
-				],
 				resource: [
 					'newsFeed',
 				],
@@ -4706,70 +2340,6 @@ export const properties: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: {
 			show: {
-				edition: [
-					'oss',
-				],
-				resource: [
-					'newsFeed',
-				],
-			},
-		},
-		options: [
-			{
-				name: 'Create',
-				value: 'create',
-				action: 'Add a custom news feed',
-				description: 'Adds a custom RSS 2.0, RSS 1.0 or Atom feed, or a news listing page that publishes no feed (its article cards are read instead)',
-			},
-			{
-				name: 'Delete',
-				value: 'delete',
-				action: 'Delete a custom news feed',
-				description: 'Removes a custom feed',
-			},
-			{
-				name: 'Get Settings',
-				value: 'getSettings',
-				action: 'Get news settings',
-				description: 'Returns whether news is switched on for the gateway',
-			},
-			{
-				name: 'List',
-				value: 'list',
-				action: 'List news feeds',
-				description: 'Returns every configured news feed: the built-in catalog (Bifrost announcements, OpenAI, Anthropic, Gemini, Cursor) and any custom RSS or Atom feeds an administrator added',
-			},
-			{
-				name: 'List Items',
-				value: 'listItems',
-				action: 'List news items',
-				description: 'Fetches every enabled feed server-side, merges the entries and returns them newest first',
-			},
-			{
-				name: 'Update',
-				value: 'update',
-				action: 'Update a news feed',
-				description: 'Enables or disables a feed',
-			},
-			{
-				name: 'Update Settings',
-				value: 'updateSettings',
-				action: 'Turn news on or off',
-				description: 'Gateway-wide switch for the News tab',
-			},
-		],
-		default: 'list',
-	},
-	{
-		displayName: 'Operation',
-		name: 'operation',
-		type: 'options',
-		noDataExpression: true,
-		displayOptions: {
-			show: {
-				edition: [
-					'enterprise',
-				],
 				resource: [
 					'warp',
 				],
@@ -4858,100 +2428,6 @@ export const properties: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: {
 			show: {
-				edition: [
-					'oss',
-				],
-				resource: [
-					'warp',
-				],
-			},
-		},
-		options: [
-			{
-				name: 'Cancel Embedding Backfill',
-				value: 'cancelBackfill',
-				action: 'Cancel a warp log embedding backfill',
-				description: 'Administrators only: the local admin in OSS, Warp Update in enterprise',
-			},
-			{
-				name: 'Cancel Topic Clustering',
-				value: 'cancelTopicClustering',
-				action: 'Cancel warp topic clustering',
-				description: 'Stops the job named by ID, else the one in flight',
-			},
-			{
-				name: 'Delete Conversation',
-				value: 'deleteConversation',
-				action: 'Delete a warp conversation',
-				description: 'Permanently deletes one of the caller\'s threads',
-			},
-			{
-				name: 'Get Config',
-				value: 'getConfig',
-				action: 'Read warp configuration',
-				description: 'Returns Warp\'s settings for the settings page',
-			},
-			{
-				name: 'Get Conversation',
-				value: 'getConversation',
-				action: 'Read one warp conversation',
-				description: 'Returns one of the caller\'s threads with its transcript, bounded to the newest messages',
-			},
-			{
-				name: 'Get Embedding Backfill Status',
-				value: 'getBackfillStatus',
-				action: 'Read warp log embedding backfill progress',
-				description: 'Administrators only: the local admin in OSS, Warp Update in enterprise',
-			},
-			{
-				name: 'Get Log Index Status',
-				value: 'getLogIndexStatus',
-				action: 'Read warp semantic search index status',
-				description: 'A read-only summary for the chat panel: whether semantic log search is usable, and the latest backfill\'s progress when one exists',
-			},
-			{
-				name: 'Get Topic Clustering Status',
-				value: 'getTopicClusteringStatus',
-				action: 'Read warp topic clustering progress',
-				description: 'Returns the job named by ID, else the one in flight, else the latest of any status, so a reloaded page still shows how the last run ended',
-			},
-			{
-				name: 'List Conversations',
-				value: 'listConversations',
-				action: 'List the callers warp conversations',
-				description: 'Returns the caller\'s own threads, most recent first, without their messages',
-			},
-			{
-				name: 'Start Embedding Backfill',
-				value: 'startBackfill',
-				action: 'Start a warp log embedding backfill',
-				description: 'Administrators only: the local admin in OSS, Warp Update in enterprise',
-			},
-			{
-				name: 'Start Topic Clustering',
-				value: 'startTopicClustering',
-				action: 'Compute warp topic clusters',
-				description: 'Groups the indexed requests of a time window by meaning, names each group with Warp\'s model, and stores the result for Warp\'s list_topics tool',
-			},
-			{
-				name: 'Update Config',
-				value: 'updateConfig',
-				action: 'Update warp configuration',
-				description: 'Writes Warp\'s settings',
-			},
-		],
-		default: 'cancelBackfill',
-	},
-	{
-		displayName: 'Operation',
-		name: 'operation',
-		type: 'options',
-		noDataExpression: true,
-		displayOptions: {
-			show: {
-				edition: [
-					'enterprise',
-				],
 				resource: [
 					'oauth',
 				],
@@ -4992,52 +2468,6 @@ export const properties: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: {
 			show: {
-				edition: [
-					'oss',
-				],
-				resource: [
-					'oauth',
-				],
-			},
-		},
-		options: [
-			{
-				name: 'Get Config Status',
-				value: 'getConfigStatus',
-				action: 'Get oauth config status',
-				description: 'Retrieves the current status of an OAuth configuration',
-			},
-			{
-				name: 'List Sessions',
-				value: 'listSessions',
-				action: 'List oauth2 grants',
-				description: 'Lists the active OAuth2 grants Bifrost has issued to downstream /mcp clients and that are visible to the caller, filtered and paginated',
-			},
-			{
-				name: 'Revoke Config',
-				value: 'revokeConfig',
-				action: 'Revoke oauth config',
-				description: 'Revokes a server-level OAuth configuration and its associated access token',
-			},
-			{
-				name: 'Revoke Session',
-				value: 'revokeSession',
-				action: 'Revoke an oauth2 grant',
-				description: 'Revokes a downstream OAuth2 grant the caller can see',
-			},
-		],
-		default: 'getConfigStatus',
-	},
-	{
-		displayName: 'Operation',
-		name: 'operation',
-		type: 'options',
-		noDataExpression: true,
-		displayOptions: {
-			show: {
-				edition: [
-					'enterprise',
-				],
 				resource: [
 					'user',
 				],
@@ -5047,127 +2477,127 @@ export const properties: INodeProperties[] = [
 			{
 				name: 'Add Virtual Key',
 				value: 'addVirtualKey',
-				action: 'Mint an extra virtual key for a user enterprise',
+				action: 'Mint an extra virtual key for a user',
 				description: 'Issues an additional virtual key for the user',
 			},
 			{
 				name: 'Assign Role',
 				value: 'assignRole',
-				action: 'Assign role to user enterprise',
+				action: 'Assign role to user',
 				description: 'Assigns an RBAC role to a user',
 			},
 			{
 				name: 'Create',
 				value: 'create',
-				action: 'Create user enterprise',
+				action: 'Create user',
 				description: 'Manually creates a new user in the organization',
 			},
 			{
 				name: 'Delete',
 				value: 'delete',
-				action: 'Delete user enterprise',
+				action: 'Delete user',
 				description: 'Permanently removes a user from the organization',
 			},
 			{
 				name: 'Delete Access Profile Budget Override',
 				value: 'deleteAccessProfileBudgetOverride',
-				action: 'Remove a users access profile budget override enterprise',
+				action: 'Remove a users access profile budget override',
 				description: 'Removes any active override from the user\'s budget, so it is enforced against its base max_limit again',
 			},
 			{
 				name: 'Delete Access Profile Virtual Key',
 				value: 'deleteAccessProfileVirtualKey',
-				action: 'Delete a virtual key from a users access profile enterprise',
+				action: 'Delete a virtual key from a users access profile',
 				description: 'Delete a virtual key from a user\'s access profile',
 			},
 			{
 				name: 'Detach Access Profile',
 				value: 'detachAccessProfile',
-				action: 'Detach a users access profile enterprise',
+				action: 'Detach a users access profile',
 				description: 'Removes the profile from the user and deletes every virtual key it produced',
 			},
 			{
 				name: 'Get',
 				value: 'get',
-				action: 'Get user enterprise',
+				action: 'Get user',
 				description: 'Returns a single Enterprise user',
 			},
 			{
 				name: 'Get by Email',
 				value: 'getByEmail',
-				action: 'Get user by email enterprise',
+				action: 'Get user by email',
 				description: 'Returns a single Enterprise user resolved by URL-encoded email address',
 			},
 			{
 				name: 'Get Limits',
 				value: 'getLimits',
-				action: 'Get a users budgets and rate limits enterprise',
+				action: 'Get a users budgets and rate limits',
 				description: 'Returns what caps one person\'s spend: every access profile attached to the user, active or not, with its budgets and rate limit, and the per-provider and per-model budgets and rate limits under it',
 			},
 			{
 				name: 'Get My Limits',
 				value: 'getMyLimits',
-				action: 'Get your own budgets and rate limits enterprise',
+				action: 'Get your own budgets and rate limits',
 				description: 'Returns what caps one person\'s spend: every access profile attached to the user, active or not, with its budgets and rate limit, and the per-provider and per-model budgets and rate limits under it',
 			},
 			{
 				name: 'Get My Permissions',
 				value: 'getMyPermissions',
-				action: 'Get current user permissions enterprise',
+				action: 'Get current user permissions',
 				description: 'Returns the RBAC permissions for the authenticated user',
 			},
 			{
 				name: 'Get My Virtual Key Policy',
 				value: 'getMyVirtualKeyPolicy',
-				action: 'Get the calling users virtual key creation policy enterprise',
+				action: 'Get the calling users virtual key creation policy',
 				description: 'Resolves the access profile that would govern a virtual key the calling user creates, returning its name or none',
 			},
 			{
 				name: 'List',
 				value: 'list',
-				action: 'List users enterprise',
+				action: 'List users',
 				description: 'Returns a paginated list of users with optional search',
 			},
 			{
 				name: 'List Access Profiles',
 				value: 'listAccessProfiles',
-				action: 'List access profiles held by a user enterprise',
+				action: 'List access profiles held by a user',
 				description: 'List access profiles held by a user',
 			},
 			{
 				name: 'List Projects',
 				value: 'listProjects',
-				action: 'List a users projects enterprise',
+				action: 'List a users projects',
 				description: 'Returns the projects the named user belongs to, intersected with the projects the caller may see, so asking about a user reveals nothing the caller could not already read',
 			},
 			{
 				name: 'List Teams',
 				value: 'listTeams',
-				action: 'Get users teams enterprise',
+				action: 'Get users teams',
 				description: 'Returns the list of teams a user belongs to, including the membership source',
 			},
 			{
 				name: 'List Virtual Keys',
 				value: 'listVirtualKeys',
-				action: 'List virtual keys available to a user enterprise',
+				action: 'List virtual keys available to a user',
 				description: 'Returns every virtual key assigned to the user, independent of access profiles, so directly-assigned standalone keys are visible alongside profile-issued ones',
 			},
 			{
 				name: 'List Virtual Keys by Email',
 				value: 'listVirtualKeysByEmail',
-				action: 'Get users virtual keys by email enterprise',
+				action: 'Get users virtual keys by email',
 				description: 'Enterprise only',
 			},
 			{
 				name: 'Set Access Profile Budget Override',
 				value: 'setAccessProfileBudgetOverride',
-				action: 'Set a users access profile budget override enterprise',
+				action: 'Set a users access profile budget override',
 				description: 'Sets or replaces the spending override on one budget of a single user\'s copy of an access profile',
 			},
 			{
 				name: 'Set Teams',
 				value: 'setTeams',
-				action: 'Update users team assignments enterprise',
+				action: 'Update users team assignments',
 				description: 'Replaces the user\'s manual team assignments',
 			},
 		],
@@ -5180,9 +2610,6 @@ export const properties: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: {
 			show: {
-				edition: [
-					'enterprise',
-				],
 				resource: [
 					'role',
 				],
@@ -5192,61 +2619,61 @@ export const properties: INodeProperties[] = [
 			{
 				name: 'Create',
 				value: 'create',
-				action: 'Create role enterprise',
+				action: 'Create role',
 				description: 'Creates a custom role with the specified data access control scope',
 			},
 			{
 				name: 'Delete',
 				value: 'delete',
-				action: 'Delete role enterprise',
+				action: 'Delete role',
 				description: 'Deletes a custom role',
 			},
 			{
 				name: 'Get',
 				value: 'get',
-				action: 'Get role by ID enterprise',
+				action: 'Get role by ID',
 				description: 'Get role by ID',
 			},
 			{
 				name: 'Get Role Permissions',
 				value: 'getPermissions',
-				action: 'List permissions assigned to a role enterprise',
+				action: 'List permissions assigned to a role',
 				description: 'List permissions assigned to a role',
 			},
 			{
 				name: 'List',
 				value: 'list',
-				action: 'List roles enterprise',
+				action: 'List roles',
 				description: 'Returns all roles visible to the caller, scoped by data access control',
 			},
 			{
 				name: 'List Operations',
 				value: 'listOperations',
-				action: 'List RBAC operations enterprise',
+				action: 'List RBAC operations',
 				description: 'Returns the set of operation names that permissions can grant',
 			},
 			{
 				name: 'List Permissions',
 				value: 'listPermissions',
-				action: 'List all RBAC permissions enterprise',
+				action: 'List all RBAC permissions',
 				description: 'Returns every (resource, operation) pair that can be granted to a role',
 			},
 			{
 				name: 'List Resources',
 				value: 'listResources',
-				action: 'List RBAC resources enterprise',
+				action: 'List RBAC resources',
 				description: 'Returns the set of resource names that permissions can target',
 			},
 			{
 				name: 'Set Role Permissions',
 				value: 'setPermissions',
-				action: 'Replace the permission set on a role enterprise',
+				action: 'Replace the permission set on a role',
 				description: 'Replaces the permission set assigned to the role',
 			},
 			{
 				name: 'Update',
 				value: 'update',
-				action: 'Update role enterprise',
+				action: 'Update role',
 				description: 'Partial update',
 			},
 		],
@@ -5259,9 +2686,6 @@ export const properties: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: {
 			show: {
-				edition: [
-					'enterprise',
-				],
 				resource: [
 					'apiKey',
 				],
@@ -5271,31 +2695,31 @@ export const properties: INodeProperties[] = [
 			{
 				name: 'Create',
 				value: 'create',
-				action: 'Create an API key enterprise',
+				action: 'Create an API key',
 				description: 'Creates a management API key and returns its value',
 			},
 			{
 				name: 'Delete',
 				value: 'delete',
-				action: 'Delete an API key enterprise',
+				action: 'Delete an API key',
 				description: 'Permanently deletes an API key',
 			},
 			{
 				name: 'Get',
 				value: 'get',
-				action: 'Get an API key enterprise',
+				action: 'Get an API key',
 				description: 'Returns one API key by ID',
 			},
 			{
 				name: 'List',
 				value: 'list',
-				action: 'List API keys enterprise',
+				action: 'List API keys',
 				description: 'Returns the management API keys, including their scopes and expiry',
 			},
 			{
 				name: 'Update',
 				value: 'update',
-				action: 'Update an API key enterprise',
+				action: 'Update an API key',
 				description: 'Updates a key\'s name, description, scopes, or expiry',
 			},
 		],
@@ -5308,9 +2732,6 @@ export const properties: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: {
 			show: {
-				edition: [
-					'enterprise',
-				],
 				resource: [
 					'auditLog',
 				],
@@ -5320,31 +2741,31 @@ export const properties: INodeProperties[] = [
 			{
 				name: 'Export',
 				value: 'export',
-				action: 'Export audit logs enterprise',
+				action: 'Export audit logs',
 				description: 'Streams audit log events matching the supplied filters as a downloadable file',
 			},
 			{
 				name: 'Get',
 				value: 'get',
-				action: 'Get audit log by ID enterprise',
+				action: 'Get audit log by ID',
 				description: 'Retrieves a single audit log event by its unique ID, including its changes diff',
 			},
 			{
 				name: 'Get Filter Data',
 				value: 'getFilterData',
-				action: 'Get audit log filter data enterprise',
+				action: 'Get audit log filter data',
 				description: 'Returns the distinct values available for each audit log filter dimension, used to populate filter dropdowns in the dashboard',
 			},
 			{
 				name: 'List',
 				value: 'list',
-				action: 'List audit logs enterprise',
+				action: 'List audit logs',
 				description: 'Retrieves CADF-compliant audit log events with filtering, search, and pagination via query parameters',
 			},
 			{
 				name: 'Verify Signature',
 				value: 'verify',
-				action: 'Verify audit log signature enterprise',
+				action: 'Verify audit log signature',
 				description: 'Recomputes the HMAC-SHA256 signature for a single audit log event and compares it (in constant time) against the stored signature to detect tampering',
 			},
 		],
@@ -5357,9 +2778,6 @@ export const properties: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: {
 			show: {
-				edition: [
-					'enterprise',
-				],
 				resource: [
 					'businessUnit',
 				],
@@ -5369,85 +2787,85 @@ export const properties: INodeProperties[] = [
 			{
 				name: 'Assign User',
 				value: 'assignUser',
-				action: 'Assign user to business unit enterprise',
+				action: 'Assign user to business unit',
 				description: 'Assigns an existing user to the business unit',
 			},
 			{
 				name: 'Attach Customer',
 				value: 'attachCustomer',
-				action: 'Attach customers to a business unit enterprise',
+				action: 'Attach customers to a business unit',
 				description: 'Attach customers to a business unit',
 			},
 			{
 				name: 'Create',
 				value: 'create',
-				action: 'Create business unit enterprise',
+				action: 'Create business unit',
 				description: 'Creates a new business unit',
 			},
 			{
 				name: 'Create Governance',
 				value: 'createGovernance',
-				action: 'Create business unit governance enterprise',
+				action: 'Create business unit governance',
 				description: 'Configures budget and/or rate limit governance for a business unit',
 			},
 			{
 				name: 'Delete',
 				value: 'delete',
-				action: 'Delete business unit enterprise',
+				action: 'Delete business unit',
 				description: 'Deletes a business unit',
 			},
 			{
 				name: 'Delete Governance',
 				value: 'deleteGovernance',
-				action: 'Delete business unit governance enterprise',
+				action: 'Delete business unit governance',
 				description: 'Removes all budget and rate limit governance from a business unit',
 			},
 			{
 				name: 'Detach Customer',
 				value: 'detachCustomer',
-				action: 'Detach a customer from a business unit enterprise',
+				action: 'Detach a customer from a business unit',
 				description: 'Detach a customer from a business unit',
 			},
 			{
 				name: 'Get',
 				value: 'get',
-				action: 'Get business unit enterprise',
+				action: 'Get business unit',
 				description: 'Returns a specific business unit by ID, including governance and user count',
 			},
 			{
 				name: 'List',
 				value: 'list',
-				action: 'List business units enterprise',
+				action: 'List business units',
 				description: 'Returns a paginated list of business units, each with its user count',
 			},
 			{
 				name: 'List Customers',
 				value: 'listCustomers',
-				action: 'List customers attached to a business unit enterprise',
+				action: 'List customers attached to a business unit',
 				description: 'List customers attached to a business unit',
 			},
 			{
 				name: 'List Users',
 				value: 'listUsers',
-				action: 'List business unit users enterprise',
+				action: 'List business unit users',
 				description: 'Returns a paginated list of users that belong to the business unit, each with the provenance of its membership edge so a caller can tell an admin assignment apart from an identity-provider-synced one',
 			},
 			{
 				name: 'Remove User',
 				value: 'removeUser',
-				action: 'Remove user from business unit enterprise',
+				action: 'Remove user from business unit',
 				description: 'Removes a user\'s membership of the business unit',
 			},
 			{
 				name: 'Update',
 				value: 'update',
-				action: 'Update business unit enterprise',
+				action: 'Update business unit',
 				description: 'Updates the business unit name',
 			},
 			{
 				name: 'Update Governance',
 				value: 'updateGovernance',
-				action: 'Update business unit governance enterprise',
+				action: 'Update business unit governance',
 				description: 'Updates budget and/or rate limit governance for a business unit',
 			},
 		],
@@ -5460,9 +2878,6 @@ export const properties: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: {
 			show: {
-				edition: [
-					'enterprise',
-				],
 				resource: [
 					'project',
 				],
@@ -5472,55 +2887,55 @@ export const properties: INodeProperties[] = [
 			{
 				name: 'Add Members',
 				value: 'addMembers',
-				action: 'Add project members enterprise',
+				action: 'Add project members',
 				description: 'Adds users to the roster',
 			},
 			{
 				name: 'Create',
 				value: 'create',
-				action: 'Create project enterprise',
+				action: 'Create project',
 				description: 'Creates a project',
 			},
 			{
 				name: 'Delete',
 				value: 'delete',
-				action: 'Delete project enterprise',
+				action: 'Delete project',
 				description: 'Deletes the project with its providers, its caps, the spend recorded against them, and its roster',
 			},
 			{
 				name: 'Get',
 				value: 'get',
-				action: 'Get project enterprise',
+				action: 'Get project',
 				description: 'Returns one project with its caps, its provider and MCP access, and the part of its roster the caller may see',
 			},
 			{
 				name: 'List',
 				value: 'list',
-				action: 'List projects enterprise',
+				action: 'List projects',
 				description: 'Returns projects visible to the caller: those they created, those with no recorded creator, and those they belong to',
 			},
 			{
 				name: 'List Members',
 				value: 'listMembers',
-				action: 'List project members enterprise',
+				action: 'List project members',
 				description: 'Returns the roster with each member\'s caps, narrowed to what the caller\'s data access permits',
 			},
 			{
 				name: 'Remove Member',
 				value: 'removeMember',
-				action: 'Remove project member enterprise',
+				action: 'Remove project member',
 				description: 'Removes a member from the roster and deletes the caps derived for them',
 			},
 			{
 				name: 'Update',
 				value: 'update',
-				action: 'Update project enterprise',
+				action: 'Update project',
 				description: 'Applies a patch to the stored project',
 			},
 			{
 				name: 'Update Member',
 				value: 'updateMember',
-				action: 'Update project member caps enterprise',
+				action: 'Update project member caps',
 				description: 'Restates one member\'s caps in full: a source the body does not name loses its cap, and an empty body clears every cap the member holds',
 			},
 		],
@@ -5533,9 +2948,6 @@ export const properties: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: {
 			show: {
-				edition: [
-					'enterprise',
-				],
 				resource: [
 					'accessProfile',
 				],
@@ -5545,91 +2957,91 @@ export const properties: INodeProperties[] = [
 			{
 				name: 'Activate',
 				value: 'activate',
-				action: 'Activate access profile enterprise',
+				action: 'Activate access profile',
 				description: 'Sets the profile active',
 			},
 			{
 				name: 'Attach Roles',
 				value: 'attachRoles',
-				action: 'Attach roles to access profile enterprise',
+				action: 'Attach roles to access profile',
 				description: 'Attaches one or more roles',
 			},
 			{
 				name: 'Clone',
 				value: 'clone',
-				action: 'Clone an access profile enterprise',
+				action: 'Clone an access profile',
 				description: 'Creates a fresh copy of the profile under a new name',
 			},
 			{
 				name: 'Create',
 				value: 'create',
-				action: 'Create access profile enterprise',
+				action: 'Create access profile',
 				description: 'Creates a new access profile template',
 			},
 			{
 				name: 'Deactivate',
 				value: 'deactivate',
-				action: 'Deactivate access profile enterprise',
+				action: 'Deactivate access profile',
 				description: 'Sets the profile inactive',
 			},
 			{
 				name: 'Delete',
 				value: 'delete',
-				action: 'Delete access profile enterprise',
+				action: 'Delete access profile',
 				description: 'Blocked with 409 if any users still hold copies',
 			},
 			{
 				name: 'Detach Role',
 				value: 'detachRole',
-				action: 'Detach role from access profile enterprise',
+				action: 'Detach role from access profile',
 				description: 'Detach role from access profile',
 			},
 			{
 				name: 'Get',
 				value: 'get',
-				action: 'Get access profile by ID enterprise',
+				action: 'Get access profile by ID',
 				description: 'Returns the profile plus its role attachments and the count of users holding a copy',
 			},
 			{
 				name: 'Get Version',
 				value: 'getVersion',
-				action: 'Get a single version snapshot enterprise',
+				action: 'Get a single version snapshot',
 				description: 'Get a single version snapshot',
 			},
 			{
 				name: 'List',
 				value: 'list',
-				action: 'List access profiles enterprise',
+				action: 'List access profiles',
 				description: 'Returns access profiles visible to the caller',
 			},
 			{
 				name: 'List Audit Logs',
 				value: 'listAuditLogs',
-				action: 'List workspace wide audit log entries enterprise',
+				action: 'List workspace wide audit log entries',
 				description: 'List workspace-wide audit log entries',
 			},
 			{
 				name: 'List Profile Audit Logs',
 				value: 'listProfileAuditLogs',
-				action: 'List audit log entries for a single profile enterprise',
+				action: 'List audit log entries for a single profile',
 				description: 'List audit log entries for a single profile',
 			},
 			{
 				name: 'List Versions',
 				value: 'listVersions',
-				action: 'List version snapshots for an access profile enterprise',
+				action: 'List version snapshots for an access profile',
 				description: 'List version snapshots for an access profile',
 			},
 			{
 				name: 'Propagate',
 				value: 'propagate',
-				action: 'Propagate template changes to user copies enterprise',
+				action: 'Propagate template changes to user copies',
 				description: 'Pushes selected fields from the template to every user that holds a copy',
 			},
 			{
 				name: 'Update',
 				value: 'update',
-				action: 'Update access profile enterprise',
+				action: 'Update access profile',
 				description: 'Partial update',
 			},
 		],
@@ -5642,9 +3054,6 @@ export const properties: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: {
 			show: {
-				edition: [
-					'enterprise',
-				],
 				resource: [
 					'circuitBreaker',
 				],
@@ -5654,31 +3063,31 @@ export const properties: INodeProperties[] = [
 			{
 				name: 'Create Policy',
 				value: 'createPolicy',
-				action: 'Create circuit breaker policy enterprise',
+				action: 'Create circuit breaker policy',
 				description: 'Creates a new circuit breaker policy and immediately activates it in the running gateway',
 			},
 			{
 				name: 'Delete Policy',
 				value: 'deletePolicy',
-				action: 'Delete circuit breaker policy enterprise',
+				action: 'Delete circuit breaker policy',
 				description: 'Deletes a circuit breaker policy by name and removes it from the running gateway',
 			},
 			{
 				name: 'Get State',
 				value: 'getState',
-				action: 'Get circuit breaker state enterprise',
+				action: 'Get circuit breaker state',
 				description: 'Returns a snapshot of all currently-open circuits',
 			},
 			{
 				name: 'List Policies',
 				value: 'listPolicies',
-				action: 'List circuit breaker policies enterprise',
+				action: 'List circuit breaker policies',
 				description: 'Returns all circuit breaker policies defined in this workspace',
 			},
 			{
 				name: 'Update Policy',
 				value: 'updatePolicy',
-				action: 'Update circuit breaker policy enterprise',
+				action: 'Update circuit breaker policy',
 				description: 'Replaces a circuit breaker policy by name',
 			},
 		],
@@ -5691,9 +3100,6 @@ export const properties: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: {
 			show: {
-				edition: [
-					'enterprise',
-				],
 				resource: [
 					'adaptiveRouting',
 				],
@@ -5703,13 +3109,13 @@ export const properties: INodeProperties[] = [
 			{
 				name: 'Get Config',
 				value: 'getConfig',
-				action: 'Get adaptive routing settings enterprise',
+				action: 'Get adaptive routing settings',
 				description: 'Returns the adaptive routing settings in effect on this node',
 			},
 			{
 				name: 'Update Config',
 				value: 'updateConfig',
-				action: 'Update adaptive routing settings enterprise',
+				action: 'Update adaptive routing settings',
 				description: 'Replaces every adaptive routing setting and applies the change on every node in the cluster',
 			},
 		],
@@ -5722,9 +3128,6 @@ export const properties: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: {
 			show: {
-				edition: [
-					'enterprise',
-				],
 				resource: [
 					'vault',
 				],
@@ -5734,7 +3137,7 @@ export const properties: INodeProperties[] = [
 			{
 				name: 'Flush Cache',
 				value: 'flushCache',
-				action: 'Flush vault secret cache enterprise',
+				action: 'Flush vault secret cache',
 				description: 'Clears the in-memory vault secret cache so the next resolution of every vault.path reference re-fetches from the configured backend (AWS Secrets Manager, GCP Secret Manager, or HashiCorp Vault)',
 			},
 		],
