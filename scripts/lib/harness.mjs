@@ -178,6 +178,8 @@ export function executeContext({ parameters, credentials, items = [{ json: {} }]
 		getCredentials: async (type) => credentials[type],
 		getNode: () => ({ name: 'Test Node', type: 'test', typeVersion: 1, parameters: {}, ...node }),
 		continueOnFail: () => false,
+		getWorkflow: () => ({ id: 'wf-smoke', name: 'Smoke Workflow', active: false }),
+		getExecutionId: () => 'exec-smoke',
 		helpers: makeHelpers(credentials, items),
 		logger: { debug() {}, info() {}, warn() {}, error() {} },
 	};

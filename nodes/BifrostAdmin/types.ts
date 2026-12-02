@@ -1,4 +1,13 @@
-export type FieldKind = 'string' | 'number' | 'boolean' | 'json' | 'list' | 'dateTime' | 'options';
+export type FieldKind =
+	| 'string'
+	| 'number'
+	| 'boolean'
+	| 'json'
+	| 'list'
+	| 'dateTime'
+	| 'options'
+	/** Name/value pairs sent as one query parameter each, `api` being the prefix */
+	| 'prefixMap';
 
 export interface AdminField {
 	/** Name in the Bifrost API */

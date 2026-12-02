@@ -187,4 +187,12 @@ export const bifrostRequestOptions: INodeProperties[] = [
 		placeholder: '30m',
 		description: 'Session binding time to live, as a duration or seconds (x-bf-session-ttl)',
 	},
+	{
+		displayName: 'Tag Workflow and Execution',
+		name: 'tagExecution',
+		type: 'boolean',
+		default: true,
+		description:
+			'Whether to tag every request with the workflow name and ID as Bifrost dimensions and the execution ID as a log label, so logs and costs can be grouped by workflow',
+	},
 ];

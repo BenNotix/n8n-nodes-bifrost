@@ -209,7 +209,7 @@ function actionText(summary: string): string {
 // Field model
 // ---------------------------------------------------------------------------
 
-type Kind = 'string' | 'number' | 'boolean' | 'json' | 'list' | 'dateTime' | 'options';
+type Kind = 'string' | 'number' | 'boolean' | 'json' | 'list' | 'dateTime' | 'options' | 'prefixMap';
 type Location = 'path' | 'query' | 'header' | 'body';
 
 interface FieldSpec {
@@ -380,6 +380,8 @@ function analyse(resource: string, mapped: MappedOperation): OperationModel {
 
 	const params: Json[] = [...(entry.pathItem.parameters ?? []), ...(entry.op.parameters ?? [])].map((p) => resolve(p));
 	const query = params.filter((p) => p.in === 'query' && !String(p.name).includes('<'));
+	// metadata_<key>: one query parameter per metadata key, entered as name/value pairs
+	const prefixParams = params.filter((p) => p.in === 'query' && /^[a-z_]+<key>$/.test(String(p.name)));
 	const hasLimit = query.some((p) => p.name === 'limit');
 	const pagination: 'offset' | 'page' | undefined =
 		entry.method === 'get' && hasLimit ? (query.some((p) => p.name === 'offset') ? 'offset' : query.some((p) => p.name === 'page') ? 'page' : undefined) : undefined;
@@ -498,6 +500,35 @@ function analyse(resource: string, mapped: MappedOperation): OperationModel {
 			field.property.name = name;
 		}
 		seen.add(name);
+	}
+	for (const param of prefixParams) {
+		const prefix = String(param.name).replace('<key>', '');
+		const label = titleCase(prefix.replace(/_$/, ''));
+		collectionFields.push({
+			apiName: prefix,
+			location: 'query',
+			kind: 'prefixMap',
+			required: false,
+			property: {
+				displayName: label,
+				name: camelCase(prefix),
+				type: 'fixedCollection',
+				typeOptions: { multipleValues: true },
+				default: {},
+				placeholder: `Add ${label} Filter`,
+				description: `Matches log ${label.toLowerCase()} entries, for example workflow set by the n8n Bifrost nodes; every filter must match`,
+				options: [
+					{
+						displayName: 'Filter',
+						name: 'filter',
+						values: [
+							{ displayName: 'Key', name: 'key', type: 'string', default: '', placeholder: 'workflow' },
+							{ displayName: 'Value', name: 'value', type: 'string', default: '' },
+						],
+					},
+				],
+			},
+		});
 	}
 	collectionFields.sort((a, b) => compareText(String(a.property.displayName), String(b.property.displayName)));
 

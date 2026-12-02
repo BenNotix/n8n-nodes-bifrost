@@ -64,6 +64,7 @@ export async function inferenceSmoke(mock) {
 		check('additional body merged', request.body.seed === 7);
 		check('x-bf headers', request.headers['x-bf-cache-key'] === 'k' && request.headers['x-bf-lh-team'] === 'ops');
 		check('extra_fields kept in output', items[0]?.json.extra_fields?.provider === 'openai');
+		check('workflow and execution tagged by default', request.headers['x-bf-dim-workflow'] === 'Smoke Workflow' && request.headers['x-bf-dim-workflow-id'] === 'wf-smoke' && request.headers['x-bf-lh-execution'] === 'exec-smoke');
 	}
 	{
 		const { request } = await scenario('chat json', {
@@ -251,6 +252,19 @@ export async function inferenceSmoke(mock) {
 
 		result = await scenario('custom', { resource: 'custom', operation: 'request', method: 'POST', path: 'anthropic/v1/messages', query: '{"beta":"true"}', headers: '{"anthropic-version":"2023-06-01"}', body: '{"model":"claude"}', responseFormat: 'json' });
 		check('custom call', result.request.path === '/anthropic/v1/messages' && result.request.query.beta === 'true' && result.request.headers['anthropic-version'] === '2023-06-01' && result.request.body.model === 'claude');
+	}
+
+	console.log('Bifrost: workflow tags');
+	{
+		const file = await scenario('file list tagged', { resource: 'file', operation: 'list', provider: 'openai', limit: 1, after: '', filters: {} }, { body: { data: [] } });
+		check('tags on operations without Bifrost Options too', file.request.headers['x-bf-dim-workflow'] === 'Smoke Workflow');
+		const off = await scenario('tags off', { resource: 'embedding', operation: 'create', model: M('openai/text-embedding-3-small'), inputType: 'text', input: 'x', options: {}, bifrostOptions: { tagExecution: false } });
+		check('Tag Workflow and Execution can be turned off', off.request.headers['x-bf-dim-workflow'] === undefined && off.request.headers['x-bf-lh-execution'] === undefined);
+		mock.reply({ body: { data: [] } });
+		const context = executeContext({ parameters: { resource: 'model', operation: 'list', returnAll: true, filters: {} }, credentials });
+		context.getWorkflow = () => ({ id: 'wf-1', name: 'Rapport coûts' });
+		await run(Bifrost, context);
+		check('non-ASCII workflow names percent-encoded', mock.last().headers['x-bf-dim-workflow'] === encodeURIComponent('Rapport coûts'));
 	}
 
 	console.log('Bifrost: review regressions');

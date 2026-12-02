@@ -12276,6 +12276,38 @@ export const properties: INodeProperties[] = [
 				description: 'Maximum tokens filter',
 			},
 			{
+				displayName: 'Metadata',
+				name: 'metadata',
+				type: 'fixedCollection',
+				typeOptions: {
+					multipleValues: true,
+				},
+				default: {},
+				placeholder: 'Add Metadata Filter',
+				description: 'Matches log metadata entries, for example workflow set by the n8n Bifrost nodes; every filter must match',
+				options: [
+					{
+						displayName: 'Filter',
+						name: 'filter',
+						values: [
+							{
+								displayName: 'Key',
+								name: 'key',
+								type: 'string',
+								default: '',
+								placeholder: 'workflow',
+							},
+							{
+								displayName: 'Value',
+								name: 'value',
+								type: 'string',
+								default: '',
+							},
+						],
+					},
+				],
+			},
+			{
 				displayName: 'Min Cost',
 				name: 'minCost',
 				type: 'number',
@@ -12949,6 +12981,38 @@ export const properties: INodeProperties[] = [
 				description: 'Maximum tokens filter',
 			},
 			{
+				displayName: 'Metadata',
+				name: 'metadata',
+				type: 'fixedCollection',
+				typeOptions: {
+					multipleValues: true,
+				},
+				default: {},
+				placeholder: 'Add Metadata Filter',
+				description: 'Matches log metadata entries, for example workflow set by the n8n Bifrost nodes; every filter must match',
+				options: [
+					{
+						displayName: 'Filter',
+						name: 'filter',
+						values: [
+							{
+								displayName: 'Key',
+								name: 'key',
+								type: 'string',
+								default: '',
+								placeholder: 'workflow',
+							},
+							{
+								displayName: 'Value',
+								name: 'value',
+								type: 'string',
+								default: '',
+							},
+						],
+					},
+				],
+			},
+			{
 				displayName: 'Min Cost',
 				name: 'minCost',
 				type: 'number',
@@ -13320,6 +13384,38 @@ export const properties: INodeProperties[] = [
 				description: 'Maximum tokens filter',
 			},
 			{
+				displayName: 'Metadata',
+				name: 'metadata',
+				type: 'fixedCollection',
+				typeOptions: {
+					multipleValues: true,
+				},
+				default: {},
+				placeholder: 'Add Metadata Filter',
+				description: 'Matches log metadata entries, for example workflow set by the n8n Bifrost nodes; every filter must match',
+				options: [
+					{
+						displayName: 'Filter',
+						name: 'filter',
+						values: [
+							{
+								displayName: 'Key',
+								name: 'key',
+								type: 'string',
+								default: '',
+								placeholder: 'workflow',
+							},
+							{
+								displayName: 'Value',
+								name: 'value',
+								type: 'string',
+								default: '',
+							},
+						],
+					},
+				],
+			},
+			{
 				displayName: 'Min Cost',
 				name: 'minCost',
 				type: 'number',
@@ -13672,6 +13768,38 @@ export const properties: INodeProperties[] = [
 				type: 'number',
 				default: 0,
 				description: 'Maximum tokens filter',
+			},
+			{
+				displayName: 'Metadata',
+				name: 'metadata',
+				type: 'fixedCollection',
+				typeOptions: {
+					multipleValues: true,
+				},
+				default: {},
+				placeholder: 'Add Metadata Filter',
+				description: 'Matches log metadata entries, for example workflow set by the n8n Bifrost nodes; every filter must match',
+				options: [
+					{
+						displayName: 'Filter',
+						name: 'filter',
+						values: [
+							{
+								displayName: 'Key',
+								name: 'key',
+								type: 'string',
+								default: '',
+								placeholder: 'workflow',
+							},
+							{
+								displayName: 'Value',
+								name: 'value',
+								type: 'string',
+								default: '',
+							},
+						],
+					},
+				],
 			},
 			{
 				displayName: 'Min Cost',
@@ -14030,6 +14158,38 @@ export const properties: INodeProperties[] = [
 				type: 'number',
 				default: 0,
 				description: 'Maximum tokens filter',
+			},
+			{
+				displayName: 'Metadata',
+				name: 'metadata',
+				type: 'fixedCollection',
+				typeOptions: {
+					multipleValues: true,
+				},
+				default: {},
+				placeholder: 'Add Metadata Filter',
+				description: 'Matches log metadata entries, for example workflow set by the n8n Bifrost nodes; every filter must match',
+				options: [
+					{
+						displayName: 'Filter',
+						name: 'filter',
+						values: [
+							{
+								displayName: 'Key',
+								name: 'key',
+								type: 'string',
+								default: '',
+								placeholder: 'workflow',
+							},
+							{
+								displayName: 'Value',
+								name: 'value',
+								type: 'string',
+								default: '',
+							},
+						],
+					},
+				],
 			},
 			{
 				displayName: 'Min Cost',
@@ -14431,6 +14591,38 @@ export const properties: INodeProperties[] = [
 				type: 'number',
 				default: 0,
 				description: 'Maximum tokens filter',
+			},
+			{
+				displayName: 'Metadata',
+				name: 'metadata',
+				type: 'fixedCollection',
+				typeOptions: {
+					multipleValues: true,
+				},
+				default: {},
+				placeholder: 'Add Metadata Filter',
+				description: 'Matches log metadata entries, for example workflow set by the n8n Bifrost nodes; every filter must match',
+				options: [
+					{
+						displayName: 'Filter',
+						name: 'filter',
+						values: [
+							{
+								displayName: 'Key',
+								name: 'key',
+								type: 'string',
+								default: '',
+								placeholder: 'workflow',
+							},
+							{
+								displayName: 'Value',
+								name: 'value',
+								type: 'string',
+								default: '',
+							},
+						],
+					},
+				],
 			},
 			{
 				displayName: 'Min Cost',
@@ -14848,6 +15040,38 @@ export const properties: INodeProperties[] = [
 				type: 'number',
 				default: 0,
 				description: 'Maximum tokens filter',
+			},
+			{
+				displayName: 'Metadata',
+				name: 'metadata',
+				type: 'fixedCollection',
+				typeOptions: {
+					multipleValues: true,
+				},
+				default: {},
+				placeholder: 'Add Metadata Filter',
+				description: 'Matches log metadata entries, for example workflow set by the n8n Bifrost nodes; every filter must match',
+				options: [
+					{
+						displayName: 'Filter',
+						name: 'filter',
+						values: [
+							{
+								displayName: 'Key',
+								name: 'key',
+								type: 'string',
+								default: '',
+								placeholder: 'workflow',
+							},
+							{
+								displayName: 'Value',
+								name: 'value',
+								type: 'string',
+								default: '',
+							},
+						],
+					},
+				],
 			},
 			{
 				displayName: 'Min Cost',

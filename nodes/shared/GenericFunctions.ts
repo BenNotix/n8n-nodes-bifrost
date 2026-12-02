@@ -24,6 +24,38 @@ export type BifrostContext =
 
 export const ENTERPRISE_ONLY_MESSAGE = 'This operation requires Bifrost Enterprise';
 
+/**
+ * Headers added to every inference request of one node run (workflow and
+ * execution tags), keyed by the node's execution context.
+ */
+const requestTags = new WeakMap<object, Record<string, string>>();
+
+export function setRequestTags(context: object, tags: Record<string, string> | undefined): void {
+	if (tags && Object.keys(tags).length > 0) requestTags.set(context, tags);
+	else requestTags.delete(context);
+}
+
+/**
+ * Workflow and execution tags for Bifrost: the workflow as dimensions
+ * (x-bf-dim-*: logs, traces, and metrics labels when configured), the
+ * execution as a log label only (x-bf-lh-*), since one value per run would
+ * flood metrics.
+ */
+export function executionTagHeaders(context: {
+	getWorkflow(): { id?: string | number; name?: string };
+	getExecutionId(): string | undefined;
+}): Record<string, string> {
+	const headers: Record<string, string> = {};
+	const workflow = context.getWorkflow();
+	if (workflow.name) headers['x-bf-dim-workflow'] = headerValue(workflow.name);
+	if (workflow.id !== undefined && workflow.id !== '') {
+		headers['x-bf-dim-workflow-id'] = headerValue(String(workflow.id));
+	}
+	const executionId = context.getExecutionId();
+	if (executionId) headers['x-bf-lh-execution'] = headerValue(String(executionId));
+	return headers;
+}
+
 export interface BifrostRequestOptions {
 	body?: IDataObject | IDataObject[] | Buffer | string;
 	qs?: IDataObject;
@@ -158,7 +190,10 @@ export async function bifrostApiRequest(
 	const request: IHttpRequestOptions = {
 		method,
 		url,
-		headers: { ...(options.headers ?? {}) },
+		headers: {
+			...(credentialType === 'bifrostApi' ? (requestTags.get(this) ?? {}) : {}),
+			...(options.headers ?? {}),
+		},
 		json: options.encoding === undefined && !isRawBody,
 		skipSslCertificateValidation: credentials.ignoreSslIssues === true,
 		arrayFormat: 'repeat',

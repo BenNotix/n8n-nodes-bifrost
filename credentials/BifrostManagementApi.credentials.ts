@@ -14,7 +14,10 @@ export class BifrostManagementApi implements ICredentialType {
 
 	documentationUrl = 'https://github.com/BenNotix/n8n-nodes-bifrost?tab=readme-ov-file#credentials';
 
-	icon: Icon = { light: 'file:../icons/bifrost.svg', dark: 'file:../icons/bifrost.dark.svg' };
+	icon: Icon = {
+		light: 'file:../icons/bifrost-symbol.svg',
+		dark: 'file:../icons/bifrost-symbol.dark.svg',
+	};
 
 	properties: INodeProperties[] = [
 		{

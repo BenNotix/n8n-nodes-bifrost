@@ -6,6 +6,7 @@ import type {
 } from 'n8n-workflow';
 import { NodeApiError, NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
 
+import { executionTagHeaders, setRequestTags } from '../shared/GenericFunctions';
 import { searchModels } from '../shared/models';
 import { runOperation } from './actions';
 import {
@@ -53,7 +54,10 @@ export class Bifrost implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'Bifrost',
 		name: 'bifrost',
-		icon: { light: 'file:../../icons/bifrost.svg', dark: 'file:../../icons/bifrost.dark.svg' },
+		icon: {
+			light: 'file:../../icons/bifrost-symbol.svg',
+			dark: 'file:../../icons/bifrost-symbol.dark.svg',
+		},
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
@@ -139,6 +143,13 @@ export class Bifrost implements INodeType {
 			try {
 				const resource = this.getNodeParameter('resource', i) as string;
 				const operation = this.getNodeParameter('operation', i) as string;
+				const bifrostOptions = this.getNodeParameter('bifrostOptions', i, {}) as {
+					tagExecution?: boolean;
+				};
+				setRequestTags(
+					this,
+					bifrostOptions.tagExecution === false ? undefined : executionTagHeaders(this),
+				);
 				const results = await runOperation(this, i, resource, operation);
 				for (const result of results) {
 					returnData.push({ ...result, pairedItem: { item: i } });
@@ -156,6 +167,7 @@ export class Bifrost implements INodeType {
 			}
 		}
 
+		setRequestTags(this, undefined);
 		return [returnData];
 	}
 }

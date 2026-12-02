@@ -4927,6 +4927,13 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 			{
+				api: 'metadata_',
+				field: 'metadata',
+				in: 'query',
+				kind: 'prefixMap',
+				top: false,
+			},
+			{
 				api: 'min_cost',
 				field: 'minCost',
 				in: 'query',
@@ -5447,6 +5454,13 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 			{
+				api: 'metadata_',
+				field: 'metadata',
+				in: 'query',
+				kind: 'prefixMap',
+				top: false,
+			},
+			{
 				api: 'min_cost',
 				field: 'minCost',
 				in: 'query',
@@ -5770,6 +5784,13 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 			{
+				api: 'metadata_',
+				field: 'metadata',
+				in: 'query',
+				kind: 'prefixMap',
+				top: false,
+			},
+			{
 				api: 'min_cost',
 				field: 'minCost',
 				in: 'query',
@@ -6079,6 +6100,13 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 			{
+				api: 'metadata_',
+				field: 'metadata',
+				in: 'query',
+				kind: 'prefixMap',
+				top: false,
+			},
+			{
 				api: 'min_cost',
 				field: 'minCost',
 				in: 'query',
@@ -6378,6 +6406,13 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				field: 'maxTokens',
 				in: 'query',
 				kind: 'number',
+				top: false,
+			},
+			{
+				api: 'metadata_',
+				field: 'metadata',
+				in: 'query',
+				kind: 'prefixMap',
 				top: false,
 			},
 			{
@@ -6683,6 +6718,13 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 			{
+				api: 'metadata_',
+				field: 'metadata',
+				in: 'query',
+				kind: 'prefixMap',
+				top: false,
+			},
+			{
 				api: 'min_cost',
 				field: 'minCost',
 				in: 'query',
@@ -6978,6 +7020,13 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 			{
+				api: 'metadata_',
+				field: 'metadata',
+				in: 'query',
+				kind: 'prefixMap',
+				top: false,
+			},
+			{
 				api: 'min_cost',
 				field: 'minCost',
 				in: 'query',
@@ -7270,6 +7319,13 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				field: 'maxTokens',
 				in: 'query',
 				kind: 'number',
+				top: false,
+			},
+			{
+				api: 'metadata_',
+				field: 'metadata',
+				in: 'query',
+				kind: 'prefixMap',
 				top: false,
 			},
 			{
@@ -7575,6 +7631,13 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 			{
+				api: 'metadata_',
+				field: 'metadata',
+				in: 'query',
+				kind: 'prefixMap',
+				top: false,
+			},
+			{
 				api: 'min_cost',
 				field: 'minCost',
 				in: 'query',
@@ -7870,6 +7933,13 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 			{
+				api: 'metadata_',
+				field: 'metadata',
+				in: 'query',
+				kind: 'prefixMap',
+				top: false,
+			},
+			{
 				api: 'min_cost',
 				field: 'minCost',
 				in: 'query',
@@ -8162,6 +8232,13 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				field: 'maxTokens',
 				in: 'query',
 				kind: 'number',
+				top: false,
+			},
+			{
+				api: 'metadata_',
+				field: 'metadata',
+				in: 'query',
+				kind: 'prefixMap',
 				top: false,
 			},
 			{
@@ -8467,6 +8544,13 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 			{
+				api: 'metadata_',
+				field: 'metadata',
+				in: 'query',
+				kind: 'prefixMap',
+				top: false,
+			},
+			{
 				api: 'min_cost',
 				field: 'minCost',
 				in: 'query',
@@ -8759,6 +8843,13 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				field: 'maxTokens',
 				in: 'query',
 				kind: 'number',
+				top: false,
+			},
+			{
+				api: 'metadata_',
+				field: 'metadata',
+				in: 'query',
+				kind: 'prefixMap',
 				top: false,
 			},
 			{
@@ -9057,6 +9148,13 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 			{
+				api: 'metadata_',
+				field: 'metadata',
+				in: 'query',
+				kind: 'prefixMap',
+				top: false,
+			},
+			{
 				api: 'min_cost',
 				field: 'minCost',
 				in: 'query',
@@ -9352,6 +9450,13 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				top: false,
 			},
 			{
+				api: 'metadata_',
+				field: 'metadata',
+				in: 'query',
+				kind: 'prefixMap',
+				top: false,
+			},
+			{
 				api: 'min_cost',
 				field: 'minCost',
 				in: 'query',
@@ -9644,6 +9749,13 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				field: 'maxTokens',
 				in: 'query',
 				kind: 'number',
+				top: false,
+			},
+			{
+				api: 'metadata_',
+				field: 'metadata',
+				in: 'query',
+				kind: 'prefixMap',
 				top: false,
 			},
 			{
@@ -9946,6 +10058,13 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				field: 'maxTokens',
 				in: 'query',
 				kind: 'number',
+				top: false,
+			},
+			{
+				api: 'metadata_',
+				field: 'metadata',
+				in: 'query',
+				kind: 'prefixMap',
 				top: false,
 			},
 			{
@@ -10266,6 +10385,13 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 				field: 'maxTokens',
 				in: 'query',
 				kind: 'number',
+				top: false,
+			},
+			{
+				api: 'metadata_',
+				field: 'metadata',
+				in: 'query',
+				kind: 'prefixMap',
 				top: false,
 			},
 			{

@@ -61,6 +61,19 @@ function numberFilters(filters: IDataObject, names: string[]): IDataObject {
 	return qs;
 }
 
+/** Log metadata filters (metadata_KEY=value), e.g. the workflow tag set by the n8n Bifrost nodes. */
+function metadataFilters(filters: IDataObject): IDataObject {
+	const qs: IDataObject = {};
+	const entries = (
+		filters.metadata as { filter?: Array<{ key?: string; value?: string }> } | undefined
+	)?.filter;
+	for (const entry of entries ?? []) {
+		const key = (entry.key ?? '').trim();
+		if (key !== '') qs[`metadata_${key}`] = entry.value ?? '';
+	}
+	return qs;
+}
+
 const STREAMS: Record<Exclude<EventName, 'budgetThreshold'>, Stream> = {
 	newLog: {
 		path: '/api/logs',
@@ -80,6 +93,7 @@ const STREAMS: Record<Exclude<EventName, 'budgetThreshold'>, Stream> = {
 				'customer_ids',
 			]),
 			...numberFilters(filters, ['min_cost', 'min_latency']),
+			...metadataFilters(filters),
 		}),
 		pending: (item) => item.status === 'processing',
 	},
@@ -325,7 +339,10 @@ export class BifrostPollingTrigger implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'Bifrost Polling Trigger',
 		name: 'bifrostPollingTrigger',
-		icon: { light: 'file:../../icons/bifrost.svg', dark: 'file:../../icons/bifrost.dark.svg' },
+		icon: {
+			light: 'file:../../icons/bifrost-symbol.svg',
+			dark: 'file:../../icons/bifrost-symbol.dark.svg',
+		},
 		group: ['trigger'],
 		version: 1,
 		subtitle: '={{$parameter["event"]}}',
@@ -397,6 +414,32 @@ export class BifrostPollingTrigger implements INodeType {
 						type: 'string',
 						default: '',
 						hint: 'Comma-separated list',
+					},
+					{
+						displayName: 'Metadata',
+						name: 'metadata',
+						type: 'fixedCollection',
+						typeOptions: { multipleValues: true },
+						default: {},
+						placeholder: 'Add Metadata Filter',
+						description:
+							'Log metadata to match, for example workflow = the workflow name set by the n8n Bifrost nodes; every filter must match',
+						options: [
+							{
+								displayName: 'Filter',
+								name: 'filter',
+								values: [
+									{
+										displayName: 'Key',
+										name: 'key',
+										type: 'string',
+										default: '',
+										placeholder: 'workflow',
+									},
+									{ displayName: 'Value', name: 'value', type: 'string', default: '' },
+								],
+							},
+						],
 					},
 					{
 						displayName: 'Minimum Cost',

@@ -100,7 +100,10 @@ export class BifrostTrigger implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'Bifrost Trigger',
 		name: 'bifrostTrigger',
-		icon: { light: 'file:../../icons/bifrost.svg', dark: 'file:../../icons/bifrost.dark.svg' },
+		icon: {
+			light: 'file:../../icons/bifrost-symbol.svg',
+			dark: 'file:../../icons/bifrost-symbol.dark.svg',
+		},
 		group: ['trigger'],
 		version: 1,
 		subtitle: '={{$parameter["events"].join(", ")}}',

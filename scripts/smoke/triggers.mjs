@@ -195,6 +195,9 @@ export async function triggerSmoke(mock) {
 		serve('/api/logs', 'logs', 'timestamp', 'start_time', rows);
 		check('first poll only sets the cursor', (await poller.poll.call(pollContext(params, data))) === null);
 		check('filters sent on GET /api/logs', mock.requests[0].query.status === 'error' && mock.requests[0].query.min_cost === '0.5');
+		const tagged = { event: 'newLog', logFilters: { metadata: { filter: [{ key: 'workflow', value: 'Orders' }] } }, maxItems: 10 };
+		await poller.poll.call(pollContext(tagged, {}, 'manual'));
+		check('log trigger filters on metadata', mock.last().query.metadata_workflow === 'Orders');
 		rows.push({ id: 'l2', timestamp: at(1), status: 'success' }, { id: 'l3', timestamp: at(1), status: 'success' }, { id: 'slow', timestamp: at(1, 30), status: 'processing' });
 		const second = await poller.poll.call(pollContext(params, data));
 		check('new entries emitted oldest first, unfinished ones held back', second?.[0]?.map((i) => i.json.id).join() === 'l2,l3', JSON.stringify(second?.[0]?.map((i) => i.json.id)));

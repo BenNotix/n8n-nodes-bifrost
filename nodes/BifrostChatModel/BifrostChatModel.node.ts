@@ -10,7 +10,7 @@ import { NodeConnectionTypes } from 'n8n-workflow';
 import type { BifrostRequestHeaderOptions } from '../shared/GenericFunctions';
 import {
 	buildBifrostHeaders,
-	headerValue,
+	executionTagHeaders,
 	normalizeBaseUrl,
 	splitList,
 } from '../shared/GenericFunctions';
@@ -41,7 +41,10 @@ export class BifrostChatModel implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'Bifrost Chat Model',
 		name: 'bifrostChatModel',
-		icon: { light: 'file:../../icons/bifrost.svg', dark: 'file:../../icons/bifrost.dark.svg' },
+		icon: {
+			light: 'file:../../icons/bifrost-symbol.svg',
+			dark: 'file:../../icons/bifrost-symbol.dark.svg',
+		},
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["model"].value}}',
@@ -184,17 +187,7 @@ export class BifrostChatModel implements INodeType {
 				placeholder: 'Add Bifrost Option',
 				default: {},
 				description: 'Gateway features controlled per request with x-bf-* headers',
-				options: [
-					...bifrostRequestOptions,
-					{
-						displayName: 'Tag Workflow and Execution',
-						name: 'tagExecution',
-						type: 'boolean',
-						default: true,
-						description:
-							'Whether to tag every request with the workflow name, workflow identifier and execution identifier, so Bifrost logs can be traced back to n8n',
-					},
-				],
+				options: bifrostRequestOptions,
 			},
 		],
 	};
@@ -221,11 +214,7 @@ export class BifrostChatModel implements INodeType {
 			if (header.name) headers[header.name] = header.value ?? '';
 		}
 		if (bifrostOptions.tagExecution !== false) {
-			const workflow = this.getWorkflow();
-			if (workflow.name) headers['x-bf-lh-workflow'] = headerValue(workflow.name);
-			if (workflow.id) headers['x-bf-lh-workflow-id'] = headerValue(String(workflow.id));
-			const executionId = this.getExecutionId();
-			if (executionId) headers['x-bf-lh-execution'] = headerValue(String(executionId));
+			Object.assign(headers, executionTagHeaders(this));
 		}
 		Object.assign(headers, buildBifrostHeaders(bifrostOptions));
 

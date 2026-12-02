@@ -259,6 +259,9 @@ try {
 				tagged = logs?.find((item) => JSON.stringify(item.json.metadata ?? {}).includes(`exec-${suffix}`));
 			}
 			check('Bifrost log carries the workflow and execution tags', tagged !== undefined, logs?.slice(0, 2).map((item) => item.json.metadata));
+			check('workflow dimensions stored in the log metadata', tagged?.json.metadata?.workflow === 'n8n live test' && tagged?.json.metadata?.['workflow-id'] === `wf-${suffix}`, tagged?.json.metadata);
+			const byWorkflow = await admin({ resource: 'log', operation: 'list', returnAll: true, filters: { metadata: { filter: [{ key: 'workflow-id', value: `wf-${suffix}` }] } } }, 'log list by workflow');
+			check('logs filtered by workflow metadata', (byWorkflow?.length ?? 0) >= 1 && byWorkflow.every((item) => item.json.metadata?.['workflow-id'] === `wf-${suffix}`), byWorkflow?.length);
 		}
 	} else {
 		console.log('Inference skipped: set BIFROST_VK and BIFROST_LIVE_MODEL');

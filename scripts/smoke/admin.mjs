@@ -203,6 +203,16 @@ export async function adminSmoke(mock) {
 		check('explode=false array query sent comma-separated', mock.last().query.keys === 'a,b', mock.last().query.keys);
 	}
 
+	{
+		mock.reset();
+		mock.reply({ body: { logs: [], pagination: { total_count: 0 } } });
+		await exec({ edition: 'oss', resource: 'log', operation: 'list', returnAll: false, limit: 5, filters: { metadata: { filter: [{ key: 'workflow', value: 'Orders' }, { key: 'team', value: 'ops' }] } } });
+		check('metadata filters sent as metadata_KEY', mock.last().query.metadata_workflow === 'Orders' && mock.last().query.metadata_team === 'ops', mock.last().query);
+		mock.reply({ body: { total_requests: 1 } });
+		await exec({ edition: 'oss', resource: 'log', operation: 'stats', filters: { metadata: { filter: [{ key: 'workflow', value: 'Orders' }] } } });
+		check('metadata filter on log stats (cost per workflow)', mock.last().path === '/api/logs/stats' && mock.last().query.metadata_workflow === 'Orders');
+	}
+
 	console.log('Bifrost Admin: pagination, Enterprise hint, custom call');
 	{
 		mock.reset();

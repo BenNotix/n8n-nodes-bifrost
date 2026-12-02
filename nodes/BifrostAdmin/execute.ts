@@ -82,6 +82,15 @@ function buildRequest(ctx: IExecuteFunctions, operation: AdminOperation, i: numb
 			path = path.replace(`{${field.api}}`, pathValues[field.api]);
 			continue;
 		}
+		if (field.kind === 'prefixMap') {
+			const entries = (raw as { filter?: Array<{ key?: string; value?: string }> } | undefined)
+				?.filter;
+			for (const entry of entries ?? []) {
+				const key = (entry.key ?? '').trim();
+				if (key !== '') qs[`${field.api}${key}`] = entry.value ?? '';
+			}
+			continue;
+		}
 		const value = convert(ctx, field, raw, i);
 		if (value === undefined) continue;
 		if (field.in === 'query')
