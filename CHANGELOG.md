@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.1.1] - 2026-12-02
+
+### Changed
+
+- Bifrost Admin: the node creator lists each action once (it showed 673 entries for 378
+  operations). The Edition selector is removed: Enterprise-only resources and operations are
+  labelled *(Enterprise)* instead. Existing workflows keep working.
+
 ## [1.1.0] - 2026-12-02
 
 ### Added
