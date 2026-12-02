@@ -74,15 +74,23 @@ Connect **Bifrost Chat Model** to the Chat Model input of an AI Agent, a chain o
 | Prompt ID, Prompt Version (prompts plugin) | `x-bf-prompt-id`, `x-bf-prompt-version` |
 | MCP Clients to Include, MCP Tools to Include | `x-bf-mcp-include-clients`, `x-bf-mcp-include-tools` |
 | Disable Content Logging | `x-bf-disable-content-logging` |
-| Tag Workflow and Execution (on by default) | `x-bf-lh-workflow`, `x-bf-lh-workflow-id`, `x-bf-lh-execution` |
+| Tag Workflow and Execution (on by default) | `x-bf-dim-workflow`, `x-bf-dim-workflow-id`, `x-bf-lh-execution` |
 
-With **Tag Workflow and Execution** on, every request carries the workflow name, workflow ID and execution ID, so you can find in the Bifrost logs which n8n run made a call.
+### Analytics per workflow
+
+With **Tag Workflow and Execution** (on by default, in the Chat Model and the Bifrost node), every request carries the workflow name and ID as Bifrost **dimensions** and the execution ID as a **log label**. A single credential and virtual key can then serve every workflow, and Bifrost still tells them apart:
+
+- In the Bifrost logs, each entry gets `workflow`, `workflow-id` and `execution` in its metadata.
+- Dimensions also reach OpenTelemetry and Datadog spans, and Prometheus when `workflow` is declared as a custom label. The execution ID stays a log label on purpose: one value per run would flood metrics.
+- **Bifrost Admin > Log** (List, Stats, histograms, rankings, dashboard) and the **New Log Entry** trigger filter on metadata: add a **Metadata** filter `workflow` = `My workflow` to get the requests, tokens and cost of one workflow.
+
+Calls made outside these nodes (the built-in OpenAI nodes pointed at Bifrost, n8n Agents) cannot send per-workflow headers: route them through the Bifrost nodes to keep this breakdown.
 
 **Embeddings**: the n8n AI SDK for community nodes has no embeddings provider yet, so there is no Embeddings sub-node. Use **Bifrost > Embedding > Create**, or the built-in **Embeddings OpenAI** node with a custom base URL set to `<bifrost url>/v1` and your virtual key as the API key.
 
 ## Bifrost (inference)
 
-Credential: Bifrost API. Usable as an AI agent tool. Responses keep Bifrost's `extra_fields` (provider, resolved model, latency, fallback and cache details). Requests are never streamed. Generation operations accept the same **Bifrost Options** as the Chat Model and an **Additional Body Fields (JSON)** escape hatch for provider-specific parameters.
+Credential: Bifrost API. Usable as an AI agent tool. Responses keep Bifrost's `extra_fields` (provider, resolved model, latency, fallback and cache details). Requests are never streamed. Every request is tagged with the workflow and execution (see [Analytics per workflow](#analytics-per-workflow)). Generation operations accept the same **Bifrost Options** as the Chat Model and an **Additional Body Fields (JSON)** escape hatch for provider-specific parameters.
 
 | Resource | Operations | Routes |
 | --- | --- | --- |
@@ -205,7 +213,7 @@ Polls the management API and emits each new element once. A timestamp cursor and
 
 | Event | Source | Filters |
 | --- | --- | --- |
-| New Log Entry | `GET /api/logs` | status, providers, models, virtual keys, teams, customers, minimum cost, minimum latency |
+| New Log Entry | `GET /api/logs` | status, providers, models, virtual keys, teams, customers, minimum cost, minimum latency, metadata (for example the workflow) |
 | New MCP Tool Call | `GET /api/mcp-logs` | tools, servers, status, virtual keys, minimum latency |
 | New Audit Event (Enterprise) | `GET /api/governance/audit-logs` | action, outcome, severity, event name, target type |
 | Webhook Delivery Failed | `GET /api/webhooks/deliveries` | outcomes (failed attempts only by default), endpoints, events |

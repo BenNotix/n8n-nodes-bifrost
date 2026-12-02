@@ -4,6 +4,21 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-02
+
+### Added
+
+- The Bifrost node tags every request with the workflow and execution, like the Chat Model,
+  and the option can be turned off in Bifrost Options.
+- Metadata filters on the Bifrost Admin log operations (list, stats, histograms, rankings,
+  dashboard) and on the New Log Entry trigger, to break usage and cost down per workflow.
+
+### Changed
+
+- The workflow name and ID are sent as Bifrost dimensions (`x-bf-dim-workflow`,
+  `x-bf-dim-workflow-id`) instead of log labels, so they also reach traces and metrics. The
+  execution ID stays a log label. Log metadata keys are unchanged.
+
 ## [1.0.1] - 2026-12-01
 
 ### Changed
