@@ -1,3 +1,5 @@
+![n8n-nodes-bifrost: Bifrost, the LLM gateway, inside n8n workflows](https://raw.githubusercontent.com/BenNotix/n8n-nodes-bifrost/main/.github/assets/banner.png)
+
 # n8n-nodes-bifrost
 
 [![npm version](https://img.shields.io/npm/v/n8n-nodes-bifrost.svg)](https://www.npmjs.com/package/n8n-nodes-bifrost)
