@@ -1,6 +1,7 @@
 import type {
 	IExecuteFunctions,
 	INodeExecutionData,
+	INodePropertyOptions,
 	INodeType,
 	INodeTypeDescription,
 } from 'n8n-workflow';
@@ -9,6 +10,9 @@ import { NodeApiError, NodeConnectionTypes, NodeOperationError } from 'n8n-workf
 import { executionTagHeaders, setRequestTags } from '../shared/GenericFunctions';
 import { searchModels } from '../shared/models';
 import { runOperation } from './actions';
+import { executeAdminOperation, executeCustomCall } from './admin/execute';
+import { adminProperties, adminResourceOptions } from './admin/generated/properties';
+import { adminCustomCallProperties, adminLoadOptions } from './admin/options';
 import {
 	chatFields,
 	chatOperations,
@@ -50,6 +54,29 @@ import {
 	videoOperations,
 } from './descriptions/StorageDescription';
 
+const inferenceResourceOptions: INodePropertyOptions[] = [
+	{ name: 'Async Job', value: 'asyncJob' },
+	{ name: 'Audio', value: 'audio' },
+	{ name: 'Batch', value: 'batch' },
+	{ name: 'Chat', value: 'chat' },
+	{ name: 'Container', value: 'container' },
+	{ name: 'Custom API Call', value: 'custom' },
+	{ name: 'Embedding', value: 'embedding' },
+	{ name: 'File', value: 'file' },
+	{ name: 'Image', value: 'image' },
+	{ name: 'MCP Tool', value: 'mcpTool' },
+	{ name: 'Model', value: 'model' },
+	{ name: 'OCR', value: 'ocr' },
+	{ name: 'Rerank', value: 'rerank' },
+	{ name: 'Response', value: 'response' },
+	{ name: 'Text', value: 'text' },
+	{ name: 'Video', value: 'video' },
+];
+
+/** Inference resources use the Bifrost API credential, the others the management credential. */
+const INFERENCE_RESOURCES = inferenceResourceOptions.map((option) => option.value as string);
+const ADMIN_RESOURCES = adminResourceOptions.map((option) => option.value as string);
+
 export class Bifrost implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'Bifrost',
@@ -62,38 +89,34 @@ export class Bifrost implements INodeType {
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
 		description:
-			'Run inference through a Bifrost LLM gateway: chat, responses, embeddings, rerank, images, audio, OCR, video, files, batches, containers and async jobs',
+			'Run inference through a Bifrost LLM gateway (chat, responses, embeddings, images, audio, OCR, files, batches, async jobs) and administer it (providers, virtual keys, governance, routing, MCP, logs)',
 		defaults: {
 			name: 'Bifrost',
 		},
 		usableAsTool: true,
 		inputs: [NodeConnectionTypes.Main],
 		outputs: [NodeConnectionTypes.Main],
-		credentials: [{ name: 'bifrostApi', required: true }],
+		credentials: [
+			{
+				name: 'bifrostApi',
+				required: true,
+				displayOptions: { show: { resource: INFERENCE_RESOURCES } },
+			},
+			{
+				name: 'bifrostManagementApi',
+				required: true,
+				displayOptions: { show: { resource: ADMIN_RESOURCES } },
+			},
+		],
 		properties: [
 			{
 				displayName: 'Resource',
 				name: 'resource',
 				type: 'options',
 				noDataExpression: true,
-				options: [
-					{ name: 'Async Job', value: 'asyncJob' },
-					{ name: 'Audio', value: 'audio' },
-					{ name: 'Batch', value: 'batch' },
-					{ name: 'Chat', value: 'chat' },
-					{ name: 'Container', value: 'container' },
-					{ name: 'Custom API Call', value: 'custom' },
-					{ name: 'Embedding', value: 'embedding' },
-					{ name: 'File', value: 'file' },
-					{ name: 'Image', value: 'image' },
-					{ name: 'MCP Tool', value: 'mcpTool' },
-					{ name: 'Model', value: 'model' },
-					{ name: 'OCR', value: 'ocr' },
-					{ name: 'Rerank', value: 'rerank' },
-					{ name: 'Response', value: 'response' },
-					{ name: 'Text', value: 'text' },
-					{ name: 'Video', value: 'video' },
-				],
+				options: [...inferenceResourceOptions, ...adminResourceOptions].sort((a, b) =>
+					a.name.localeCompare(b.name),
+				),
 				default: 'chat',
 			},
 			...asyncJobOperations,
@@ -128,11 +151,14 @@ export class Bifrost implements INodeType {
 			...responseFields,
 			...textFields,
 			...videoFields,
+			...adminProperties,
+			...adminCustomCallProperties,
 		],
 	};
 
 	methods = {
 		listSearch: { searchModels },
+		loadOptions: adminLoadOptions,
 	};
 
 	async execute(this: IExecuteFunctions): Promise<INodeExecutionData[][]> {
@@ -143,6 +169,16 @@ export class Bifrost implements INodeType {
 			try {
 				const resource = this.getNodeParameter('resource', i) as string;
 				const operation = this.getNodeParameter('operation', i) as string;
+				if (ADMIN_RESOURCES.includes(resource)) {
+					const results =
+						resource === 'customApiCall'
+							? await executeCustomCall(this, i)
+							: await executeAdminOperation(this, i, resource, operation);
+					for (const result of results) {
+						returnData.push({ ...result, pairedItem: { item: i } });
+					}
+					continue;
+				}
 				const bifrostOptions = this.getNodeParameter('bifrostOptions', i, {}) as {
 					tagExecution?: boolean;
 				};

@@ -22,7 +22,7 @@ export class BifrostApi implements ICredentialType {
 	properties: INodeProperties[] = [
 		{
 			displayName:
-				'Inference credential: it only calls the /v1 inference routes. Use a Bifrost Management API credential for the administration node and the triggers.',
+				'Inference credential for the /v1 routes. The management resources of the Bifrost node and the Bifrost Trigger use a Bifrost Management API credential.',
 			name: 'notice',
 			type: 'notice',
 			default: '',
@@ -32,7 +32,7 @@ export class BifrostApi implements ICredentialType {
 			name: 'baseUrl',
 			type: 'string',
 			required: true,
-			default: 'http://localhost:8080',
+			default: '',
 			placeholder: 'https://bifrost.example.com',
 			description:
 				'Address of the Bifrost gateway, including a base path if Bifrost is served under one. The scheme defaults to https and a trailing slash is ignored.',

@@ -3,6 +3,7 @@
 	"nodes": [
 		{
 			"parameters": {
+				"eventSource": "polling",
 				"pollTimes": {
 					"item": [
 						{
@@ -18,7 +19,7 @@
 			},
 			"id": "b1f05000-0000-4000-8000-000000000001",
 			"name": "Budget at 80%",
-			"type": "n8n-nodes-bifrost.bifrostPollingTrigger",
+			"type": "n8n-nodes-bifrost.bifrostTrigger",
 			"typeVersion": 1,
 			"position": [
 				0,

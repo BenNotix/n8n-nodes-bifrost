@@ -6,8 +6,8 @@
  */
 import { check, executeContext, require, run } from '../lib/harness.mjs';
 
-const { BifrostAdmin } = require('./dist/nodes/BifrostAdmin/BifrostAdmin.node.js');
-const { OPERATIONS } = require('./dist/nodes/BifrostAdmin/generated/operations.js');
+const { Bifrost: BifrostAdmin } = require('./dist/nodes/Bifrost/Bifrost.node.js');
+const { OPERATIONS } = require('./dist/nodes/Bifrost/admin/generated/operations.js');
 
 const node = new BifrostAdmin();
 const properties = node.description.properties;
@@ -195,10 +195,10 @@ export async function adminSmoke(mock) {
 	{
 		mock.reset();
 		mock.reply({ body: { models: [{ id: 'a' }] } });
-		await exec({ resource: 'model', operation: 'newest', returnAll: true, filters: {} });
+		await exec({ resource: 'modelCatalog', operation: 'newest', returnAll: true, filters: {} });
 		check('server limit sent at its maximum for Return All', mock.last().query.limit === '50');
 		mock.reply({ body: { models: [] } });
-		await exec({ resource: 'model', operation: 'list', returnAll: true, filters: { keys: 'a, b' } });
+		await exec({ resource: 'modelCatalog', operation: 'list', returnAll: true, filters: { keys: 'a, b' } });
 		check('explode=false array query sent comma-separated', mock.last().query.keys === 'a,b', mock.last().query.keys);
 	}
 

@@ -180,7 +180,7 @@ export async function inferenceSmoke(mock) {
 		check('GET /v1/videos/{id}', request.method === 'GET' && request.path === '/v1/videos/video_1:openai');
 		({ request } = await scenario('video delete', { resource: 'video', operation: 'delete', videoId: 'video_1:openai' }));
 		check('DELETE /v1/videos/{id}', request.method === 'DELETE');
-		({ request } = await scenario('video list', { resource: 'video', operation: 'list', provider: 'openai', limit: 3, after: '', listOptions: { order: 'asc' } }, { body: { data: [] } }));
+		({ request } = await scenario('video list', { resource: 'video', operation: 'list', provider: 'openai', returnAll: false, limit: 3, listOptions: { order: 'asc' } }, { body: { data: [] } }));
 		check('GET /v1/videos?provider', request.query.provider === 'openai' && request.query.order === 'asc');
 		const dl = await scenario('video download', { resource: 'video', operation: 'download', videoId: 'video_1:openai', variant: 'video', outputBinaryPropertyName: 'data' }, { body: Buffer.from('mp4'), contentType: 'video/mp4' });
 		check('GET /v1/videos/{id}/content as binary', dl.request.path === '/v1/videos/video_1:openai/content' && dl.items[0]?.binary?.data?.mimeType === 'video/mp4');
@@ -190,7 +190,7 @@ export async function inferenceSmoke(mock) {
 	{
 		let result = await scenario('file upload', { resource: 'file', operation: 'upload', provider: 'openai', binaryPropertyName: 'data', purpose: 'batch' }, { body: { id: 'file_1' } }, [binaryItem(Buffer.from('{}\n'), 'b.jsonl', 'application/jsonl')]);
 		check('POST /v1/files multipart with purpose', result.request.path === '/v1/files' && result.request.raw.toString('latin1').includes('name="purpose"') && result.request.query.provider === 'openai');
-		result = await scenario('file list', { resource: 'file', operation: 'list', provider: 'openai', limit: 10, after: '', filters: { purpose: 'batch' } }, { body: { data: [{ id: 'f1' }] } });
+		result = await scenario('file list', { resource: 'file', operation: 'list', provider: 'openai', returnAll: false, limit: 10, filters: { purpose: 'batch' } }, { body: { data: [{ id: 'f1' }] } });
 		check('GET /v1/files with provider', result.request.query['x-model-provider'] === 'openai' && result.request.headers['x-model-provider'] === 'openai' && result.items.length === 1);
 		result = await scenario('file get', { resource: 'file', operation: 'get', provider: 'openai', fileId: 'file_1' });
 		check('GET /v1/files/{id}?provider', result.request.path === '/v1/files/file_1' && result.request.query.provider === 'openai');
@@ -205,16 +205,24 @@ export async function inferenceSmoke(mock) {
 			result = await scenario(`batch ${operation}`, { resource: 'batch', operation, provider: 'openai', batchId: 'batch_1' }, { body: { results: [{ custom_id: 'a' }] } });
 			check(`${method} /v1/batches/{id}${suffix}`, result.request.method === method && result.request.path === `/v1/batches/batch_1${suffix}` && result.request.query.provider === 'openai');
 		}
-		result = await scenario('batch list', { resource: 'batch', operation: 'list', provider: 'openai', limit: 2, after: 'b0' }, { body: { data: [] } });
-		check('GET /v1/batches?after', result.request.query.after === 'b0');
+		mock.reply(
+			{ body: { data: [{ id: 'b1' }, { id: 'b2' }], has_more: true, last_id: 'b2' } },
+			{ body: { data: [{ id: 'b3' }], has_more: false, last_id: 'b3' } },
+		);
+		result = await exec({ resource: 'batch', operation: 'list', provider: 'openai', returnAll: true });
+		check('Return All follows the after cursor', result.items?.length === 3 && mock.last().query.after === 'b2' && mock.last().path === '/v1/batches');
+		mock.reply({ body: { data: [{ id: 'b1' }, { id: 'b2' }], has_more: true, last_id: 'b2' } });
+		const requestsBefore = mock.requests.length;
+		result = await exec({ resource: 'batch', operation: 'list', provider: 'openai', returnAll: false, limit: 2 });
+		check('Limit stops at one page', result.items?.length === 2 && mock.requests.length === requestsBefore + 1 && mock.last().query.limit === '2' && mock.last().query.after === undefined);
 
 		result = await scenario('container create', { resource: 'container', operation: 'create', provider: 'openai', name: 'box', options: { expiresAfterMinutes: 10, file_ids: 'f1,f2' } });
 		check('POST /v1/containers', result.request.path === '/v1/containers' && result.request.body.expires_after.minutes === 10 && result.request.body.file_ids.length === 2);
 		const containerCases = [
-			['list', 'GET', '/v1/containers', { limit: 5, after: '' }],
+			['list', 'GET', '/v1/containers', { returnAll: false, limit: 5 }],
 			['get', 'GET', '/v1/containers/c1', {}],
 			['delete', 'DELETE', '/v1/containers/c1', {}],
-			['listFiles', 'GET', '/v1/containers/c1/files', { limit: 5, after: '' }],
+			['listFiles', 'GET', '/v1/containers/c1/files', { returnAll: false, limit: 5 }],
 			['getFile', 'GET', '/v1/containers/c1/files/f1', {}],
 			['deleteFile', 'DELETE', '/v1/containers/c1/files/f1', {}],
 		];
@@ -256,7 +264,7 @@ export async function inferenceSmoke(mock) {
 
 	console.log('Bifrost: workflow tags');
 	{
-		const file = await scenario('file list tagged', { resource: 'file', operation: 'list', provider: 'openai', limit: 1, after: '', filters: {} }, { body: { data: [] } });
+		const file = await scenario('file list tagged', { resource: 'file', operation: 'list', provider: 'openai', returnAll: false, limit: 1, filters: {} }, { body: { data: [] } });
 		check('tags on operations without Bifrost Options too', file.request.headers['x-bf-dim-workflow'] === 'Smoke Workflow');
 		const off = await scenario('tags off', { resource: 'embedding', operation: 'create', model: M('openai/text-embedding-3-small'), inputType: 'text', input: 'x', options: {}, bifrostOptions: { tagExecution: false } });
 		check('Tag Workflow and Execution can be turned off', off.request.headers['x-bf-dim-workflow'] === undefined && off.request.headers['x-bf-lh-execution'] === undefined);

@@ -248,8 +248,8 @@ export const RESOURCES: MappedResource[] = [
 		],
 	},
 	{
-		value: 'model',
-		name: 'Model',
+		value: 'modelCatalog',
+		name: 'Model Catalog',
 		operations: [
 			op('listModelsManagement', 'list', 'List'),
 			op('listModelDetailsManagement', 'details', 'Details'),

@@ -33,7 +33,7 @@
 			},
 			"id": "b1f05000-0000-4000-8000-000000000002",
 			"name": "List team virtual keys",
-			"type": "n8n-nodes-bifrost.bifrostAdmin",
+			"type": "n8n-nodes-bifrost.bifrost",
 			"typeVersion": 1,
 			"position": [
 				240,
@@ -48,7 +48,7 @@
 			},
 			"id": "b1f05000-0000-4000-8000-000000000003",
 			"name": "Rotate key",
-			"type": "n8n-nodes-bifrost.bifrostAdmin",
+			"type": "n8n-nodes-bifrost.bifrost",
 			"typeVersion": 1,
 			"position": [
 				480,

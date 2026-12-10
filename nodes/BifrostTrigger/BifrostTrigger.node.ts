@@ -1,8 +1,11 @@
 import type {
 	IDataObject,
 	IHookFunctions,
+	INodeExecutionData,
+	INodeProperties,
 	INodeType,
 	INodeTypeDescription,
+	IPollFunctions,
 	IWebhookFunctions,
 	IWebhookResponseData,
 } from 'n8n-workflow';
@@ -10,6 +13,7 @@ import { NodeApiError, NodeConnectionTypes, NodeOperationError } from 'n8n-workf
 
 import { bifrostApiRequest, bifrostApiRequestAllItems } from '../shared/GenericFunctions';
 import { DEFAULT_TOLERANCE_SECONDS, verifyWebhookSignature } from '../shared/webhookSignature';
+import { pollingProperties, runPoll } from './polling';
 
 /** Event types Bifrost delivers (transports v2.7.0). New ones only need to be added here. */
 export const WEBHOOK_EVENTS = [
@@ -96,6 +100,24 @@ function endpointBody(context: IHookFunctions, name: string, url: string): IData
 	return body;
 }
 
+/** Shows the parameters of one event source only. */
+function forSource(
+	source: 'webhook' | 'polling',
+	properties: INodeProperties[],
+): INodeProperties[] {
+	return properties.map((property) => ({
+		...property,
+		displayOptions: {
+			...property.displayOptions,
+			show: { ...property.displayOptions?.show, eventSource: [source] },
+		},
+	}));
+}
+
+function isPolling(context: IHookFunctions | IWebhookFunctions | IPollFunctions): boolean {
+	return context.getNodeParameter('eventSource', 'webhook') === 'polling';
+}
+
 export class BifrostTrigger implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'Bifrost Trigger',
@@ -106,105 +128,131 @@ export class BifrostTrigger implements INodeType {
 		},
 		group: ['trigger'],
 		version: 1,
-		subtitle: '={{$parameter["events"].join(", ")}}',
-		description: 'Starts the workflow when a Bifrost async inference job completes or fails',
+		subtitle:
+			'={{$parameter["eventSource"] === "polling" ? $parameter["event"] : $parameter["events"].join(", ")}}',
+		description:
+			'Starts the workflow when a Bifrost async job finishes, or on new logs, MCP tool calls, audit events, failed webhook deliveries and budget thresholds',
 		defaults: {
 			name: 'Bifrost Trigger',
 		},
+		// Polling events run on the Poll Times schedule; async job events arrive on the webhook
+		polling: true,
 		inputs: [],
 		outputs: [NodeConnectionTypes.Main],
 		credentials: [{ name: 'bifrostManagementApi', required: true }],
 		webhooks: [
 			{
 				name: 'default',
-				httpMethod: 'POST',
+				// An empty method registers no webhook, so the polling source has none
+				httpMethod: '={{$parameter["eventSource"] === "polling" ? "" : "POST"}}',
 				responseMode: 'onReceived',
 				path: 'webhook',
+				ndvHideUrl: '={{$parameter["eventSource"] === "polling"}}',
+				ndvHideMethod: '={{$parameter["eventSource"] === "polling"}}',
 			},
 		],
 		properties: [
 			{
-				displayName:
-					'On activation this trigger registers a Bifrost webhook endpoint pointing at this workflow, and removes it on deactivation. Submit jobs with Bifrost > Async Job > Submit and set its Webhook Endpoint Name to the name below (add "-test" while testing in the editor). Every delivery is checked against the endpoint signing secret.',
-				name: 'notice',
-				type: 'notice',
-				default: '',
-			},
-			{
-				displayName: 'Endpoint Name',
-				name: 'endpointName',
-				type: 'string',
-				required: true,
-				default: '',
-				placeholder: 'n8n-async-results',
-				description:
-					'Unique name of the Bifrost webhook endpoint, the value to send in x-bf-async-webhook. Test runs use this name with a -test suffix.',
-			},
-			{
-				displayName: 'Events',
-				name: 'events',
-				type: 'multiOptions',
-				required: true,
-				options: WEBHOOK_EVENTS,
-				default: ['async_job.completed', 'async_job.failed'],
-			},
-			{
-				displayName: 'Options',
-				name: 'options',
-				type: 'collection',
-				placeholder: 'Add Option',
-				default: {},
+				displayName: 'Event Source',
+				name: 'eventSource',
+				type: 'options',
+				noDataExpression: true,
 				options: [
 					{
-						displayName: 'Allow Private Network',
-						name: 'allowPrivateNetwork',
-						type: 'options',
-						options: [
-							{
-								name: 'Auto',
-								value: 'auto',
-								description: 'Enabled for plain http and private or loopback hosts',
-							},
-							{ name: 'No', value: 'no' },
-							{ name: 'Yes', value: 'yes' },
-						],
-						default: 'auto',
+						name: 'Async Job (Webhook)',
+						value: 'webhook',
 						description:
-							'Whether Bifrost may deliver to a private address or over plain http. Bifrost only accepts it from an authenticated admin.',
+							'Bifrost calls this workflow when an async job completes or fails. Poll Times is not used.',
 					},
 					{
-						displayName: 'Include Response',
-						name: 'includeResponse',
-						type: 'boolean',
-						default: true,
+						name: 'Polling',
+						value: 'polling',
 						description:
-							'Whether Bifrost inlines the job response (or error) in the delivery, up to the endpoint payload size limit',
-					},
-					{
-						displayName: 'Max Retries',
-						name: 'maxRetries',
-						type: 'number',
-						typeOptions: { minValue: 1 },
-						default: 4,
-						description:
-							'Delivery retries after a failed attempt (Bifrost treats 0 as its default of 4)',
-					},
-					{
-						displayName: 'Signature Tolerance (Seconds)',
-						name: 'toleranceSeconds',
-						type: 'number',
-						typeOptions: { minValue: 1 },
-						default: DEFAULT_TOLERANCE_SECONDS,
-						description: 'Maximum age of a delivery timestamp; older deliveries are rejected',
+							'Checks Bifrost on the Poll Times schedule for new logs, MCP tool calls, audit events, failed webhook deliveries or budget thresholds',
 					},
 				],
+				default: 'webhook',
 			},
+			...forSource('webhook', [
+				{
+					displayName: 'Endpoint Name',
+					name: 'endpointName',
+					type: 'string',
+					required: true,
+					default: '',
+					placeholder: 'n8n-async-results',
+					description:
+						'Unique name of the Bifrost webhook endpoint that this trigger registers on activation. Set it as the Webhook Endpoint Name of Bifrost > Async Job > Submit. Test runs in the editor use this name with a -test suffix.',
+				},
+				{
+					displayName: 'Events',
+					name: 'events',
+					type: 'multiOptions',
+					required: true,
+					options: WEBHOOK_EVENTS,
+					default: ['async_job.completed', 'async_job.failed'],
+				},
+				{
+					displayName: 'Options',
+					name: 'options',
+					type: 'collection',
+					placeholder: 'Add Option',
+					default: {},
+					options: [
+						{
+							displayName: 'Allow Private Network',
+							name: 'allowPrivateNetwork',
+							type: 'options',
+							options: [
+								{
+									name: 'Auto',
+									value: 'auto',
+									description: 'Enabled for plain http and private or loopback hosts',
+								},
+								{ name: 'No', value: 'no' },
+								{ name: 'Yes', value: 'yes' },
+							],
+							default: 'auto',
+							description:
+								'Whether Bifrost may deliver to a private address or over plain http. Bifrost only accepts it from an authenticated admin.',
+						},
+						{
+							displayName: 'Include Response',
+							name: 'includeResponse',
+							type: 'boolean',
+							default: true,
+							description:
+								'Whether Bifrost inlines the job response (or error) in the delivery, up to the endpoint payload size limit',
+						},
+						{
+							displayName: 'Max Retries',
+							name: 'maxRetries',
+							type: 'number',
+							typeOptions: { minValue: 1 },
+							default: 4,
+							description:
+								'Delivery retries after a failed attempt (Bifrost treats 0 as its default of 4)',
+						},
+						{
+							displayName: 'Signature Tolerance (Seconds)',
+							name: 'toleranceSeconds',
+							type: 'number',
+							typeOptions: { minValue: 1 },
+							default: DEFAULT_TOLERANCE_SECONDS,
+							description: 'Maximum age of a delivery timestamp; older deliveries are rejected',
+						},
+					],
+				},
+			]),
+			...forSource('polling', pollingProperties),
 		],
 	};
 
 	webhookMethods = {
 		default: {
 			async checkExists(this: IHookFunctions): Promise<boolean> {
+				// Nothing to register for the polling source
+				if (isPolling(this)) return true;
 				const staticData = this.getWorkflowStaticData('node');
 				const url = this.getNodeWebhookUrl('default');
 				if (!staticData.endpointId || !staticData.secret) return false;
@@ -229,6 +277,7 @@ export class BifrostTrigger implements INodeType {
 			},
 
 			async create(this: IHookFunctions): Promise<boolean> {
+				if (isPolling(this)) return true;
 				const staticData = this.getWorkflowStaticData('node');
 				const url = this.getNodeWebhookUrl('default') as string;
 				const name = endpointName(this);
@@ -309,7 +358,11 @@ export class BifrostTrigger implements INodeType {
 							`/api/webhooks/${encodeURIComponent(staticData.endpointId as string)}`,
 						);
 					} catch (error) {
-						if (httpStatus(error) !== 404) return false;
+						// 404: the endpoint is already gone, which is the goal
+						if (httpStatus(error) !== 404) {
+							const apiError = error as NodeApiError;
+							throw apiError;
+						}
 					}
 				}
 				delete staticData.endpointId;
@@ -318,6 +371,12 @@ export class BifrostTrigger implements INodeType {
 			},
 		},
 	};
+
+	async poll(this: IPollFunctions): Promise<INodeExecutionData[][] | null> {
+		// The webhook source receives its events on the webhook instead
+		if (!isPolling(this)) return null;
+		return await runPoll.call(this);
+	}
 
 	async webhook(this: IWebhookFunctions): Promise<IWebhookResponseData> {
 		const request = this.getRequestObject();

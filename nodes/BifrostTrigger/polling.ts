@@ -1,11 +1,9 @@
 import type {
 	IDataObject,
 	INodeExecutionData,
-	INodeType,
-	INodeTypeDescription,
+	INodeProperties,
 	IPollFunctions,
 } from 'n8n-workflow';
-import { NodeConnectionTypes } from 'n8n-workflow';
 
 import {
 	bifrostApiRequest,
@@ -335,343 +333,321 @@ async function pollBudgets(
 	return crossings.length > 0 ? crossings : null;
 }
 
-export class BifrostPollingTrigger implements INodeType {
-	description: INodeTypeDescription = {
-		displayName: 'Bifrost Polling Trigger',
-		name: 'bifrostPollingTrigger',
-		icon: {
-			light: 'file:../../icons/bifrost-symbol.svg',
-			dark: 'file:../../icons/bifrost-symbol.dark.svg',
-		},
-		group: ['trigger'],
-		version: 1,
-		subtitle: '={{$parameter["event"]}}',
-		description:
-			'Starts the workflow on new Bifrost logs, MCP tool calls, audit events, failed webhook deliveries or budget thresholds',
-		defaults: {
-			name: 'Bifrost Polling Trigger',
-		},
-		polling: true,
-		inputs: [],
-		outputs: [NodeConnectionTypes.Main],
-		credentials: [{ name: 'bifrostManagementApi', required: true }],
-		properties: [
+/** Parameters of the polling event source. */
+export const pollingProperties: INodeProperties[] = [
+	{
+		displayName: 'Event',
+		name: 'event',
+		type: 'options',
+		noDataExpression: true,
+		options: [
 			{
-				displayName: 'Event',
-				name: 'event',
-				type: 'options',
-				noDataExpression: true,
-				options: [
-					{
-						name: 'Budget Threshold Reached',
-						value: 'budgetThreshold',
-						description: 'A virtual key budget passes a usage percentage, once per budget period',
-					},
-					{
-						name: 'New Audit Event (Enterprise)',
-						value: 'newAuditEvent',
-						description: 'A new entry in the Bifrost Enterprise audit log',
-					},
-					{
-						name: 'New Log Entry',
-						value: 'newLog',
-						description: 'A new inference request in the Bifrost logs',
-					},
-					{
-						name: 'New MCP Tool Call',
-						value: 'newMcpToolCall',
-						description: 'A new MCP tool execution in the Bifrost logs',
-					},
-					{
-						name: 'Webhook Delivery Failed',
-						value: 'webhookDeliveryFailed',
-						description: 'A webhook delivery attempt that did not succeed',
-					},
-				],
-				default: 'newLog',
+				name: 'Budget Threshold Reached',
+				value: 'budgetThreshold',
+				description: 'A virtual key budget passes a usage percentage, once per budget period',
 			},
 			{
-				displayName: 'Threshold (%)',
-				name: 'threshold',
-				type: 'number',
-				typeOptions: { minValue: 1, maxValue: 1000 },
-				default: 80,
-				description:
-					'Percentage of the effective budget limit (limit plus any override) that fires the trigger',
-				displayOptions: { show: { event: ['budgetThreshold'] } },
+				name: 'New Audit Event (Enterprise)',
+				value: 'newAuditEvent',
+				description: 'A new entry in the Bifrost Enterprise audit log',
 			},
 			{
-				displayName: 'Filters',
-				name: 'logFilters',
-				type: 'collection',
-				placeholder: 'Add Filter',
-				default: {},
-				displayOptions: { show: { event: ['newLog'] } },
-				options: [
-					{
-						displayName: 'Customer IDs',
-						name: 'customer_ids',
-						type: 'string',
-						default: '',
-						hint: 'Comma-separated list',
-					},
-					{
-						displayName: 'Metadata',
-						name: 'metadata',
-						type: 'fixedCollection',
-						typeOptions: { multipleValues: true },
-						default: {},
-						placeholder: 'Add Metadata Filter',
-						description:
-							'Log metadata to match, for example workflow = the workflow name set by the n8n Bifrost nodes; every filter must match',
-						options: [
-							{
-								displayName: 'Filter',
-								name: 'filter',
-								values: [
-									{
-										displayName: 'Key',
-										name: 'key',
-										type: 'string',
-										default: '',
-										placeholder: 'workflow',
-									},
-									{ displayName: 'Value', name: 'value', type: 'string', default: '' },
-								],
-							},
-						],
-					},
-					{
-						displayName: 'Minimum Cost',
-						name: 'min_cost',
-						type: 'number',
-						typeOptions: { numberPrecision: 4 },
-						default: 0,
-						description: 'Minimum request cost in dollars',
-					},
-					{ displayName: 'Minimum Latency (Ms)', name: 'min_latency', type: 'number', default: 0 },
-					{
-						displayName: 'Models',
-						name: 'models',
-						type: 'string',
-						default: '',
-						hint: 'Comma-separated list',
-					},
-					{
-						displayName: 'Providers',
-						name: 'providers',
-						type: 'string',
-						default: '',
-						hint: 'Comma-separated list',
-					},
-					{
-						displayName: 'Status',
-						name: 'status',
-						type: 'string',
-						default: '',
-						placeholder: 'error',
-						hint: 'Comma-separated list, for example success or error',
-					},
-					{
-						displayName: 'Team IDs',
-						name: 'team_ids',
-						type: 'string',
-						default: '',
-						hint: 'Comma-separated list',
-					},
-					{
-						displayName: 'Virtual Key IDs',
-						name: 'virtual_key_ids',
-						type: 'string',
-						default: '',
-						hint: 'Comma-separated list',
-					},
-				],
+				name: 'New Log Entry',
+				value: 'newLog',
+				description: 'A new inference request in the Bifrost logs',
 			},
 			{
-				displayName: 'Filters',
-				name: 'mcpFilters',
-				type: 'collection',
-				placeholder: 'Add Filter',
-				default: {},
-				displayOptions: { show: { event: ['newMcpToolCall'] } },
-				options: [
-					{ displayName: 'Minimum Latency (Ms)', name: 'min_latency', type: 'number', default: 0 },
-					{
-						displayName: 'Server Labels',
-						name: 'server_labels',
-						type: 'string',
-						default: '',
-						hint: 'Comma-separated list',
-					},
-					{
-						displayName: 'Status',
-						name: 'status',
-						type: 'string',
-						default: '',
-						placeholder: 'error',
-						hint: 'Comma-separated list: processing, success, error, cancelled',
-					},
-					{
-						displayName: 'Tool Names',
-						name: 'tool_names',
-						type: 'string',
-						default: '',
-						hint: 'Comma-separated list',
-					},
-					{
-						displayName: 'Virtual Key IDs',
-						name: 'virtual_key_ids',
-						type: 'string',
-						default: '',
-						hint: 'Comma-separated list',
-					},
-				],
+				name: 'New MCP Tool Call',
+				value: 'newMcpToolCall',
+				description: 'A new MCP tool execution in the Bifrost logs',
 			},
 			{
-				displayName: 'Filters',
-				name: 'auditFilters',
-				type: 'collection',
-				placeholder: 'Add Filter',
-				default: {},
-				displayOptions: { show: { event: ['newAuditEvent'] } },
-				options: [
-					{
-						displayName: 'Action',
-						name: 'action',
-						type: 'string',
-						default: '',
-						placeholder: 'update',
-					},
-					{
-						displayName: 'Event Name',
-						name: 'event_name',
-						type: 'string',
-						default: '',
-						placeholder: 'virtual_key.updated',
-					},
-					{
-						displayName: 'Outcome',
-						name: 'outcome',
-						type: 'string',
-						default: '',
-						placeholder: 'failure',
-					},
-					{
-						displayName: 'Severity',
-						name: 'severity',
-						type: 'string',
-						default: '',
-						placeholder: 'high',
-					},
-					{
-						displayName: 'Target Type',
-						name: 'target_type',
-						type: 'string',
-						default: '',
-						placeholder: 'virtual_key',
-					},
-				],
-			},
-			{
-				displayName: 'Filters',
-				name: 'deliveryFilters',
-				type: 'collection',
-				placeholder: 'Add Filter',
-				default: {},
-				displayOptions: { show: { event: ['webhookDeliveryFailed'] } },
-				options: [
-					{
-						displayName: 'Endpoint IDs',
-						name: 'endpoint_ids',
-						type: 'string',
-						default: '',
-						hint: 'Comma-separated list',
-					},
-					{
-						displayName: 'Events',
-						name: 'events',
-						type: 'string',
-						default: '',
-						placeholder: 'async_job.failed',
-						hint: 'Comma-separated list',
-					},
-					{
-						displayName: 'Outcomes',
-						name: 'outcomes',
-						type: 'string',
-						default: 'retryable_failure,permanent_failure,exhausted',
-						hint: 'Comma-separated list of delivered, retryable_failure, permanent_failure, exhausted',
-					},
-				],
-			},
-			{
-				displayName: 'Filters',
-				name: 'budgetFilters',
-				type: 'collection',
-				placeholder: 'Add Filter',
-				default: {},
-				displayOptions: { show: { event: ['budgetThreshold'] } },
-				options: [
-					{ displayName: 'Customer ID', name: 'customer_id', type: 'string', default: '' },
-					{ displayName: 'Team ID', name: 'team_id', type: 'string', default: '' },
-				],
-			},
-			{
-				displayName: 'Max Items per Poll',
-				name: 'maxItems',
-				type: 'number',
-				typeOptions: { minValue: 1 },
-				default: 100,
-				description:
-					'Upper bound of items emitted by one poll; the rest are emitted by the next polls',
-				displayOptions: { hide: { event: ['budgetThreshold'] } },
+				name: 'Webhook Delivery Failed',
+				value: 'webhookDeliveryFailed',
+				description: 'A webhook delivery attempt that did not succeed',
 			},
 		],
-	};
+		default: 'newLog',
+	},
+	{
+		displayName: 'Threshold (%)',
+		name: 'threshold',
+		type: 'number',
+		typeOptions: { minValue: 1, maxValue: 1000 },
+		default: 80,
+		description:
+			'Percentage of the effective budget limit (limit plus any override) that fires the trigger',
+		displayOptions: { show: { event: ['budgetThreshold'] } },
+	},
+	{
+		displayName: 'Filters',
+		name: 'logFilters',
+		type: 'collection',
+		placeholder: 'Add Filter',
+		default: {},
+		displayOptions: { show: { event: ['newLog'] } },
+		options: [
+			{
+				displayName: 'Customer IDs',
+				name: 'customer_ids',
+				type: 'string',
+				default: '',
+				hint: 'Comma-separated list',
+			},
+			{
+				displayName: 'Metadata',
+				name: 'metadata',
+				type: 'fixedCollection',
+				typeOptions: { multipleValues: true },
+				default: {},
+				placeholder: 'Add Metadata Filter',
+				description:
+					'Log metadata to match, for example workflow = the workflow name set by the n8n Bifrost nodes; every filter must match',
+				options: [
+					{
+						displayName: 'Filter',
+						name: 'filter',
+						values: [
+							{
+								displayName: 'Key',
+								name: 'key',
+								type: 'string',
+								default: '',
+								placeholder: 'workflow',
+							},
+							{ displayName: 'Value', name: 'value', type: 'string', default: '' },
+						],
+					},
+				],
+			},
+			{
+				displayName: 'Minimum Cost',
+				name: 'min_cost',
+				type: 'number',
+				typeOptions: { numberPrecision: 4 },
+				default: 0,
+				description: 'Minimum request cost in dollars',
+			},
+			{ displayName: 'Minimum Latency (Ms)', name: 'min_latency', type: 'number', default: 0 },
+			{
+				displayName: 'Models',
+				name: 'models',
+				type: 'string',
+				default: '',
+				hint: 'Comma-separated list',
+			},
+			{
+				displayName: 'Providers',
+				name: 'providers',
+				type: 'string',
+				default: '',
+				hint: 'Comma-separated list',
+			},
+			{
+				displayName: 'Status',
+				name: 'status',
+				type: 'string',
+				default: '',
+				placeholder: 'error',
+				hint: 'Comma-separated list, for example success or error',
+			},
+			{
+				displayName: 'Team IDs',
+				name: 'team_ids',
+				type: 'string',
+				default: '',
+				hint: 'Comma-separated list',
+			},
+			{
+				displayName: 'Virtual Key IDs',
+				name: 'virtual_key_ids',
+				type: 'string',
+				default: '',
+				hint: 'Comma-separated list',
+			},
+		],
+	},
+	{
+		displayName: 'Filters',
+		name: 'mcpFilters',
+		type: 'collection',
+		placeholder: 'Add Filter',
+		default: {},
+		displayOptions: { show: { event: ['newMcpToolCall'] } },
+		options: [
+			{ displayName: 'Minimum Latency (Ms)', name: 'min_latency', type: 'number', default: 0 },
+			{
+				displayName: 'Server Labels',
+				name: 'server_labels',
+				type: 'string',
+				default: '',
+				hint: 'Comma-separated list',
+			},
+			{
+				displayName: 'Status',
+				name: 'status',
+				type: 'string',
+				default: '',
+				placeholder: 'error',
+				hint: 'Comma-separated list: processing, success, error, cancelled',
+			},
+			{
+				displayName: 'Tool Names',
+				name: 'tool_names',
+				type: 'string',
+				default: '',
+				hint: 'Comma-separated list',
+			},
+			{
+				displayName: 'Virtual Key IDs',
+				name: 'virtual_key_ids',
+				type: 'string',
+				default: '',
+				hint: 'Comma-separated list',
+			},
+		],
+	},
+	{
+		displayName: 'Filters',
+		name: 'auditFilters',
+		type: 'collection',
+		placeholder: 'Add Filter',
+		default: {},
+		displayOptions: { show: { event: ['newAuditEvent'] } },
+		options: [
+			{
+				displayName: 'Action',
+				name: 'action',
+				type: 'string',
+				default: '',
+				placeholder: 'update',
+			},
+			{
+				displayName: 'Event Name',
+				name: 'event_name',
+				type: 'string',
+				default: '',
+				placeholder: 'virtual_key.updated',
+			},
+			{
+				displayName: 'Outcome',
+				name: 'outcome',
+				type: 'string',
+				default: '',
+				placeholder: 'failure',
+			},
+			{
+				displayName: 'Severity',
+				name: 'severity',
+				type: 'string',
+				default: '',
+				placeholder: 'high',
+			},
+			{
+				displayName: 'Target Type',
+				name: 'target_type',
+				type: 'string',
+				default: '',
+				placeholder: 'virtual_key',
+			},
+		],
+	},
+	{
+		displayName: 'Filters',
+		name: 'deliveryFilters',
+		type: 'collection',
+		placeholder: 'Add Filter',
+		default: {},
+		displayOptions: { show: { event: ['webhookDeliveryFailed'] } },
+		options: [
+			{
+				displayName: 'Endpoint IDs',
+				name: 'endpoint_ids',
+				type: 'string',
+				default: '',
+				hint: 'Comma-separated list',
+			},
+			{
+				displayName: 'Events',
+				name: 'events',
+				type: 'string',
+				default: '',
+				placeholder: 'async_job.failed',
+				hint: 'Comma-separated list',
+			},
+			{
+				displayName: 'Outcomes',
+				name: 'outcomes',
+				type: 'string',
+				default: 'retryable_failure,permanent_failure,exhausted',
+				hint: 'Comma-separated list of delivered, retryable_failure, permanent_failure, exhausted',
+			},
+		],
+	},
+	{
+		displayName: 'Filters',
+		name: 'budgetFilters',
+		type: 'collection',
+		placeholder: 'Add Filter',
+		default: {},
+		displayOptions: { show: { event: ['budgetThreshold'] } },
+		options: [
+			{ displayName: 'Customer ID', name: 'customer_id', type: 'string', default: '' },
+			{ displayName: 'Team ID', name: 'team_id', type: 'string', default: '' },
+		],
+	},
+	{
+		displayName: 'Max Items per Poll',
+		name: 'maxItems',
+		type: 'number',
+		typeOptions: { minValue: 1 },
+		default: 100,
+		description: 'Upper bound of items emitted by one poll; the rest are emitted by the next polls',
+		displayOptions: { hide: { event: ['budgetThreshold'] } },
+	},
+];
 
-	async poll(this: IPollFunctions): Promise<INodeExecutionData[][] | null> {
-		const event = this.getNodeParameter('event') as EventName;
-		const staticData = this.getWorkflowStaticData('node');
-		// Changing the event or its filters restarts the cursor
-		const stateKey = JSON.stringify([
-			event,
-			this.getNodeParameter('logFilters', {}),
-			this.getNodeParameter('mcpFilters', {}),
-			this.getNodeParameter('auditFilters', {}),
-			this.getNodeParameter('deliveryFilters', {}),
-			this.getNodeParameter('budgetFilters', {}),
-			event === 'budgetThreshold' ? this.getNodeParameter('threshold', 80) : null,
-		]);
-		if (staticData.stateKey !== stateKey) {
-			for (const key of Object.keys(staticData)) delete staticData[key];
-			staticData.stateKey = stateKey;
-		}
-
-		let items: IDataObject[] | null;
-		if (event === 'budgetThreshold') {
-			items = await pollBudgets(
-				this,
-				this.getNodeParameter('threshold', 80) as number,
-				this.getNodeParameter('budgetFilters', {}) as IDataObject,
-				staticData,
-			);
-		} else {
-			const filterParameter = {
-				newLog: 'logFilters',
-				newMcpToolCall: 'mcpFilters',
-				newAuditEvent: 'auditFilters',
-				webhookDeliveryFailed: 'deliveryFilters',
-			}[event];
-			items = await pollStream(
-				this,
-				STREAMS[event],
-				this.getNodeParameter(filterParameter, {}) as IDataObject,
-				this.getNodeParameter('maxItems', 100) as number,
-				staticData,
-			);
-		}
-		if (!items || items.length === 0) return null;
-		return [this.helpers.returnJsonArray(items)];
+export async function runPoll(this: IPollFunctions): Promise<INodeExecutionData[][] | null> {
+	const event = this.getNodeParameter('event') as EventName;
+	const staticData = this.getWorkflowStaticData('node');
+	// Changing the event or its filters restarts the cursor
+	const stateKey = JSON.stringify([
+		event,
+		this.getNodeParameter('logFilters', {}),
+		this.getNodeParameter('mcpFilters', {}),
+		this.getNodeParameter('auditFilters', {}),
+		this.getNodeParameter('deliveryFilters', {}),
+		this.getNodeParameter('budgetFilters', {}),
+		event === 'budgetThreshold' ? this.getNodeParameter('threshold', 80) : null,
+	]);
+	if (staticData.stateKey !== stateKey) {
+		for (const key of Object.keys(staticData)) delete staticData[key];
+		staticData.stateKey = stateKey;
 	}
+
+	let items: IDataObject[] | null;
+	if (event === 'budgetThreshold') {
+		items = await pollBudgets(
+			this,
+			this.getNodeParameter('threshold', 80) as number,
+			this.getNodeParameter('budgetFilters', {}) as IDataObject,
+			staticData,
+		);
+	} else {
+		const filterParameter = {
+			newLog: 'logFilters',
+			newMcpToolCall: 'mcpFilters',
+			newAuditEvent: 'auditFilters',
+			webhookDeliveryFailed: 'deliveryFilters',
+		}[event];
+		items = await pollStream(
+			this,
+			STREAMS[event],
+			this.getNodeParameter(filterParameter, {}) as IDataObject,
+			this.getNodeParameter('maxItems', 100) as number,
+			staticData,
+		);
+	}
+	if (!items || items.length === 0) return null;
+	return [this.helpers.returnJsonArray(items)];
 }

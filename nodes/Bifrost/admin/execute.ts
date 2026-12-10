@@ -13,7 +13,7 @@ import {
 	encodePathSegment,
 	parseJsonParameter,
 	splitList,
-} from '../shared/GenericFunctions';
+} from '../../shared/GenericFunctions';
 import { OPERATIONS } from './generated/operations';
 import type { AdminField, AdminOperation } from './types';
 

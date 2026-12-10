@@ -7,7 +7,6 @@ import { createHmac } from 'node:crypto';
 import { NodeApiError, check, httpRequest, require } from '../lib/harness.mjs';
 
 const { BifrostTrigger } = require('./dist/nodes/BifrostTrigger/BifrostTrigger.node.js');
-const { BifrostPollingTrigger } = require('./dist/nodes/BifrostPollingTrigger/BifrostPollingTrigger.node.js');
 const { verifyWebhookSignature, decodeWebhookSecret } = require('./dist/nodes/shared/webhookSignature.js');
 const { BifrostManagementApi } = require('./dist/credentials/BifrostManagementApi.credentials.js');
 
@@ -127,6 +126,31 @@ export async function triggerSmoke(mock) {
 		await methods.delete.call(hookContext());
 		check('DELETE /api/webhooks/{id} on deactivation', mock.last().method === 'DELETE' && mock.last().path === '/api/webhooks/ep_old' && staticData.endpointId === undefined);
 	}
+	{
+		staticData.endpointId = 'ep_gone';
+		mock.reply({ status: 404, body: { error: { message: 'not found' } } });
+		check('an endpoint already gone counts as deleted', (await methods.delete.call(hookContext())) === true && staticData.endpointId === undefined);
+		staticData.endpointId = 'ep_busy';
+		mock.reply({ status: 500, body: { error: { message: 'database locked' } } });
+		let failure;
+		try {
+			await methods.delete.call(hookContext());
+		} catch (error) {
+			failure = error;
+		}
+		check('a failed clean-up raises an error instead of returning false', failure !== undefined && staticData.endpointId === 'ep_busy', failure?.message);
+		delete staticData.endpointId;
+	}
+	{
+		mock.reset();
+		parameters.eventSource = 'polling';
+		check('polling source: nothing to register', (await methods.checkExists.call(hookContext())) === true && (await methods.create.call(hookContext())) === true && mock.requests.length === 0);
+		const httpMethod = trigger.description.webhooks[0].httpMethod;
+		check('polling source: the webhook method resolves to empty', httpMethod.includes('"polling" ? "" : "POST"'));
+		delete parameters.eventSource;
+		const idle = await trigger.poll.call({ getNodeParameter: (name, fallback) => parameters[name] ?? fallback });
+		check('webhook source: polls emit nothing', idle === null && mock.requests.length === 0);
+	}
 
 	console.log('Bifrost Trigger: deliveries');
 	{
@@ -164,14 +188,14 @@ export async function triggerSmoke(mock) {
 		check('unselected event acknowledged but ignored', response.statusCode === 200 && !result.workflowData);
 	}
 
-	console.log('Bifrost Polling Trigger');
-	const poller = new BifrostPollingTrigger();
+	console.log('Bifrost Trigger: polling source');
+	const poller = new BifrostTrigger();
 	const pollContext = (params, data, mode = 'trigger') => ({
-		getNodeParameter: (name, fallback) => params[name] ?? fallback,
+		getNodeParameter: (name, fallback) => (name === 'eventSource' ? 'polling' : params[name] ?? fallback),
 		getWorkflowStaticData: () => data,
 		getMode: () => mode,
 		getCredentials: async () => credentials,
-		getNode: () => ({ name: 'Bifrost Polling Trigger', type: 'bifrostPollingTrigger', typeVersion: 1 }),
+		getNode: () => ({ name: 'Bifrost Trigger', type: 'bifrostTrigger', typeVersion: 1 }),
 		helpers: helpers(credentials),
 	});
 	/** Serves a list route from an in-memory dataset, honoring the time bound, order and paging. */

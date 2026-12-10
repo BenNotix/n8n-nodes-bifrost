@@ -640,25 +640,58 @@ async function video(ctx: Ctx, i: number, operation: string): Promise<INodeExecu
 		case 'list': {
 			const qs: IDataObject = {
 				provider: param<string>(ctx, 'provider', i),
-				limit: param<number>(ctx, 'limit', i, 50),
+				...param<IDataObject>(ctx, 'listOptions', i, {}),
 			};
-			const after = param<string>(ctx, 'after', i, '');
-			if (after) qs.after = after;
-			Object.assign(qs, param<IDataObject>(ctx, 'listOptions', i, {}));
-			return asItems(
-				await bifrostApiRequest.call(ctx, 'bifrostApi', 'GET', '/v1/videos', { qs }),
-				'data',
-			);
+			return await cursorList(ctx, i, '/v1/videos', qs);
 		}
 	}
 	return unsupported(ctx, i, 'video', operation);
 }
 
-function cursorQs(ctx: Ctx, i: number, extra: IDataObject = {}): IDataObject {
-	const qs: IDataObject = { limit: param<number>(ctx, 'limit', i, 50), ...extra };
-	const after = param<string>(ctx, 'after', i, '');
-	if (after) qs.after = after;
-	return qs;
+const CURSOR_PAGE_SIZE = 100;
+
+/**
+ * Provider lists (files, batches, containers, videos) page with an `after`
+ * cursor: follow it until Return All is satisfied or the limit is reached.
+ */
+async function cursorList(
+	ctx: Ctx,
+	i: number,
+	endpoint: string,
+	qs: IDataObject,
+	headers?: Record<string, string>,
+): Promise<INodeExecutionData[]> {
+	const returnAll = param<boolean>(ctx, 'returnAll', i, false);
+	const wanted = returnAll ? Number.POSITIVE_INFINITY : param<number>(ctx, 'limit', i, 50);
+	const collected: IDataObject[] = [];
+	let after: string | undefined;
+	for (;;) {
+		const pageQs: IDataObject = {
+			...qs,
+			limit: Math.min(CURSOR_PAGE_SIZE, wanted - collected.length),
+		};
+		if (after !== undefined) pageQs.after = after;
+		const response = await bifrostApiRequest.call(ctx, 'bifrostApi', 'GET', endpoint, {
+			qs: pageQs,
+			...(headers ? { headers } : {}),
+		});
+		const page = response.data;
+		if (!Array.isArray(page)) return [{ json: response }];
+		collected.push(...(page as IDataObject[]));
+		const last = page[page.length - 1] as IDataObject | undefined;
+		const next = (response.last_id as string | undefined) ?? (last?.id as string | undefined);
+		if (
+			collected.length >= wanted ||
+			page.length === 0 ||
+			response.has_more !== true ||
+			next === undefined ||
+			next === after
+		) {
+			break;
+		}
+		after = next;
+	}
+	return collected.slice(0, wanted).map((entry) => ({ json: entry }));
 }
 
 async function file(ctx: Ctx, i: number, operation: string): Promise<INodeExecutionData[]> {
@@ -683,15 +716,12 @@ async function file(ctx: Ctx, i: number, operation: string): Promise<INodeExecut
 			return [{ json: result }];
 		}
 		case 'list': {
-			const qs = cursorQs(ctx, i, {
+			const qs: IDataObject = {
 				provider,
 				'x-model-provider': provider,
 				...param<IDataObject>(ctx, 'filters', i, {}),
-			});
-			return asItems(
-				await bifrostApiRequest.call(ctx, 'bifrostApi', 'GET', '/v1/files', { qs, headers }),
-				'data',
-			);
+			};
+			return await cursorList(ctx, i, '/v1/files', qs, headers);
 		}
 		case 'get':
 			return [
@@ -747,13 +777,7 @@ async function batch(ctx: Ctx, i: number, operation: string): Promise<INodeExecu
 	const qs = providerQs(provider);
 	const headers = providerHeaders(provider);
 	if (operation === 'list') {
-		return asItems(
-			await bifrostApiRequest.call(ctx, 'bifrostApi', 'GET', '/v1/batches', {
-				qs: cursorQs(ctx, i, qs),
-				headers,
-			}),
-			'data',
-		);
+		return await cursorList(ctx, i, '/v1/batches', qs, headers);
 	}
 	const id = encodePathSegment(param<string>(ctx, 'batchId', i));
 	switch (operation) {
@@ -821,13 +845,7 @@ async function container(ctx: Ctx, i: number, operation: string): Promise<INodeE
 			];
 		}
 		case 'list':
-			return asItems(
-				await bifrostApiRequest.call(ctx, 'bifrostApi', 'GET', '/v1/containers', {
-					qs: cursorQs(ctx, i, qs),
-					headers,
-				}),
-				'data',
-			);
+			return await cursorList(ctx, i, '/v1/containers', qs, headers);
 		case 'get':
 			return [
 				{
@@ -868,19 +886,7 @@ async function container(ctx: Ctx, i: number, operation: string): Promise<INodeE
 			];
 		}
 		case 'listFiles':
-			return asItems(
-				await bifrostApiRequest.call(
-					ctx,
-					'bifrostApi',
-					'GET',
-					`/v1/containers/${containerId()}/files`,
-					{
-						qs: cursorQs(ctx, i, qs),
-						headers,
-					},
-				),
-				'data',
-			);
+			return await cursorList(ctx, i, `/v1/containers/${containerId()}/files`, qs, headers);
 		case 'getFile':
 			return [
 				{

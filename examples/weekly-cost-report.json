@@ -34,7 +34,7 @@
 			},
 			"id": "b1f05000-0000-4000-8000-000000000002",
 			"name": "Usage of the last 7 days",
-			"type": "n8n-nodes-bifrost.bifrostAdmin",
+			"type": "n8n-nodes-bifrost.bifrost",
 			"typeVersion": 1,
 			"position": [
 				240,
@@ -52,7 +52,7 @@
 			},
 			"id": "b1f05000-0000-4000-8000-000000000003",
 			"name": "Cost per model",
-			"type": "n8n-nodes-bifrost.bifrostAdmin",
+			"type": "n8n-nodes-bifrost.bifrost",
 			"typeVersion": 1,
 			"position": [
 				480,

@@ -32,7 +32,7 @@ export class BifrostManagementApi implements ICredentialType {
 			name: 'baseUrl',
 			type: 'string',
 			required: true,
-			default: 'http://localhost:8080',
+			default: '',
 			placeholder: 'https://bifrost.example.com',
 			description:
 				'Address of the Bifrost gateway, including a base path if Bifrost is served under one. The scheme defaults to https and a trailing slash is ignored.',

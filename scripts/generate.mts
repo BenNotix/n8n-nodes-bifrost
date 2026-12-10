@@ -624,15 +624,6 @@ const registry: Record<string, Json> = {};
 for (const model of models) {
 	const opKey = `${model.resource}:${model.value}`;
 	const fields: RegistryField[] = [];
-	if (model.enterprise) {
-		addProperty(model.resource, model.value, {
-			displayName:
-				'Bifrost Enterprise only: an OSS gateway answers this operation with 404. The credential also needs the matching RBAC permission.',
-			name: 'enterpriseNotice',
-			type: 'notice',
-			default: '',
-		});
-	}
 	for (const field of model.topFields) {
 		const name = addProperty(model.resource, model.value, field.property);
 		fields.push({ api: field.apiName, field: name, in: field.location, kind: field.kind, top: true, ...(field.csv ? { csv: true } : {}) });
@@ -701,23 +692,16 @@ for (const model of models) {
 // of being hidden behind an edition selector, which listed every shared operation twice. Actions
 // stay unlabelled because the n8n linter requires them in plain sentence case.
 const ENTERPRISE_LABEL = ' (Enterprise)';
+const ENTERPRISE_NOTE = 'Bifrost Enterprise only: an OSS gateway answers with 404.';
 const resourceOptions = RESOURCES.filter((resource) => models.some((model) => model.resource === resource.value))
 	.map((resource) => {
 		const enterpriseOnly = models.every((model) => model.resource !== resource.value || model.enterprise);
 		return { name: `${resource.name}${enterpriseOnly ? ENTERPRISE_LABEL : ''}`, value: resource.value };
 	})
-	.concat([{ name: 'Custom API Call', value: 'customApiCall' }])
+	.concat([{ name: 'Custom Management API Call', value: 'customApiCall' }])
 	.sort((a, b) => compareText(a.name, b.name));
-const header: Json[] = [
-	{
-		displayName: 'Resource',
-		name: 'resource',
-		type: 'options',
-		noDataExpression: true,
-		options: resourceOptions,
-		default: 'virtualKey',
-	},
-];
+// The Bifrost node merges these resources into its own single resource selector
+const header: Json[] = [];
 for (const resource of RESOURCES) {
 	const ops = models.filter((model) => model.resource === resource.value);
 	if (ops.length === 0) continue;
@@ -729,7 +713,11 @@ for (const resource of RESOURCES) {
 				value: model.value,
 				action: actionText(model.summary),
 			};
-			const description = model.description ?? cleanDescription(model.summary);
+			const base = model.description ?? cleanDescription(model.summary);
+			// Enterprise availability goes in the operation description, not in a form notice
+			const description = model.enterprise
+				? [base?.replace(/\.?$/, '.'), ENTERPRISE_NOTE].filter(Boolean).join(' ')
+				: base;
 			if (description) option.description = description;
 			return option;
 		})
@@ -781,8 +769,8 @@ function literal(value: Json, indent = 0): string {
 }
 
 const outputs: Record<string, string> = {
-	'nodes/BifrostAdmin/generated/properties.ts': `${HEADER}import type { INodeProperties } from 'n8n-workflow';\n\nexport const properties: INodeProperties[] = ${literal(properties)};\n`,
-	'nodes/BifrostAdmin/generated/operations.ts': `${HEADER}import type { AdminOperation } from '../types';\n\nexport const OPERATIONS: Record<string, AdminOperation> = ${literal(registry)};\n`,
+	'nodes/Bifrost/admin/generated/properties.ts': `${HEADER}import type { INodeProperties, INodePropertyOptions } from 'n8n-workflow';\n\nexport const adminResourceOptions: INodePropertyOptions[] = ${literal(resourceOptions)};\n\nexport const adminProperties: INodeProperties[] = ${literal(properties)};\n`,
+	'nodes/Bifrost/admin/generated/operations.ts': `${HEADER}import type { AdminOperation } from '../types';\n\nexport const OPERATIONS: Record<string, AdminOperation> = ${literal(registry)};\n`,
 	'nodes/shared/generated/providers.ts': `${HEADER}\nexport const BIFROST_PROVIDERS: string[] = ${literal(spec.components.schemas.ModelProvider.enum)};\n`,
 };
 

@@ -3454,7 +3454,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 			},
 		],
 	},
-	'model:list': {
+	'modelCatalog:list': {
 		method: 'GET',
 		path: '/api/models',
 		summary: 'List models',
@@ -3510,7 +3510,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 			limitParam: true,
 		},
 	},
-	'model:details': {
+	'modelCatalog:details': {
 		method: 'GET',
 		path: '/api/models/details',
 		summary: 'List model details',
@@ -3559,7 +3559,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 			limitParam: true,
 		},
 	},
-	'model:newest': {
+	'modelCatalog:newest': {
 		method: 'GET',
 		path: '/api/models/newest',
 		summary: 'List newest models per provider',
@@ -3586,7 +3586,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 			limitMax: 50,
 		},
 	},
-	'model:parameters': {
+	'modelCatalog:parameters': {
 		method: 'GET',
 		path: '/api/models/parameters',
 		summary: 'Get model parameters',
@@ -3600,7 +3600,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 			},
 		],
 	},
-	'model:listBase': {
+	'modelCatalog:listBase': {
 		method: 'GET',
 		path: '/api/models/base',
 		summary: 'List base models',
@@ -3622,20 +3622,20 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		],
 		collection: 'filters',
 	},
-	'model:forcePricingSync': {
+	'modelCatalog:forcePricingSync': {
 		method: 'POST',
 		path: '/api/pricing/force-sync',
 		summary: 'Force pricing sync',
 		fields: [],
 	},
-	'model:upsertCatalog': {
+	'modelCatalog:upsertCatalog': {
 		method: 'PUT',
 		path: '/api/models/catalog',
 		summary: 'Update model catalog attributes',
 		fields: [],
 		body: 'array',
 	},
-	'model:listDatasheet': {
+	'modelCatalog:listDatasheet': {
 		method: 'GET',
 		path: '/api/models/datasheet',
 		summary: 'List datasheet entries',
@@ -3670,7 +3670,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 			limitMax: 500,
 		},
 	},
-	'model:getDatasheetEntry': {
+	'modelCatalog:getDatasheetEntry': {
 		method: 'GET',
 		path: '/api/models/datasheet/entry',
 		summary: 'Get a datasheet entry',
@@ -3699,7 +3699,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		],
 		collection: 'filters',
 	},
-	'model:saveDatasheetOverride': {
+	'modelCatalog:saveDatasheetOverride': {
 		method: 'PUT',
 		path: '/api/models/datasheet/overrides',
 		summary: 'Save a datasheet override',
@@ -3751,7 +3751,7 @@ export const OPERATIONS: Record<string, AdminOperation> = {
 		body: 'object',
 		unwrap: 'override',
 	},
-	'model:deleteDatasheetOverride': {
+	'modelCatalog:deleteDatasheetOverride': {
 		method: 'DELETE',
 		path: '/api/models/datasheet/overrides/{id}',
 		summary: 'Delete a datasheet override',

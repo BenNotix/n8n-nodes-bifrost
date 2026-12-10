@@ -4,6 +4,31 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.1.2] - 2026-12-10
+
+Changes requested by the n8n Creator Portal review.
+
+### Changed
+
+- **Breaking**: the Bifrost Admin node is merged into the Bifrost node. Its resources are now in
+  the Resource list of the Bifrost node, which uses the Bifrost Management API credential for
+  them. The Model resource of the administration is renamed Model Catalog, and its Custom API
+  Call is renamed Custom Management API Call. Replace each Bifrost Admin node with a Bifrost
+  node and select the same resource and operation.
+- **Breaking**: the Bifrost Polling Trigger is merged into the Bifrost Trigger. Set **Event
+  Source** to Polling to get the polling events.
+- Video, File, Batch and Container List and Container List Files have **Return All** and
+  **Limit**, and follow the `after` cursor in the node. The After field is removed.
+- Enterprise-only operations state the requirement in their description instead of a notice.
+- The credentials have no default Base URL.
+- The Bifrost Trigger reports an error when Bifrost fails to delete its webhook endpoint. A
+  404 still counts as deleted.
+
+### Removed
+
+- **Breaking**: the Bifrost Chat Model. Use the built-in OpenAI Chat Model with the base URL
+  `<bifrost url>/v1` and a virtual key.
+
 ## [1.1.1] - 2026-12-02
 
 ### Changed

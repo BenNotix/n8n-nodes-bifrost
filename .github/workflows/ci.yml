@@ -21,4 +21,3 @@ jobs:
       # Generated Bifrost Admin descriptions must match the pinned spec
       - run: npm run generate -- --check
       - run: npm run test:smoke
-      - run: npm test

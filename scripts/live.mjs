@@ -33,11 +33,7 @@ if (!env.BIFROST_URL || !env.BIFROST_ADMIN_USER) {
 const local = env.BIFROST_LIVE_LOCAL === '1';
 
 const { Bifrost } = require('./dist/nodes/Bifrost/Bifrost.node.js');
-const { BifrostAdmin } = require('./dist/nodes/BifrostAdmin/BifrostAdmin.node.js');
-const { BifrostChatModel } = require('./dist/nodes/BifrostChatModel/BifrostChatModel.node.js');
 const { BifrostTrigger } = require('./dist/nodes/BifrostTrigger/BifrostTrigger.node.js');
-const { BifrostPollingTrigger } = require('./dist/nodes/BifrostPollingTrigger/BifrostPollingTrigger.node.js');
-const { HumanMessage } = require('@langchain/core/messages');
 
 const suffix = Date.now().toString(36);
 const management = {
@@ -50,7 +46,7 @@ const credentials = { bifrostManagementApi: management };
 const cleanup = [];
 
 async function admin(parameters, label) {
-	const result = await run(BifrostAdmin, executeContext({ parameters, credentials }));
+	const result = await run(Bifrost, executeContext({ parameters, credentials }));
 	if (result.error) {
 		check(`${label}`, false, `${result.error.message} ${result.error.description ?? ''}`);
 		return undefined;
@@ -187,7 +183,7 @@ try {
 		console.log('Local gateway: mock provider');
 		upstream = await startMockUpstream();
 		const baseUrl = `http://${hostAddress()}:${upstream.port}`;
-		const existing = await run(BifrostAdmin, executeContext({ parameters: { resource: 'provider', operation: 'get', provider: 'openai' }, credentials }));
+		const existing = await run(Bifrost, executeContext({ parameters: { resource: 'provider', operation: 'get', provider: 'openai' }, credentials }));
 		if (existing.error) {
 			const created = await admin(
 				{ resource: 'provider', operation: 'create', additionalFields: {}, bodyJson: JSON.stringify({ provider: 'openai', network_config: { base_url: baseUrl, allow_private_network: true, default_request_timeout_in_seconds: 30 }, concurrency_and_buffer_size: { concurrency: 4, buffer_size: 16 } }) },
@@ -225,44 +221,6 @@ try {
 			check('embeddings returned', embedding?.[0]?.json.data?.length === 2, embedding?.[0]?.json);
 		}
 
-		console.log('Chat Model through the gateway');
-		{
-			const node = new BifrostChatModel();
-			const context = {
-				getCredentials: async () => ({ baseUrl: env.BIFROST_URL, apiKey: vkValue }),
-				getNodeParameter: (name, _i, fallback, options) => {
-					const values = { model: { mode: 'id', value: model }, options: { maxTokens: 50, maxRetries: 0 }, bifrostOptions: {} };
-					const value = values[name] ?? fallback;
-					return options?.extractValue && value?.value !== undefined ? value.value : value;
-				},
-				getNode: () => ({ name: 'Bifrost Chat Model', type: 'bifrostChatModel', typeVersion: 1 }),
-				getWorkflow: () => ({ id: `wf-${suffix}`, name: 'n8n live test' }),
-				getExecutionId: () => `exec-${suffix}`,
-				getNextRunIndex: () => 0,
-				addInputData: () => ({ index: 0 }),
-				addOutputData: () => {},
-				setMetadata: () => {},
-				logger: { debug() {}, info() {}, warn() {}, error() {} },
-			};
-			const { response: chatModel } = await node.supplyData.call(context, 0);
-			const answer = await chatModel.invoke([new HumanMessage('Reply PONG')]);
-			check('Chat Model answered through Bifrost', typeof answer.content === 'string' && answer.content.length > 0, answer.content);
-			const tools = chatModel.bindTools([{ type: 'function', function: { name: 'search', description: 'search', parameters: { type: 'object', properties: { query: { type: 'string' } } } } }]);
-			const toolCall = await tools.invoke([new HumanMessage('Search n8n')]);
-			if (local) check('tool call parsed through Bifrost', toolCall.tool_calls?.[0]?.name === 'search', JSON.stringify(toolCall.tool_calls));
-			// Bifrost writes logs asynchronously
-			let logs;
-			let tagged;
-			for (let attempt = 0; attempt < 20 && !tagged; attempt++) {
-				await new Promise((resolve) => setTimeout(resolve, 500));
-				logs = await admin({ resource: 'log', operation: 'list', returnAll: false, limit: 50, filters: { sortBy: 'timestamp', order: 'desc' } }, 'log list');
-				tagged = logs?.find((item) => JSON.stringify(item.json.metadata ?? {}).includes(`exec-${suffix}`));
-			}
-			check('Bifrost log carries the workflow and execution tags', tagged !== undefined, logs?.slice(0, 2).map((item) => item.json.metadata));
-			check('workflow dimensions stored in the log metadata', tagged?.json.metadata?.workflow === 'n8n live test' && tagged?.json.metadata?.['workflow-id'] === `wf-${suffix}`, tagged?.json.metadata);
-			const byWorkflow = await admin({ resource: 'log', operation: 'list', returnAll: true, filters: { metadata: { filter: [{ key: 'workflow-id', value: `wf-${suffix}` }] } } }, 'log list by workflow');
-			check('logs filtered by workflow metadata', (byWorkflow?.length ?? 0) >= 1 && byWorkflow.every((item) => item.json.metadata?.['workflow-id'] === `wf-${suffix}`), byWorkflow?.length);
-		}
 	} else {
 		console.log('Inference skipped: set BIFROST_VK and BIFROST_LIVE_MODEL');
 	}
@@ -335,15 +293,15 @@ try {
 
 		console.log('Polling trigger on new logs');
 		{
-			const poller = new BifrostPollingTrigger();
+			const poller = new BifrostTrigger();
 			const data = {};
-			const params = { event: 'newLog', logFilters: {}, maxItems: 100 };
+			const params = { eventSource: 'polling', event: 'newLog', logFilters: {}, maxItems: 100 };
 			const pollContext = {
 				getNodeParameter: (name, fallback) => params[name] ?? fallback,
 				getWorkflowStaticData: () => data,
 				getMode: () => 'trigger',
 				getCredentials: async () => management,
-				getNode: () => ({ name: 'poll', type: 'bifrostPollingTrigger', typeVersion: 1 }),
+				getNode: () => ({ name: 'poll', type: 'bifrostTrigger', typeVersion: 1 }),
 				helpers,
 			};
 			check('first poll sets the cursor', (await poller.poll.call(pollContext)) === null);

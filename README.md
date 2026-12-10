@@ -7,19 +7,16 @@
 
 n8n community nodes for **[Bifrost](https://github.com/maximhq/bifrost)**, the open-source LLM gateway. They make Bifrost a full model provider inside n8n and let you run a Bifrost instance from your workflows: inference, governance, observability, MCP and the Bifrost Enterprise features.
 
-The package ships five nodes:
+The package ships two nodes:
 
 | Node | What it does |
 | --- | --- |
-| **Bifrost Chat Model** | Chat Model sub-node for AI Agents and chains, with fallbacks, semantic cache, sessions, log tags and MCP tool filtering |
-| **Bifrost** | Every inference route: chat, responses, text, embeddings, rerank, images, audio, OCR, video, files, batches, containers, async jobs, models |
-| **Bifrost Admin** | Administration of the gateway: 378 operations generated from the Bifrost OpenAPI spec, OSS and Enterprise |
-| **Bifrost Trigger** | Starts a workflow when an async job completes or fails (signed Bifrost webhooks, registered automatically) |
-| **Bifrost Polling Trigger** | Starts a workflow on new logs, MCP tool calls, audit events, failed webhook deliveries or budget thresholds |
+| **Bifrost** | Every inference route (chat, responses, text, embeddings, rerank, images, audio, OCR, video, files, batches, containers, async jobs, models) and the administration of the gateway: 378 management operations generated from the Bifrost OpenAPI spec, OSS and Enterprise |
+| **Bifrost Trigger** | Starts a workflow when an async job completes or fails (signed Bifrost webhooks, registered automatically), or, with the Polling event source, on new logs, MCP tool calls, audit events, failed webhook deliveries or budget thresholds |
 
 Supported Bifrost version: **v2.7.0** (`transports/v2.7.0`). Works with any Bifrost gateway, OSS or Enterprise.
 
-[Installation](#installation) · [Credentials](#credentials) · [Chat Model](#chat-model) · [Bifrost (inference)](#bifrost-inference) · [Bifrost Admin](#bifrost-admin) · [Triggers](#triggers) · [Use with AI agents and MCP](#use-with-ai-agents-and-mcp) · [Usage examples](#usage-examples) · [Known limitations](#known-limitations) · [Development](#development)
+[Installation](#installation) · [Credentials](#credentials) · [Bifrost (inference)](#bifrost-inference) · [Bifrost (administration)](#bifrost-administration) · [Triggers](#triggers) · [Use with AI agents and MCP](#use-with-ai-agents-and-mcp) · [Usage examples](#usage-examples) · [Known limitations](#known-limitations) · [Development](#development)
 
 ## Installation
 
@@ -35,20 +32,20 @@ Two credentials keep inference and administration apart, so a workflow that only
 
 ### Bifrost API (inference)
 
-Used by the Chat Model and the Bifrost node, on the `/v1` routes.
+Used by the inference resources of the Bifrost node, on the `/v1` routes.
 
 | Field | Description |
 | --- | --- |
-| Base URL | Address of the gateway, for example `https://bifrost.example.com` (default `http://localhost:8080`). A base path is kept, the scheme defaults to https and a trailing slash is ignored. |
+| Base URL | Address of the gateway, for example `https://bifrost.example.com` or `http://localhost:8080`. A base path is kept, the scheme defaults to https and a trailing slash is ignored. |
 | Virtual Key | A Bifrost virtual key (`sk-bf-...`), sent as `Authorization: Bearer`. Optional when the gateway does not enforce authentication on inference, but needed for budgets, rate limits and per-key routing. |
 | Custom Headers | Extra headers on every request, for example `CF-Access-Client-Id` / `CF-Access-Client-Secret` behind Cloudflare Access |
-| Ignore SSL Issues | Accept self-signed certificates (not applied to the Chat Model) |
+| Ignore SSL Issues | Accept self-signed certificates |
 
 The credential test calls `GET /v1/models`.
 
 ### Bifrost Management API (administration)
 
-Used by Bifrost Admin and both triggers, on the `/api` routes.
+Used by the administration resources of the Bifrost node and by the Bifrost Trigger, on the `/api` routes.
 
 | Field | Description |
 | --- | --- |
@@ -58,41 +55,21 @@ Used by Bifrost Admin and both triggers, on the `/api` routes.
 
 The credential test calls `GET /api/session/me`. A virtual key is **not** accepted on `/api` routes. On Bifrost Enterprise the credential also needs the RBAC permissions of the operations you call, otherwise Bifrost answers 403.
 
-## Chat Model
+## Analytics per workflow
 
-Connect **Bifrost Chat Model** to the Chat Model input of an AI Agent, a chain or an LLM node. It goes through Bifrost's OpenAI-compatible `/v1/chat/completions`, so any provider configured on the gateway can serve it, tool calling included. n8n tracing and failure handling work as with the built-in models.
-
-- **Model**: picked from `GET /v1/models` (IDs in `provider/model` form) or typed by ID.
-- **Options**: temperature, max tokens, top P, frequency and presence penalties, reasoning effort, JSON response format, timeout, max retries, and **Fallback Models**: a comma-separated `provider/model` list Bifrost tries in order when the primary model fails.
-- **Bifrost Options** (sent as `x-bf-*` headers, see [request options](https://docs.getbifrost.ai/providers/request-options)):
-
-| Option | Header |
-| --- | --- |
-| Cache Key, Cache TTL, Cache Threshold, Cache Type, Cache No Store | `x-bf-cache-key`, `x-bf-cache-ttl`, `x-bf-cache-threshold`, `x-bf-cache-type`, `x-bf-cache-no-store` |
-| Session ID, Session TTL, Session Affinity | `x-bf-session-id`, `x-bf-session-ttl`, `x-bf-session-affinity` |
-| Log Tags (name/value pairs) | `x-bf-lh-NAME`, stored in the log entry metadata |
-| Dimensions (name/value pairs) | `x-bf-dim-NAME`, forwarded to logs, traces and metrics |
-| Project ID, Project Name (Enterprise) | `x-bf-project-id`, `x-bf-project-name` |
-| Prompt ID, Prompt Version (prompts plugin) | `x-bf-prompt-id`, `x-bf-prompt-version` |
-| MCP Clients to Include, MCP Tools to Include | `x-bf-mcp-include-clients`, `x-bf-mcp-include-tools` |
-| Disable Content Logging | `x-bf-disable-content-logging` |
-| Tag Workflow and Execution (on by default) | `x-bf-dim-workflow`, `x-bf-dim-workflow-id`, `x-bf-lh-execution` |
-
-### Analytics per workflow
-
-With **Tag Workflow and Execution** (on by default, in the Chat Model and the Bifrost node), every request carries the workflow name and ID as Bifrost **dimensions** and the execution ID as a **log label**. A single credential and virtual key can then serve every workflow, and Bifrost still tells them apart:
+With **Tag Workflow and Execution** (on by default in the Bifrost node), every request carries the workflow name and ID as Bifrost **dimensions** and the execution ID as a **log label**. A single credential and virtual key can then serve every workflow, and Bifrost still tells them apart:
 
 - In the Bifrost logs, each entry gets `workflow`, `workflow-id` and `execution` in its metadata.
 - Dimensions also reach OpenTelemetry and Datadog spans, and Prometheus when `workflow` is declared as a custom label. The execution ID stays a log label on purpose: one value per run would flood metrics.
-- **Bifrost Admin > Log** (List, Stats, histograms, rankings, dashboard) and the **New Log Entry** trigger filter on metadata: add a **Metadata** filter `workflow` = `My workflow` to get the requests, tokens and cost of one workflow.
+- **Bifrost > Log** (List, Stats, histograms, rankings, dashboard) and the **New Log Entry** trigger filter on metadata: add a **Metadata** filter `workflow` = `My workflow` to get the requests, tokens and cost of one workflow.
 
-Calls made outside these nodes (the built-in OpenAI nodes pointed at Bifrost, n8n Agents) cannot send per-workflow headers: route them through the Bifrost nodes to keep this breakdown.
+Calls made outside the Bifrost node (the built-in OpenAI nodes pointed at Bifrost, n8n Agents) cannot send per-workflow headers: route them through the Bifrost node to keep this breakdown.
 
-**Embeddings**: the n8n AI SDK for community nodes has no embeddings provider yet, so there is no Embeddings sub-node. Use **Bifrost > Embedding > Create**, or the built-in **Embeddings OpenAI** node with a custom base URL set to `<bifrost url>/v1` and your virtual key as the API key.
+**AI Agents**: the package has no Chat Model sub-node. To use Bifrost as the model of an AI Agent, connect the built-in **OpenAI Chat Model** with a custom base URL set to `<bifrost url>/v1` and your virtual key as the API key. The same works for embeddings with **Embeddings OpenAI**.
 
 ## Bifrost (inference)
 
-Credential: Bifrost API. Usable as an AI agent tool. Responses keep Bifrost's `extra_fields` (provider, resolved model, latency, fallback and cache details). Requests are never streamed. Every request is tagged with the workflow and execution (see [Analytics per workflow](#analytics-per-workflow)). Generation operations accept the same **Bifrost Options** as the Chat Model and an **Additional Body Fields (JSON)** escape hatch for provider-specific parameters.
+Credential: Bifrost API. Usable as an AI agent tool. Responses keep Bifrost's `extra_fields` (provider, resolved model, latency, fallback and cache details). Requests are never streamed. Every request is tagged with the workflow and execution (see [Analytics per workflow](#analytics-per-workflow)). Generation operations accept **Bifrost Options**, sent as `x-bf-*` headers (cache key and TTL, session, log tags, dimensions, project, prompt, MCP clients and tools to include, content logging; see [request options](https://docs.getbifrost.ai/providers/request-options)), and an **Additional Body Fields (JSON)** escape hatch for provider-specific parameters.
 
 | Resource | Operations | Routes |
 | --- | --- | --- |
@@ -113,15 +90,15 @@ Credential: Bifrost API. Usable as an AI agent tool. Responses keep Bifrost's `e
 | MCP Tool | Execute (chat or Responses format) | `POST /v1/mcp/tool/execute` |
 | Custom API Call | Any method and path on the gateway, JSON, text or binary response | any route, native provider routes (`/anthropic`, `/genai`, `/bedrock`...) included |
 
-Images come back as binary files when the provider returns base64 data (set **Return As** to force base64 or URLs). Custom API Call refuses an absolute URL on another host, so the virtual key never leaves the gateway. Video IDs use Bifrost's `id:provider` form. Files, batches and containers live at the provider, so those operations ask for it.
+Images come back as binary files when the provider returns base64 data (set **Return As** to force base64 or URLs). Custom API Call refuses an absolute URL on another host, so the virtual key never leaves the gateway. Video IDs use Bifrost's `id:provider` form. Files, batches and containers live at the provider, so those operations ask for it. Their List operations have **Return All** and **Limit** and follow Bifrost's `after` cursor for you.
 
-## Bifrost Admin
+## Bifrost (administration)
 
-Credential: Bifrost Management API. Usable as an AI agent tool.
+Credential: Bifrost Management API. The administration resources sit in the same **Resource** list as the inference resources; the node asks for the management credential when one of them is selected. Usable as an AI agent tool.
 
-The node is generated from the Bifrost OpenAPI spec of the supported version (`scripts/openapi.json`), through a curated mapping (`scripts/operations.map.mts`). Each operation exposes its path parameters and required fields directly, the other query and body fields under **Filters** or **Additional Fields**, and nested objects through a **Body (JSON)** field merged last. Lists have **Return All** and **Limit** and page through `limit` / `offset` automatically. Provider, virtual key, team, customer, MCP client and webhook endpoint IDs can be picked from a list.
+The administration resources are generated from the Bifrost OpenAPI spec of the supported version (`scripts/openapi.json`), through a curated mapping (`scripts/operations.map.mts`). Each operation exposes its path parameters and required fields directly, the other query and body fields under **Filters** or **Additional Fields**, and nested objects through a **Body (JSON)** field merged last. Lists have **Return All** and **Limit** and page through `limit` / `offset` automatically. Provider, virtual key, team, customer, MCP client and webhook endpoint IDs can be picked from a list.
 
-**Enterprise operations**: resources and operations that only Bifrost Enterprise documents are labelled *(Enterprise)* in the node. An Enterprise operation also shows a notice, and on an OSS gateway its 404 (or 403) is reported as *This operation requires Bifrost Enterprise*. Enterprise operations are the ones tagged Enterprise in the spec or absent from its OSS edition. Deprecated routes and routes marked for removal are not exposed.
+**Enterprise operations**: resources and operations that only Bifrost Enterprise documents are labelled *(Enterprise)* in the node, and their description says that an OSS gateway answers them with 404. On an OSS gateway that 404 (or 403) is reported as *This operation requires Bifrost Enterprise*. Enterprise operations are the ones tagged Enterprise in the spec or absent from its OSS edition. Deprecated routes and routes marked for removal are not exposed.
 
 **Safe updates**: `PUT /api/config` replaces the whole `client_config` (an omitted field is reset, which can for example turn `enforce_auth_on_inference` off), and `PUT /api/providers/{provider}` replaces `network_config` and `concurrency_and_buffer_size`. Other updates behave the same way (provider keys, webhook endpoints, relays, user agent mappings, circuit breaker policies, API keys, proxy config, complexity analyzer, Warp, news feed settings, adaptive routing, A2A agents). All these **Update** operations therefore read the current object (from the list when there is no single-object route), merge only the fields you give, and send back the fields the route accepts. Their **Changes (JSON)** field takes just what changes, for example `{"client_config": {"drop_excess_requests": true}}`.
 
@@ -141,7 +118,7 @@ The node is generated from the Bifrost OpenAPI spec of the supported version (`s
 | Complexity Analyzer | Get Config, Update Config, Reset Config, Get Status, Retry Warmup, List Generations, Delete Generation | - |
 | Model Config | List, Get, Create, Update, Delete | - |
 | Pricing Override | List, Create, Update, Delete | - |
-| Model | List, Details, Newest, Parameters, List Base Models, Force Pricing Sync, Upsert Catalog Entries, List Datasheet Entries, Get Datasheet Entry, Save Datasheet Override, Delete Datasheet Override | - |
+| Model Catalog | List, Details, Newest, Parameters, List Base Models, Force Pricing Sync, Upsert Catalog Entries, List Datasheet Entries, Get Datasheet Entry, Save Datasheet Override, Delete Datasheet Override | - |
 | MCP Client | List, Create, Update, Delete, Reconnect, Refresh Tools, Get OpenAPI Spec, Preview OpenAPI Spec, List Sessions, Revoke Session, Refresh Session | - |
 | MCP Library | List, Create, Delete, Get Filter Data, Force Sync | - |
 | Virtual MCP | List, Get, Create, Update, Delete, Attach Virtual Key, Detach Virtual Key | - |
@@ -176,11 +153,16 @@ The node is generated from the Bifrost OpenAPI spec of the supported version (`s
 
 <!-- admin-operations:end -->
 
-**Custom API Call** reaches any other management route.
+**Custom Management API Call** reaches any other management route.
 
-## Triggers
+## Bifrost Trigger
 
-### Bifrost Trigger
+Credential: Bifrost Management API. **Event Source** picks how the trigger learns about events:
+
+- **Async Job (Webhook)**, the default: Bifrost calls n8n when an async job finishes.
+- **Polling**: n8n reads the management API on the **Poll Times** schedule. The Poll Times setting has no effect with the webhook source.
+
+### Async Job (Webhook)
 
 Starts the workflow when an async inference job reaches a terminal state, using Bifrost's [webhooks](https://docs.getbifrost.ai/features/webhooks):
 
@@ -209,7 +191,7 @@ Typical use: **Bifrost > Async Job > Submit** with **Webhook Endpoint Name** set
 
 When the response is too large to inline (`response_omitted`), fetch it with **Bifrost > Async Job > Get**.
 
-### Bifrost Polling Trigger
+### Polling
 
 Polls the management API and emits each new element once. A timestamp cursor and the IDs already emitted are kept in the workflow static data, and every poll re-reads the 5 minutes before the cursor, so rows written late are not skipped. Log entries and MCP tool calls still `processing` are held back and emitted once they finish (within that window). The first poll after activation only records what already exists.
 
@@ -225,13 +207,13 @@ Polls the management API and emits each new element once. A timestamp cursor and
 
 ## Use with AI agents and MCP
 
-Both action nodes are usable as AI agent tools. For MCP there is no dedicated node, because n8n already has **MCP Client Tool**:
+The Bifrost node is usable as an AI agent tool. For MCP there is no dedicated node, because n8n already has **MCP Client Tool**:
 
 - **An n8n agent using the MCP tools Bifrost aggregates**: MCP Client Tool on `<bifrost url>/mcp` (or `/mcp/{slug}` for a virtual MCP server), with an `Authorization: Bearer <virtual key>` header.
 - **An n8n agent administering Bifrost**: MCP Client Tool on `<bifrost url>/v1/mcp` with the management credential (admin Basic auth or a management API key). A virtual key is refused there.
-- **n8n workflows exposed as tools inside Bifrost**: build them with n8n's **MCP Server Trigger**, then register its URL as an MCP client in Bifrost with **Bifrost Admin > MCP Client > Create**.
+- **n8n workflows exposed as tools inside Bifrost**: build them with n8n's **MCP Server Trigger**, then register its URL as an MCP client in Bifrost with **Bifrost > MCP Client > Create**.
 
-In the Chat Model and the Bifrost node, **MCP Clients to Include** and **MCP Tools to Include** limit the MCP tools Bifrost injects into a request.
+In the Bifrost node, **MCP Clients to Include** and **MCP Tools to Include** limit the MCP tools Bifrost injects into a request.
 
 ## Usage examples
 
@@ -239,7 +221,6 @@ Importable workflows in [`examples/`](examples):
 
 | Workflow | What it shows |
 | --- | --- |
-| [`ai-agent-with-fallbacks.json`](examples/ai-agent-with-fallbacks.json) | AI Agent on the Bifrost Chat Model with fallback models, semantic cache and log tags |
 | [`async-job-webhook.json`](examples/async-job-webhook.json) | Submit an async chat completion, receive the result through the Bifrost Trigger |
 | [`scheduled-virtual-key-rotation.json`](examples/scheduled-virtual-key-rotation.json) | Rotate the virtual keys of a team every month |
 | [`weekly-cost-report.json`](examples/weekly-cost-report.json) | Weekly usage and cost report per model |
@@ -248,10 +229,9 @@ Importable workflows in [`examples/`](examples):
 ## Known limitations
 
 - Requests are never streamed: n8n waits for complete responses.
-- The Chat Model uses its own HTTP client: **Ignore SSL Issues** does not apply to it.
-- No Embeddings sub-node until the n8n AI SDK supports embeddings (see [Chat Model](#chat-model)).
+- No Chat Model or Embeddings sub-node: use the built-in OpenAI sub-nodes pointed at `<bifrost url>/v1` (see [Analytics per workflow](#analytics-per-workflow)).
 - Async Job Submit covers the request types with a JSON body; audio transcription and image variation jobs need multipart uploads and go through **Custom API Call**.
-- Bifrost Admin exposes JSON routes only; multipart uploads (skill files) and browser flows (OAuth consent, login) are left out. Operations missing from the mapping are reachable with **Custom API Call**.
+- The administration resources expose JSON routes only; multipart uploads (skill files) and browser flows (OAuth consent, login) are left out. Operations missing from the mapping are reachable with **Custom Management API Call**.
 - The Bifrost Trigger needs a management credential allowed to create webhook endpoints; private-network delivery URLs need an authenticated admin on the Bifrost side.
 - Validated against Bifrost v2.7.0. Newer gateways keep working for unchanged routes; new routes arrive with a regenerated release.
 
@@ -265,10 +245,9 @@ npm run lint
 
 | Command | What it does |
 | --- | --- |
-| `npm run generate` | Regenerates the Bifrost Admin descriptions, the provider list and the README table from `scripts/openapi.json` and `scripts/operations.map.mts` |
+| `npm run generate` | Regenerates the administration descriptions, the provider list and the README table from `scripts/openapi.json` and `scripts/operations.map.mts` |
 | `npm run generate -- --check` | Fails when the committed generated files differ (run in CI) |
 | `npm run test:smoke` | Runs every node from `dist/` against an in-process mock gateway (every admin operation included) |
-| `npm test` | Chat Model end-to-end test with the real n8n LangChain adapter |
 | `npm run test:live` | Live tests against a real gateway (see below) |
 | `npm run dev` | Starts n8n with the nodes loaded |
 
@@ -276,7 +255,7 @@ npm run lint
 
 **Upgrading Bifrost**: replace `scripts/openapi.json` and `scripts/openapi-oss.json` with `docs/openapi/openapi.json` and `docs/openapi/openapi-oss.json` from the new `transports/vX.Y.Z` tag of [maximhq/bifrost](https://github.com/maximhq/bifrost), run `npm run generate` and review the diff.
 
-**Live tests** run OSS operations against a real gateway configured through environment variables (or a local `.env.live` file, never committed; see `.env.live.example`): `BIFROST_URL`, `BIFROST_ADMIN_USER`, `BIFROST_ADMIN_PASSWORD`, and optionally `BIFROST_VK` and `BIFROST_LIVE_MODEL` for inference. Every object they create is named `n8n-test-*` and deleted afterwards. `node scripts/local-gateway.mjs` starts such a disposable gateway (official `maximhq/bifrost:v2.7.0` image on port 18080), creates its admin and writes `.env.live`; `node scripts/local-gateway.mjs stop` removes it. With `BIFROST_LIVE_LOCAL=1`, on a disposable local gateway such as the official `maximhq/bifrost` Docker image, they also register an `openai` provider backed by an in-process mock, so inference, the Chat Model, async jobs, signed webhook deliveries and polling run end to end without any provider key.
+**Live tests** run OSS operations against a real gateway configured through environment variables (or a local `.env.live` file, never committed; see `.env.live.example`): `BIFROST_URL`, `BIFROST_ADMIN_USER`, `BIFROST_ADMIN_PASSWORD`, and optionally `BIFROST_VK` and `BIFROST_LIVE_MODEL` for inference. Every object they create is named `n8n-test-*` and deleted afterwards. `node scripts/local-gateway.mjs` starts such a disposable gateway (official `maximhq/bifrost:v2.7.0` image on port 18080), creates its admin and writes `.env.live`; `node scripts/local-gateway.mjs stop` removes it. With `BIFROST_LIVE_LOCAL=1`, on a disposable local gateway such as the official `maximhq/bifrost` Docker image, they also register an `openai` provider backed by an in-process mock, so inference, async jobs, signed webhook deliveries and polling run end to end without any provider key.
 
 ## Version history
 

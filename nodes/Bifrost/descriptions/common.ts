@@ -96,9 +96,17 @@ export function outputBinaryField(resource: string, ...operations: string[]): IN
 	};
 }
 
-/** Cursor-based provider lists (files, batches, containers, videos). */
+/** Cursor-based provider lists (files, batches, containers, videos): the node follows the cursor. */
 export function cursorListFields(resource: string, operation: string): INodeProperties[] {
 	return [
+		{
+			displayName: 'Return All',
+			name: 'returnAll',
+			type: 'boolean',
+			default: false,
+			description: 'Whether to return all results or only up to a given limit',
+			displayOptions: show(resource, operation),
+		},
 		{
 			displayName: 'Limit',
 			name: 'limit',
@@ -106,15 +114,7 @@ export function cursorListFields(resource: string, operation: string): INodeProp
 			typeOptions: { minValue: 1 },
 			default: 50,
 			description: 'Max number of results to return',
-			displayOptions: show(resource, operation),
-		},
-		{
-			displayName: 'After',
-			name: 'after',
-			type: 'string',
-			default: '',
-			description: 'Pagination cursor: ID of the last item of the previous page',
-			displayOptions: show(resource, operation),
+			displayOptions: { show: { ...show(resource, operation).show, returnAll: [false] } },
 		},
 	];
 }
