@@ -74,8 +74,8 @@ const inferenceResourceOptions: INodePropertyOptions[] = [
 ];
 
 /** Inference resources use the Bifrost API credential, the others the management credential. */
-const INFERENCE_RESOURCES = inferenceResourceOptions.map((option) => option.value as string);
-const ADMIN_RESOURCES = adminResourceOptions.map((option) => option.value as string);
+export const INFERENCE_RESOURCES = inferenceResourceOptions.map((option) => option.value as string);
+export const ADMIN_RESOURCES = adminResourceOptions.map((option) => option.value as string);
 
 export class Bifrost implements INodeType {
 	description: INodeTypeDescription = {
@@ -96,16 +96,88 @@ export class Bifrost implements INodeType {
 		usableAsTool: true,
 		inputs: [NodeConnectionTypes.Main],
 		outputs: [NodeConnectionTypes.Main],
+		// The resource lists are literals so the lint can tell that the two credentials never
+		// show together. The smoke tests check that they match INFERENCE_RESOURCES and ADMIN_RESOURCES.
 		credentials: [
 			{
 				name: 'bifrostApi',
 				required: true,
-				displayOptions: { show: { resource: INFERENCE_RESOURCES } },
+				displayOptions: {
+					show: {
+						resource: [
+							'asyncJob',
+							'audio',
+							'batch',
+							'chat',
+							'container',
+							'custom',
+							'embedding',
+							'file',
+							'image',
+							'mcpTool',
+							'model',
+							'ocr',
+							'rerank',
+							'response',
+							'text',
+							'video',
+						],
+					},
+				},
 			},
 			{
 				name: 'bifrostManagementApi',
 				required: true,
-				displayOptions: { show: { resource: ADMIN_RESOURCES } },
+				displayOptions: {
+					show: {
+						resource: [
+							'accessProfile',
+							'adaptiveRouting',
+							'agent',
+							'apiKey',
+							'auditLog',
+							'governance',
+							'businessUnit',
+							'cache',
+							'circuitBreaker',
+							'complexityAnalyzer',
+							'config',
+							'customApiCall',
+							'customer',
+							'featureFlag',
+							'log',
+							'mcpClient',
+							'mcpLibrary',
+							'mcpLog',
+							'modelCatalog',
+							'modelConfig',
+							'modelRouter',
+							'newsFeed',
+							'oauth',
+							'plugin',
+							'pricingOverride',
+							'project',
+							'prompt',
+							'promptFolder',
+							'provider',
+							'providerKey',
+							'relay',
+							'relayLog',
+							'role',
+							'routingRule',
+							'skill',
+							'system',
+							'team',
+							'user',
+							'userAgentMapping',
+							'vault',
+							'virtualKey',
+							'virtualMcp',
+							'warp',
+							'webhookEndpoint',
+						],
+					},
+				},
 			},
 		],
 		properties: [

@@ -157,6 +157,7 @@ export class BifrostTrigger implements INodeType {
 				name: 'eventSource',
 				type: 'options',
 				noDataExpression: true,
+				required: true,
 				options: [
 					{
 						name: 'Async Job (Webhook)',
