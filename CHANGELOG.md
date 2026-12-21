@@ -4,6 +4,23 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.1.3] - 2026-12-21
+
+Changes requested by the n8n Creator Portal review. Existing workflows and credentials keep
+working.
+
+### Changed
+
+- The nodes are in the Development category only. The AI category needs AI subcategories,
+  which the codex files do not set.
+- The Bifrost node declares the resources of each credential as literal lists, so the scanner
+  sees that it uses one credential at a time.
+- The Event Source of the Bifrost Trigger is marked as required.
+- The package description and the Bifrost API credential no longer mention the Bifrost Chat
+  Model, removed in 1.1.2.
+- Development: `@n8n/node-cli` 1.6.5, whose lint runs the rules of the n8n community package
+  scanner.
+
 ## [1.1.2] - 2026-12-10
 
 Changes requested by the n8n Creator Portal review.

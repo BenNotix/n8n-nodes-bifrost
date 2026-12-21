@@ -6,7 +6,11 @@
  */
 import { check, executeContext, require, run } from '../lib/harness.mjs';
 
-const { Bifrost: BifrostAdmin } = require('./dist/nodes/Bifrost/Bifrost.node.js');
+const {
+	Bifrost: BifrostAdmin,
+	ADMIN_RESOURCES,
+	INFERENCE_RESOURCES,
+} = require('./dist/nodes/Bifrost/Bifrost.node.js');
 const { OPERATIONS } = require('./dist/nodes/Bifrost/admin/generated/operations.js');
 
 const node = new BifrostAdmin();
@@ -63,6 +67,26 @@ export async function adminSmoke(mock) {
 		const listMembers = team.options.find((o) => o.value === 'listMembers');
 		return resource.options.some((o) => o.value === 'user' && o.name.endsWith('(Enterprise)')) && listMembers.name.endsWith('(Enterprise)');
 	})());
+
+	console.log('Bifrost: credentials');
+	const credentialResources = (name) =>
+		node.description.credentials.find((credential) => credential.name === name)?.displayOptions?.show
+			?.resource ?? [];
+	const listDiff = (actual, expected) => ({
+		missing: expected.filter((value) => !actual.includes(value)),
+		extra: actual.filter((value) => !expected.includes(value)),
+		duplicates: actual.filter((value, index) => actual.indexOf(value) !== index),
+	});
+	const sameList = (diff) => Object.values(diff).every((values) => values.length === 0);
+	const inferenceDiff = listDiff(credentialResources('bifrostApi'), INFERENCE_RESOURCES);
+	check('the Bifrost API credential shows for INFERENCE_RESOURCES', sameList(inferenceDiff), inferenceDiff);
+	const adminDiff = listDiff(credentialResources('bifrostManagementApi'), ADMIN_RESOURCES);
+	check('the Bifrost Management API credential shows for ADMIN_RESOURCES', sameList(adminDiff), adminDiff);
+	const resourceValues = properties.find((p) => p.name === 'resource').options.map((o) => o.value);
+	const notOneCredential = resourceValues.filter(
+		(value) => node.description.credentials.filter((c) => credentialResources(c.name).includes(value)).length !== 1,
+	);
+	check('every resource shows exactly one credential', notOneCredential.length === 0, notOneCredential);
 
 	console.log(`Bifrost Admin: contract test of ${Object.keys(OPERATIONS).length} operations`);
 	let passed = 0;
