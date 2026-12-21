@@ -1,8 +1,8 @@
 import type { INodeProperties } from 'n8n-workflow';
 
 /**
- * Bifrost per-request options sent as x-bf-* headers. Shared by the Chat Model
- * sub-node and the inference node. Each header is documented upstream in
+ * Bifrost per-request options sent as x-bf-* headers by the inference resources.
+ * Each header is documented upstream in
  * docs/providers/request-options.mdx and parsed in transports/bifrost-http/lib/ctx.go.
  */
 export const bifrostRequestOptions: INodeProperties[] = [

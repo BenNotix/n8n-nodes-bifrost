@@ -5,7 +5,7 @@
 [![npm version](https://img.shields.io/npm/v/n8n-nodes-bifrost.svg)](https://www.npmjs.com/package/n8n-nodes-bifrost)
 [![license](https://img.shields.io/npm/l/n8n-nodes-bifrost.svg)](LICENSE.md)
 
-n8n community nodes for **[Bifrost](https://github.com/maximhq/bifrost)**, the open-source LLM gateway. They make Bifrost a full model provider inside n8n and let you run a Bifrost instance from your workflows: inference, governance, observability, MCP and the Bifrost Enterprise features.
+n8n community nodes for **[Bifrost](https://github.com/maximhq/bifrost)**, the open-source LLM gateway. They call every Bifrost inference route and let you run a Bifrost instance from your workflows: governance, observability, MCP and the Bifrost Enterprise features.
 
 The package ships two nodes:
 

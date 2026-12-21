@@ -84,8 +84,7 @@ export class BifrostApi implements ICredentialType {
 			name: 'ignoreSslIssues',
 			type: 'boolean',
 			default: false,
-			description:
-				'Whether to connect even if SSL certificate validation fails. Not applied to the Bifrost Chat Model, which uses its own HTTP client.',
+			description: 'Whether to connect even if SSL certificate validation fails',
 		},
 	];
 
